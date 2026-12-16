@@ -41,7 +41,7 @@ body {
 }
 .shell {
   display: grid;
-  grid-template-columns: 238px 1fr;
+  grid-template-columns: 260px 1fr;
   height: 100vh;
 }
 button,
@@ -386,7 +386,7 @@ p {
 }
 @media (max-width: 1040px) {
   .shell {
-    grid-template-columns: 205px 1fr;
+    grid-template-columns: 225px 1fr;
   }
   header,
   .tools {
@@ -781,4 +781,9 @@ fieldset label select {
 }
 .replaceDialog::backdrop {
   background: #030a11bb;
+}
+
+nav button small {
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }

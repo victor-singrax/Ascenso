@@ -70,6 +70,26 @@ test("commit counts only new and modified lines", () => {
       (l) => l.group,
       () => true,
     ),
-    "1 tradução adicionada (Menu ×1)",
+    "1 translation added (Menu ×1) · Progress: 100% (1/1)",
   );
+});
+
+test("commit progress excludes archived and hidden lines", () => {
+  const done = project({ target: "Jogar" }).lines[0];
+  const after = {
+    ...project(),
+    lines: [
+      done,
+      { ...done, key: "pending", target: "" },
+      { ...done, key: "archived", removed: true },
+      { ...done, key: "hidden" },
+    ],
+  };
+  const message = summary(
+    after,
+    after,
+    (l) => l.group,
+    (l) => l.key !== "hidden",
+  );
+  assert.equal(message, "Project updated · Progress: 50% (1/2)");
 });
