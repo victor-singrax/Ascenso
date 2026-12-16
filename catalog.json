@@ -37,7 +37,15 @@
     "99a5e4e3": "Interface • avisos",
     "34e94a77": "Interface • avisos",
     "32066152": "Loja",
-    "dd1068b9": "Interface • avisos"
+    "dd1068b9": "Interface • avisos",
+    "c72480c2": "Contadores",
+    "714210e4": "Contadores",
+    "f97ff6cb": "Contadores",
+    "31b7802b": "Contadores",
+    "e625ca92": "Contadores",
+    "b05e44c8": "Contadores",
+    "ef7ad706": "Contadores",
+    "d2b3ffa4": "Contadores"
   },
   "exclude": [
     "^(?:console|command console|developer console|debug console|noclip|godmode|fullbright|dev controls|debug child|toggle mass|give disk|unlimited stamina|disable depth|cheats enabled|banhammer|suicide|dev start|test|level tester|testing area|cheatrooms|early playtest|template pack|interactable no collide|temp|new text|stuff|option [a1]|cosmetic name|description text|gamemode-name|cool buffs and stuff|untitled upgrade|setting title|hover text|\\+xxxx|final: 123456|bank: 999|testfile\\.abc|testrecording\\.aud|hollys test disk|first line|second line|third line|im gonna buff|double jump buff|120fps|mb|aa|ox|shiloh #35602)$",

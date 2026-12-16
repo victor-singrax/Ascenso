@@ -23,7 +23,15 @@ export function playerLine(line: Line) {
     .replace(/\s+/g, " ")
     .trim();
   const allowed =
-    (!code || Object.hasOwn(literalGroups, fingerprint(line.source))) &&
+    (!code ||
+      Object.hasOwn(
+        literalGroups,
+        fingerprint(
+          line.key.startsWith("ui/literal/")
+            ? line.key.slice("ui/literal/".length)
+            : line.source,
+        ),
+      )) &&
     !/^(?:console|command console|developer console|debug|comandos|diagnósticos)$/i.test(
       line.group,
     ) &&
@@ -34,7 +42,15 @@ export function playerLine(line: Line) {
 }
 export function origin(line: Line) {
   if (line.key.startsWith("ui/literal/") || line.group === "Código · conferir")
-    return literalGroups[fingerprint(line.source)] || "Avisos";
+    return (
+      literalGroups[
+        fingerprint(
+          line.key.startsWith("ui/literal/")
+            ? line.key.slice("ui/literal/".length)
+            : line.source,
+        )
+      ] || "Avisos"
+    );
   return Object.hasOwn(labels, line.group) ? labels[line.group] : line.group;
 }
 const ui = [

@@ -6,7 +6,7 @@ Use Node.js 22.18 or newer, a stable Rust toolchain and the native [Tauri 2 prer
 npm ci
 npm run build
 cargo build --locked --release --manifest-path src-tauri/Cargo.toml
-node --test tests/sync.mjs tests/format.mjs
+node --test tests/sync.mjs tests/format.mjs tests/counters.mjs
 cargo test --locked --release --manifest-path src-tauri/Cargo.toml
 ```
 
@@ -17,7 +17,7 @@ The desktop binary is in `src-tauri/target/release`. Copy it into a clean distri
 Vite embeds the included Ascenso.dll. To rebuild it from Ascenso.cs, set CORE to your BepInEx 5.4.23.4 core directory and MANAGED to your local White Knuckle_Data/Managed folder. With the Mono C# compiler installed, run the following in Bash.
 
 ```sh
-mcs -target:library -out:Ascenso.dll Ascenso.cs \
+mcs -target:library -out:Ascenso.dll Ascenso.cs DynamicText.cs \
   -r:"$CORE/BepInEx.dll" -r:"$CORE/0Harmony.dll" \
   -r:"$MANAGED/UnityEngine.CoreModule.dll" -r:"$MANAGED/UnityEngine.UI.dll" \
   -r:"$MANAGED/Unity.TextMeshPro.dll" -r:"$MANAGED/Newtonsoft.Json.dll" \
@@ -26,3 +26,10 @@ mcs -target:library -out:Ascenso.dll Ascenso.cs \
 ```
 
 Rebuild the frontend and desktop binary after replacing the plugin. Do not commit game libraries, captured text, credentials or translation backups.
+
+Test the compiled counter matcher with Mono from the project root.
+
+```sh
+mcs -r:Ascenso.dll -out:CounterTest.exe tests/Counters.cs
+mono CounterTest.exe
+```

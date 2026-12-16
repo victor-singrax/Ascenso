@@ -21,6 +21,14 @@ export function CodeNotice({ row }: { row: Line }) {
           : t(
               "Mantenha os códigos exatamente como no original. Traduza apenas o texto.",
             )}
+        {!complete &&
+          original.some((code) => /^\{(\d+|runRoaches)\}$/.test(code)) && (
+            <div>
+              {t(
+                "O jogo preenche os valores. Use cada variável na tradução, sem trocar por um número fixo.",
+              )}
+            </div>
+          )}
         {invalid && (
           <>
             {missing.length > 0 && (
