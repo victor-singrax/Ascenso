@@ -1,0 +1,146 @@
+import type { Project, Line } from "./model";
+export type Conflict = { label: string; local: string; github: string };
+export type Choice = "local" | "github";
+const labels = {
+  source: "Original",
+  group: "Grupo",
+  target: "Tradução",
+  note: "Nota",
+  category: "Categoria",
+  star: "Favorito",
+  review: "Revisão",
+  old: "Original anterior",
+  removed: "Arquivada",
+  name: "Nome",
+  language: "Idioma",
+  glossary: "Glossário",
+};
+const fields = [
+  "source",
+  "group",
+  "target",
+  "note",
+  "category",
+  "star",
+  "review",
+  "old",
+  "removed",
+] as const;
+function same(a?: Line, b?: Line) {
+  return a === b || (!!a && !!b && fields.every((k) => a[k] === b[k]));
+}
+export function reconcile(
+  base: Project | undefined,
+  local: Project,
+  github: Project,
+  choices: Choice[] = [],
+) {
+  const conflicts: Conflict[] = [];
+  function choose<T>(label: string, b: T, l: T, g: T): T {
+    if (l === g || (base && g === b)) return l;
+    if (base && l === b) return g;
+    const display = (v: unknown) =>
+      typeof v === "boolean"
+        ? v
+          ? "Sim"
+          : "Não"
+        : typeof v === "object"
+          ? JSON.stringify(v)
+          : String(v ?? "—");
+    const index =
+      conflicts.push({ label, local: display(l), github: display(g) }) - 1;
+    return choices[index] === "github" ? g : l;
+  }
+  const index = (p?: Project) => new Map(p?.lines.map((l) => [l.key, l]));
+  const b = index(base),
+    l = index(local),
+    g = index(github);
+  const lines: Line[] = [];
+  for (const key of new Set([...l.keys(), ...g.keys()])) {
+    const x = b.get(key),
+      y = l.get(key),
+      z = g.get(key);
+    if (same(y, z) || (base && same(x, z))) {
+      if (y) lines.push(y);
+      continue;
+    }
+    if (base && same(x, y)) {
+      if (z) lines.push(z);
+      continue;
+    }
+    if (!y || !z) {
+      const kept = choose(key, x, y, z);
+      if (kept) lines.push(kept);
+      continue;
+    }
+    const row = { ...y };
+    for (const k of fields) {
+      const value = choose(y.source + " · " + labels[k], x?.[k], y[k], z[k]);
+      if (value === undefined) delete row[k];
+      else Object.assign(row, { [k]: value });
+    }
+    if (
+      row.target &&
+      ((row.target === y.target && row.source !== y.source) ||
+        (row.target === z.target && row.source !== z.source))
+    )
+      row.review = true;
+    lines.push(row);
+  }
+  const project = { ...local, lines };
+  for (const k of ["name", "language", "glossary"] as const)
+    project[k] = choose(labels[k], base?.[k], local[k], github[k])!;
+  const changed =
+    project.name !== github.name ||
+    project.language !== github.language ||
+    project.glossary !== github.glossary ||
+    lines.length !== g.size ||
+    lines.some((row) => !same(row, g.get(row.key)));
+  return { project, conflicts, changed };
+}
+export function summary(
+  before: Project | undefined,
+  after: Project,
+  category: (l: Line) => string,
+  visible: (l: Line) => boolean,
+) {
+  const old = new Map(before?.lines.map((l) => [l.key, l]));
+  const counts = new Map<string, Map<string, number>>();
+  function add(kind: string, row: Line) {
+    if (!visible(row)) return;
+    const map = counts.get(kind) ?? new Map<string, number>();
+    const name = category(row).replace(/\s+/g, " ").slice(0, 64);
+    map.set(name, (map.get(name) || 0) + 1);
+    counts.set(kind, map);
+  }
+  for (const row of after.lines) {
+    const prev = old.get(row.key);
+    old.delete(row.key);
+    if (same(prev, row)) continue;
+    if (row.removed && !prev?.removed) add("removidas", row);
+    else if (row.target?.trim() && !prev?.target?.trim())
+      add("traduções adicionadas", row);
+    else if (!prev) add("linhas adicionadas", row);
+    else add("linhas alteradas", row);
+  }
+  for (const row of old.values()) add("removidas", row);
+  const parts = Array.from(counts, ([kind, m]) => {
+    const n = [...m.values()].reduce((a, b) => a + b, 0);
+    return (
+      n +
+      " " +
+      (n === 1
+        ? kind
+            .replace("traduções", "tradução")
+            .replace("linhas", "linha")
+            .replace(/s$/, "")
+        : kind) +
+      " (" +
+      Array.from(m, ([name, num]) => name + " ×" + num).join(", ") +
+      ")"
+    );
+  });
+  if (before?.glossary !== after.glossary && (before || after.glossary))
+    parts.push("glossário");
+  return parts.join(" · ") || "Atualização do projeto";
+}
