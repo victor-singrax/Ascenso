@@ -1,3 +1,5 @@
+import { Focus, CodeNotice } from "./Focus";
+import { Maximize2 } from "lucide-react";
 import { initialLocale, setLocale, t, status, type Locale } from "./i18n";
 import { Settings } from "lucide-react";
 const themes = [
@@ -979,6 +981,13 @@ function App() {
                     {row.key}
                   </small>
                   <button
+                    className="openFocus"
+                    onClick={() => show("Modo foco")}
+                  >
+                    <Maximize2 />
+                    {t("Modo foco")}
+                  </button>
+                  <button
                     title={t("Favoritar")}
                     className={"icon " + (row.star ? "gold" : "")}
                     onClick={() => edit({ star: !row.star })}
@@ -1016,6 +1025,7 @@ function App() {
                       {row.target?.length || 0} {t("caracteres")}
                     </small>
                   </div>
+                  <CodeNotice row={row} />
                   <textarea
                     ref={input}
                     className="target"
@@ -1024,12 +1034,6 @@ function App() {
                     value={row.target || ""}
                     onChange={(e) => edit({ target: e.target.value })}
                   />
-                  {warning(row) && (
-                    <div className="gold flex gap-2">
-                      <AlertTriangle />
-                      {t("Confira as tags e variáveis.")}{" "}
-                    </div>
-                  )}
                   <label className="flex gap-2 items-center">
                     <input
                       type="checkbox"
@@ -1100,790 +1104,809 @@ function App() {
           if (f) task("Importando…", () => read(f));
         }}
       />
-      {(modal || busy || !ready) && (
-        <div className="overlay">
-          <div className="box" role="dialog">
-            <div className="flex justify-between items-center">
-              <h2>{t(modal || busy || "Abrindo banco de dados")}</h2>
-              {!busy && ready && (
-                <button
-                  className="icon"
-                  onClick={() => {
-                    show("");
-                    setError("");
-                  }}
-                >
-                  <X />
-                </button>
-              )}
-            </div>
-            {error && <p className="gold">{status(error)}</p>}
-            {busy && <p>{t(busy)}</p>}
-            {code && modal === "GitHub" && (
-              <p>
-                {t("Digite")} <b className="select-all">{code}</b>{" "}
-                {t("em github.com/login/device no navegador.")}{" "}
-              </p>
-            )}
-            <fieldset disabled={!!busy}>
-              {modal === "Aparência e idioma" && (
-                <>
-                  <label>
-                    {t("Idioma do aplicativo")}
-                    <select
-                      value={locale}
-                      onChange={(e) => {
-                        const next = e.target.value as Locale;
-                        setLocale(next);
-                        changeLocale(next);
-                      }}
-                    >
-                      <option value="pt-BR">Português (Brasil)</option>
-                      <option value="en">English</option>
-                    </select>
-                  </label>
-                  <h4>{t("Tema")}</h4>
-                  <div className="themes">
-                    {themes.map(([value, label]) => (
-                      <button
-                        key={value}
-                        data-theme={value}
-                        aria-pressed={theme === value}
-                        onClick={() => setTheme(value)}
-                      >
-                        <i />
-                        {t(label)}
-                        {theme === value && <Check />}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {modal === "Sincronização pendente" && (
-                <>
-                  <p>
-                    {t(
-                      "O projeto continua salvo neste computador. Ao sair, as alterações pendentes serão comparadas na próxima sincronização.",
-                    )}{" "}
-                  </p>
-                  <button onClick={onExit}>{t("Tentar novamente")}</button>
-                  <button onClick={finish}>{t("Sair sem sincronizar")}</button>
-                </>
-              )}
-              {modal === "Resolver conflitos" && pending && (
-                <>
-                  <p>
-                    {pending.local.name} · {pending.conflicts.length}{" "}
-                    {t(
-                      "diferenças. As demais alterações serão combinadas automaticamente.",
-                    )}{" "}
-                  </p>
-                  <div className="flex gap-2">
-                    {(["local", "github"] as const).map((side) => (
-                      <button
-                        key={side}
-                        onClick={() =>
-                          setChoices(pending.conflicts.map(() => side))
-                        }
-                      >
-                        {side === "local"
-                          ? t("Usar todas deste PC")
-                          : t("Usar todas do GitHub")}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="diffs">
-                    {pending.conflicts.map((c, i) => (
-                      <div key={i}>
-                        <strong>
-                          {c.label
-                            .split(" · ")
-                            .map((part, i, parts) =>
-                              i === parts.length - 1 ? t(part) : part,
-                            )
-                            .join(" · ")}
-                        </strong>
-                        {(["local", "github"] as const).map((side) => (
-                          <button
-                            key={side}
-                            aria-pressed={choices[i] === side}
-                            onClick={() =>
-                              setChoices((prev) => {
-                                const next = prev.slice();
-                                next[i] = side;
-                                return next;
-                              })
-                            }
-                          >
-                            <small>
-                              {side === "local" ? t("Este PC") : "GitHub"}
-                            </small>
-                            {c[side] || t("Em branco")}
-                          </button>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
+      {modal === "Modo foco" && row && !busy ? (
+        <Focus
+          row={row}
+          language={languageName(p.language)}
+          saved={failedCount ? "Alterações sem salvar" : saved}
+          close={() => show("")}
+          save={(target) => edit({ target })}
+        />
+      ) : (
+        (modal || busy || !ready) && (
+          <div className="overlay">
+            <div className="box" role="dialog">
+              <div className="flex justify-between items-center">
+                <h2>{t(modal || busy || "Abrindo banco de dados")}</h2>
+                {!busy && ready && (
                   <button
-                    className="primary"
-                    disabled={
-                      working || pending.conflicts.some((_, i) => !choices[i])
-                    }
-                    onClick={async () => {
-                      if (
-                        (await runSync(
-                          [pending.local.id],
-                          true,
-                          false,
-                          pending,
-                        )) &&
-                        pending.exit
-                      )
-                        await onExit();
+                    className="icon"
+                    onClick={() => {
+                      show("");
+                      setError("");
                     }}
                   >
-                    {t("Aplicar escolhas e sincronizar")}{" "}
+                    <X />
                   </button>
-                  {pending.exit && (
-                    <button disabled={working} onClick={finish}>
-                      {t("Sair sem sincronizar")}{" "}
-                    </button>
-                  )}
-                </>
+                )}
+              </div>
+              {error && <p className="gold">{status(error)}</p>}
+              {busy && <p>{t(busy)}</p>}
+              {code && modal === "GitHub" && (
+                <p>
+                  {t("Digite")} <b className="select-all">{code}</b>{" "}
+                  {t("em github.com/login/device no navegador.")}{" "}
+                </p>
               )}
-              {unsavedExit && modal === "Falha ao salvar" && (
-                <>
-                  <p>
-                    {t(
-                      "Há edições sem salvar. Use Projetos para baixar uma cópia antes de fechar.",
-                    )}{" "}
-                  </p>
-                  <button onClick={() => show("Projetos")}>
-                    {t("Ver projetos")}
-                  </button>
-                  <button onClick={() => getCurrentWindow().destroy()}>
-                    {t("Fechar e descartar alterações não salvas")}{" "}
-                  </button>
-                </>
-              )}
-              {modal === "Organizar categorias" && (
-                <>
-                  <div className="sortInfo">
-                    {t(
-                      "Organize a lista lateral deste projeto. O progresso geral inclui todas as categorias.",
-                    )}{" "}
-                  </div>
-                  <label className="sortLabel">
-                    {t("Ordenar por")}{" "}
-                    <select
-                      value={editingPrefs.order}
-                      onChange={(e) =>
-                        setEditingPrefs({
-                          ...editingPrefs,
-                          order: e.target.value,
-                        })
-                      }
-                    >
-                      {orderOptions.map((o) => (
-                        <option key={o} value={o}>
-                          {t(o)}
-                        </option>
+              <fieldset disabled={!!busy}>
+                {modal === "Aparência e idioma" && (
+                  <>
+                    <label>
+                      {t("Idioma do aplicativo")}
+                      <select
+                        value={locale}
+                        onChange={(e) => {
+                          const next = e.target.value as Locale;
+                          setLocale(next);
+                          changeLocale(next);
+                        }}
+                      >
+                        <option value="pt-BR">Português (Brasil)</option>
+                        <option value="en">English</option>
+                      </select>
+                    </label>
+                    <h4>{t("Tema")}</h4>
+                    <div className="themes">
+                      {themes.map(([value, label]) => (
+                        <button
+                          key={value}
+                          data-theme={value}
+                          aria-pressed={theme === value}
+                          onClick={() => setTheme(value)}
+                        >
+                          <i />
+                          {t(label)}
+                          {theme === value && <Check />}
+                        </button>
                       ))}
-                    </select>
-                  </label>
-                  <label className="sortLabel">
-                    {t("Tipo de conteúdo")}{" "}
-                    <select
-                      value={editingPrefs.topic}
-                      onChange={(e) =>
-                        setEditingPrefs({
-                          ...editingPrefs,
-                          topic: e.target.value,
-                        })
-                      }
-                    >
-                      {topicOptions.map((o) => (
-                        <option key={o} value={o}>
-                          {t(o)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="sortLabel">
-                    {t("Progresso da categoria")}{" "}
-                    <select
-                      value={editingPrefs.state}
-                      onChange={(e) =>
-                        setEditingPrefs({
-                          ...editingPrefs,
-                          state: e.target.value,
-                        })
-                      }
-                    >
-                      {stateOptions.map((o) => (
-                        <option key={o} value={o}>
-                          {t(o)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="sortPreview">
-                    <h4>
-                      {preview.length} {t("de")} {cats.size}{" "}
-                      {t("categorias")}{" "}
-                    </h4>
-                    {preview.slice(0, 3).map((c) => (
-                      <div className="previewRow" key={c.name}>
-                        <Folder />
-                        <span className="truncate">{t(c.name)}</span>
-                        <small>
-                          {editingPrefs.order.includes("palavras")
-                            ? c.words + t(" palavras")
-                            : editingPrefs.order === "Mais revisões"
-                              ? c.review + t(" para revisar")
-                              : c.done + " / " + c.total}
-                        </small>
-                      </div>
-                    ))}
-                    {!preview.length && (
-                      <small>
-                        {t("Nenhuma categoria corresponde aos filtros.")}
-                      </small>
-                    )}
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <button onClick={() => setEditingPrefs(defaults)}>
-                      {t("Restaurar padrão")}{" "}
+                    </div>
+                  </>
+                )}
+
+                {modal === "Sincronização pendente" && (
+                  <>
+                    <p>
+                      {t(
+                        "O projeto continua salvo neste computador. Ao sair, as alterações pendentes serão comparadas na próxima sincronização.",
+                      )}{" "}
+                    </p>
+                    <button onClick={onExit}>{t("Tentar novamente")}</button>
+                    <button onClick={finish}>
+                      {t("Sair sem sincronizar")}
                     </button>
+                  </>
+                )}
+                {modal === "Resolver conflitos" && pending && (
+                  <>
+                    <p>
+                      {pending.local.name} · {pending.conflicts.length}{" "}
+                      {t(
+                        "diferenças. As demais alterações serão combinadas automaticamente.",
+                      )}{" "}
+                    </p>
+                    <div className="flex gap-2">
+                      {(["local", "github"] as const).map((side) => (
+                        <button
+                          key={side}
+                          onClick={() =>
+                            setChoices(pending.conflicts.map(() => side))
+                          }
+                        >
+                          {side === "local"
+                            ? t("Usar todas deste PC")
+                            : t("Usar todas do GitHub")}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="diffs">
+                      {pending.conflicts.map((c, i) => (
+                        <div key={i}>
+                          <strong>
+                            {c.label
+                              .split(" · ")
+                              .map((part, i, parts) =>
+                                i === parts.length - 1 ? t(part) : part,
+                              )
+                              .join(" · ")}
+                          </strong>
+                          {(["local", "github"] as const).map((side) => (
+                            <button
+                              key={side}
+                              aria-pressed={choices[i] === side}
+                              onClick={() =>
+                                setChoices((prev) => {
+                                  const next = prev.slice();
+                                  next[i] = side;
+                                  return next;
+                                })
+                              }
+                            >
+                              <small>
+                                {side === "local" ? t("Este PC") : "GitHub"}
+                              </small>
+                              {c[side] || t("Em branco")}
+                            </button>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
                     <button
                       className="primary"
-                      onClick={() => applyPreferences(editingPrefs)}
-                    >
-                      {t("Aplicar")}{" "}
-                    </button>
-                  </div>
-                </>
-              )}
-              {modal === "Projetos" && (
-                <>
-                  {projects.map((x) => (
-                    <button
-                      key={x.id}
-                      onClick={() => {
-                        switchTo(x);
-                        if (x.id === id && auto && x.remote)
-                          void runSync([x.id]);
+                      disabled={
+                        working || pending.conflicts.some((_, i) => !choices[i])
+                      }
+                      onClick={async () => {
+                        if (
+                          (await runSync(
+                            [pending.local.id],
+                            true,
+                            false,
+                            pending,
+                          )) &&
+                          pending.exit
+                        )
+                          await onExit();
                       }}
                     >
-                      <Flag language={x.language} />
-                      <span className="truncate">{x.name}</span>
-                      <small className="truncate">
-                        {languageName(x.language)}
-                      </small>
-                      {id === x.id && <Check className="ml-auto" />}
+                      {t("Aplicar escolhas e sincronizar")}{" "}
                     </button>
-                  ))}
-                  <button className="primary" onClick={() => openProject(true)}>
-                    <Plus />
-                    {t("Novo projeto")}{" "}
-                  </button>
-                  <button onClick={() => openProject(false)}>
-                    {t("Editar projeto atual")}{" "}
-                  </button>
-                  <button
-                    onClick={() =>
-                      task("Salvando…", async () => {
-                        await download(
-                          "Ascenso-" + languageFile(p.language) + ".json",
-                          backup(p),
-                        );
-                      })
-                    }
-                  >
-                    {t("Baixar backup")}{" "}
-                  </button>
-                  <button onClick={() => selectFile("restore")}>
-                    {t("Restaurar como novo projeto")}{" "}
-                  </button>
-                </>
-              )}
-              {(modal === "Novo projeto" || modal === "Editar projeto") && (
-                <>
-                  <label>
-                    {t("Nome do projeto")}{" "}
-                    <input
-                      value={name}
-                      placeholder={t("Nome da tradução")}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </label>
-                  <div className="flex gap-3 items-center">
-                    <Flag language={language} />
-                    <select
-                      className="flex-1"
-                      aria-label={t("Idioma")}
-                      value={language}
-                      onChange={(e) => setLanguage(e.target.value)}
-                    >
-                      {Object.entries(languages).map(([key, value]) => (
-                        <option key={key} value={key}>
-                          {value}
-                        </option>
+                    {pending.exit && (
+                      <button disabled={working} onClick={finish}>
+                        {t("Sair sem sincronizar")}{" "}
+                      </button>
+                    )}
+                  </>
+                )}
+                {unsavedExit && modal === "Falha ao salvar" && (
+                  <>
+                    <p>
+                      {t(
+                        "Há edições sem salvar. Use Projetos para baixar uma cópia antes de fechar.",
+                      )}{" "}
+                    </p>
+                    <button onClick={() => show("Projetos")}>
+                      {t("Ver projetos")}
+                    </button>
+                    <button onClick={() => getCurrentWindow().destroy()}>
+                      {t("Fechar e descartar alterações não salvas")}{" "}
+                    </button>
+                  </>
+                )}
+                {modal === "Organizar categorias" && (
+                  <>
+                    <div className="sortInfo">
+                      {t(
+                        "Organize a lista lateral deste projeto. O progresso geral inclui todas as categorias.",
+                      )}{" "}
+                    </div>
+                    <label className="sortLabel">
+                      {t("Ordenar por")}{" "}
+                      <select
+                        value={editingPrefs.order}
+                        onChange={(e) =>
+                          setEditingPrefs({
+                            ...editingPrefs,
+                            order: e.target.value,
+                          })
+                        }
+                      >
+                        {orderOptions.map((o) => (
+                          <option key={o} value={o}>
+                            {t(o)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="sortLabel">
+                      {t("Tipo de conteúdo")}{" "}
+                      <select
+                        value={editingPrefs.topic}
+                        onChange={(e) =>
+                          setEditingPrefs({
+                            ...editingPrefs,
+                            topic: e.target.value,
+                          })
+                        }
+                      >
+                        {topicOptions.map((o) => (
+                          <option key={o} value={o}>
+                            {t(o)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="sortLabel">
+                      {t("Progresso da categoria")}{" "}
+                      <select
+                        value={editingPrefs.state}
+                        onChange={(e) =>
+                          setEditingPrefs({
+                            ...editingPrefs,
+                            state: e.target.value,
+                          })
+                        }
+                      >
+                        {stateOptions.map((o) => (
+                          <option key={o} value={o}>
+                            {t(o)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <div className="sortPreview">
+                      <h4>
+                        {preview.length} {t("de")} {cats.size}{" "}
+                        {t("categorias")}{" "}
+                      </h4>
+                      {preview.slice(0, 3).map((c) => (
+                        <div className="previewRow" key={c.name}>
+                          <Folder />
+                          <span className="truncate">{t(c.name)}</span>
+                          <small>
+                            {editingPrefs.order.includes("palavras")
+                              ? c.words + t(" palavras")
+                              : editingPrefs.order === "Mais revisões"
+                                ? c.review + t(" para revisar")
+                                : c.done + " / " + c.total}
+                          </small>
+                        </div>
                       ))}
-                      <option value="custom">{t("Personalizado…")}</option>
-                    </select>
-                  </div>
-                  {language === "custom" && (
+                      {!preview.length && (
+                        <small>
+                          {t("Nenhuma categoria corresponde aos filtros.")}
+                        </small>
+                      )}
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <button onClick={() => setEditingPrefs(defaults)}>
+                        {t("Restaurar padrão")}{" "}
+                      </button>
+                      <button
+                        className="primary"
+                        onClick={() => applyPreferences(editingPrefs)}
+                      >
+                        {t("Aplicar")}{" "}
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modal === "Projetos" && (
+                  <>
+                    {projects.map((x) => (
+                      <button
+                        key={x.id}
+                        onClick={() => {
+                          switchTo(x);
+                          if (x.id === id && auto && x.remote)
+                            void runSync([x.id]);
+                        }}
+                      >
+                        <Flag language={x.language} />
+                        <span className="truncate">{x.name}</span>
+                        <small className="truncate">
+                          {languageName(x.language)}
+                        </small>
+                        {id === x.id && <Check className="ml-auto" />}
+                      </button>
+                    ))}
+                    <button
+                      className="primary"
+                      onClick={() => openProject(true)}
+                    >
+                      <Plus />
+                      {t("Novo projeto")}{" "}
+                    </button>
+                    <button onClick={() => openProject(false)}>
+                      {t("Editar projeto atual")}{" "}
+                    </button>
+                    <button
+                      onClick={() =>
+                        task("Salvando…", async () => {
+                          await download(
+                            "Ascenso-" + languageFile(p.language) + ".json",
+                            backup(p),
+                          );
+                        })
+                      }
+                    >
+                      {t("Baixar backup")}{" "}
+                    </button>
+                    <button onClick={() => selectFile("restore")}>
+                      {t("Restaurar como novo projeto")}{" "}
+                    </button>
+                  </>
+                )}
+                {(modal === "Novo projeto" || modal === "Editar projeto") && (
+                  <>
                     <label>
-                      {t("Nome do idioma")}{" "}
+                      {t("Nome do projeto")}{" "}
                       <input
-                        value={customName}
-                        maxLength={80}
-                        autoFocus
-                        placeholder={t("Ex. Galego")}
-                        onChange={(e) => setCustomName(e.target.value)}
+                        value={name}
+                        placeholder={t("Nome da tradução")}
+                        onChange={(e) => setName(e.target.value)}
                       />
                     </label>
-                  )}
-                  <button
-                    className="primary"
-                    disabled={
-                      !name.trim() ||
-                      (language === "custom" && !customName.trim())
-                    }
-                    onClick={() => {
-                      const next =
-                        modal === "Novo projeto"
-                          ? newProject(name.trim(), languageValue)
-                          : {
-                              ...p,
-                              name: name.trim(),
-                              language: languageValue,
-                              updated: Math.max(Date.now(), p.updated + 1),
-                            };
-                      store(next);
-                      switchTo(next);
-                    }}
-                  >
-                    {modal === "Novo projeto"
-                      ? t("Criar projeto")
-                      : t("Salvar alterações")}
-                  </button>
-                </>
-              )}
-              {modal === "Textos do jogo" && (
-                <>
-                  <p>
-                    {t(
-                      "Escolha a pasta de White Knuckle. Na primeira leitura, o uv baixa Python e UnityPy automaticamente. Projetos de outros jogos podem importar JSON.",
-                    )}{" "}
-                  </p>
-                  <button className="primary" onClick={scan}>
-                    {t("Ler ou atualizar White Knuckle")}{" "}
-                  </button>
-                  <button onClick={() => selectFile("import")}>
-                    <FileUp />
-                    {t("Adicionar JSON ou captura JSONL")}{" "}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setDraft("");
-                      show("Nova linha");
-                    }}
-                  >
-                    {t("Adicionar linha")}{" "}
-                  </button>
-                  <p>
-                    {t(
-                      "Entradas alteradas vão para revisão. As ausentes ficam arquivadas. Textos de interface podem incluir exemplos e telas antigas.",
-                    )}{" "}
-                  </p>
-                </>
-              )}
-              {modal === "Substituir tradução?" && (
-                <button
-                  onClick={() => {
-                    edit({ target: row.source });
-                    show("");
-                  }}
-                >
-                  {t("Substituir pelo original")}{" "}
-                </button>
-              )}
-              {modal === "Glossário" && (
-                <textarea
-                  rows={12}
-                  placeholder={t("Registre os termos e suas traduções…")}
-                  value={p.glossary}
-                  onChange={(e) => update({ glossary: e.target.value })}
-                />
-              )}
-              {(modal === "Nova linha" || modal === "Nova categoria") && (
-                <>
-                  <textarea
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder={
-                      modal === "Nova linha"
-                        ? t("Original")
-                        : t("Nome da categoria")
-                    }
-                  />
-                  <button
-                    className="primary"
-                    disabled={!draft.trim()}
-                    onClick={() => {
-                      if (modal === "Nova linha")
-                        ingest([
-                          {
-                            key: "manual/" + draft,
-                            source: draft,
-                            group: "Manuais",
-                          },
-                        ]);
-                      else {
-                        edit({ category: draft.trim() });
-                        reset("/" + draft.trim());
-                        show("");
+                    <div className="flex gap-3 items-center">
+                      <Flag language={language} />
+                      <select
+                        className="flex-1"
+                        aria-label={t("Idioma")}
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value)}
+                      >
+                        {Object.entries(languages).map(([key, value]) => (
+                          <option key={key} value={key}>
+                            {value}
+                          </option>
+                        ))}
+                        <option value="custom">{t("Personalizado…")}</option>
+                      </select>
+                    </div>
+                    {language === "custom" && (
+                      <label>
+                        {t("Nome do idioma")}{" "}
+                        <input
+                          value={customName}
+                          maxLength={80}
+                          autoFocus
+                          placeholder={t("Ex. Galego")}
+                          onChange={(e) => setCustomName(e.target.value)}
+                        />
+                      </label>
+                    )}
+                    <button
+                      className="primary"
+                      disabled={
+                        !name.trim() ||
+                        (language === "custom" && !customName.trim())
                       }
+                      onClick={() => {
+                        const next =
+                          modal === "Novo projeto"
+                            ? newProject(name.trim(), languageValue)
+                            : {
+                                ...p,
+                                name: name.trim(),
+                                language: languageValue,
+                                updated: Math.max(Date.now(), p.updated + 1),
+                              };
+                        store(next);
+                        switchTo(next);
+                      }}
+                    >
+                      {modal === "Novo projeto"
+                        ? t("Criar projeto")
+                        : t("Salvar alterações")}
+                    </button>
+                  </>
+                )}
+                {modal === "Textos do jogo" && (
+                  <>
+                    <p>
+                      {t(
+                        "Escolha a pasta de White Knuckle. Na primeira leitura, o uv baixa Python e UnityPy automaticamente. Projetos de outros jogos podem importar JSON.",
+                      )}{" "}
+                    </p>
+                    <button className="primary" onClick={scan}>
+                      {t("Ler ou atualizar White Knuckle")}{" "}
+                    </button>
+                    <button onClick={() => selectFile("import")}>
+                      <FileUp />
+                      {t("Adicionar JSON ou captura JSONL")}{" "}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setDraft("");
+                        show("Nova linha");
+                      }}
+                    >
+                      {t("Adicionar linha")}{" "}
+                    </button>
+                    <p>
+                      {t(
+                        "Entradas alteradas vão para revisão. As ausentes ficam arquivadas. Textos de interface podem incluir exemplos e telas antigas.",
+                      )}{" "}
+                    </p>
+                  </>
+                )}
+                {modal === "Substituir tradução?" && (
+                  <button
+                    onClick={() => {
+                      edit({ target: row.source });
+                      show("");
                     }}
                   >
-                    {t("Adicionar")}{" "}
+                    {t("Substituir pelo original")}{" "}
                   </button>
-                </>
-              )}
-              {modal === "GitHub" && (
-                <>
-                  <p>
-                    {owner
-                      ? t("Conta ativa • ") + owner
-                      : t(
-                          "Autorize pelo navegador. O GitHub CLI gerencia suas credenciais.",
-                        )}
-                  </p>
-                  <button
-                    onClick={() =>
-                      task("Aguardando autorização no GitHub…", async () => {
-                        setCode("");
-                        try {
-                          setOwner(await invoke("login"));
-                        } finally {
-                          setCode("");
+                )}
+                {modal === "Glossário" && (
+                  <textarea
+                    rows={12}
+                    placeholder={t("Registre os termos e suas traduções…")}
+                    value={p.glossary}
+                    onChange={(e) => update({ glossary: e.target.value })}
+                  />
+                )}
+                {(modal === "Nova linha" || modal === "Nova categoria") && (
+                  <>
+                    <textarea
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder={
+                        modal === "Nova linha"
+                          ? t("Original")
+                          : t("Nome da categoria")
+                      }
+                    />
+                    <button
+                      className="primary"
+                      disabled={!draft.trim()}
+                      onClick={() => {
+                        if (modal === "Nova linha")
+                          ingest([
+                            {
+                              key: "manual/" + draft,
+                              source: draft,
+                              group: "Manuais",
+                            },
+                          ]);
+                        else {
+                          edit({ category: draft.trim() });
+                          reset("/" + draft.trim());
+                          show("");
                         }
-                      })
-                    }
-                  >
-                    {owner ? t("Conectar outra conta") : t("Conectar GitHub")}
-                  </button>
-                  {p.remote ? (
-                    <>
-                      <p>
-                        {p.remote.owner}/{p.remote.repo} ·{" "}
-                        {p.updated === p.remote.synced
-                          ? t("Em dia")
-                          : t("Alterações pendentes")}
-                      </p>
-                      {visibility && owner === p.remote.owner && (
-                        <>
-                          <p>
-                            {t("Visibilidade do repositório")} ·{" "}
-                            <b>
-                              {t(visibility.private ? "Privado" : "Público")}
-                            </b>
-                          </p>
-                          {confirmPrivate === null ? (
-                            <>
-                              <button
-                                disabled={working}
-                                onClick={() =>
-                                  setConfirmPrivate(!visibility.private)
-                                }
-                              >
-                                {t(
-                                  visibility.private
-                                    ? "Tornar público"
-                                    : "Tornar privado",
-                                )}
-                              </button>
-                              {visibility.private !==
-                                (p.remote.private ?? true) && (
+                      }}
+                    >
+                      {t("Adicionar")}{" "}
+                    </button>
+                  </>
+                )}
+                {modal === "GitHub" && (
+                  <>
+                    <p>
+                      {owner
+                        ? t("Conta ativa • ") + owner
+                        : t(
+                            "Autorize pelo navegador. O GitHub CLI gerencia suas credenciais.",
+                          )}
+                    </p>
+                    <button
+                      onClick={() =>
+                        task("Aguardando autorização no GitHub…", async () => {
+                          setCode("");
+                          try {
+                            setOwner(await invoke("login"));
+                          } finally {
+                            setCode("");
+                          }
+                        })
+                      }
+                    >
+                      {owner ? t("Conectar outra conta") : t("Conectar GitHub")}
+                    </button>
+                    {p.remote ? (
+                      <>
+                        <p>
+                          {p.remote.owner}/{p.remote.repo} ·{" "}
+                          {p.updated === p.remote.synced
+                            ? t("Em dia")
+                            : t("Alterações pendentes")}
+                        </p>
+                        {visibility && owner === p.remote.owner && (
+                          <>
+                            <p>
+                              {t("Visibilidade do repositório")} ·{" "}
+                              <b>
+                                {t(visibility.private ? "Privado" : "Público")}
+                              </b>
+                            </p>
+                            {confirmPrivate === null ? (
+                              <>
                                 <button
                                   disabled={working}
                                   onClick={() =>
-                                    setConfirmPrivate(visibility.private)
+                                    setConfirmPrivate(!visibility.private)
                                   }
                                 >
-                                  {t("Confirmar visibilidade atual")}
-                                </button>
-                              )}
-                            </>
-                          ) : (
-                            <>
-                              <div className="privacyAlert">
-                                <b>
-                                  {p.remote.owner}/{p.remote.repo} →{" "}
-                                  {t(confirmPrivate ? "Privado" : "Público")}
-                                </b>
-                                <p>
                                   {t(
-                                    confirmPrivate
-                                      ? "Cópias públicas anteriores continuarão acessíveis a quem as baixou."
-                                      : "Qualquer pessoa poderá ler os textos originais, traduções, notas, glossário e o histórico deste repositório.",
+                                    visibility.private
+                                      ? "Tornar público"
+                                      : "Tornar privado",
                                   )}
-                                </p>
-                              </div>
-                              <button
-                                className="primary"
-                                disabled={working}
-                                onClick={() =>
-                                  task("Alterar visibilidade", async () => {
-                                    const next = await inspect(
-                                      owner,
-                                      p.remote!.repo,
-                                      confirmPrivate,
-                                      visibility.id,
-                                    );
-                                    store({
-                                      ...p,
-                                      remote: {
-                                        ...p.remote!,
-                                        private: next.private,
-                                      },
-                                    });
-                                    setVisibility(next);
-                                    setConfirmPrivate(null);
-                                    setCloudError("");
-                                    msg(t("Visibilidade atualizada."));
-                                    show("");
-                                  })
-                                }
-                              >
-                                {t("Confirmar alteração")}
-                              </button>
-                              <button onClick={() => setConfirmPrivate(null)}>
-                                {t("Cancelar")}
-                              </button>
-                            </>
-                          )}
-                        </>
-                      )}
-                      <button
-                        className="primary"
-                        disabled={working || !owner || p.remote.owner !== owner}
-                        onClick={manualSync}
-                      >
-                        {t("Sincronizar agora")}{" "}
-                      </button>
-                      <button
-                        disabled={p.remote.owner !== owner}
-                        onClick={() =>
-                          task("Lendo cópia…", async () => {
-                            const copy: Project = await sync(
-                              p,
-                              p.remote!,
-                              "read",
-                            );
-                            delete copy.remote;
-                            copy.name += " (cópia)";
-                            store(copy);
-                            switchTo(copy);
-                          })
-                        }
-                      >
-                        {t("Abrir versão remota como cópia local")}{" "}
-                      </button>
-                      <button
-                        onClick={() => {
-                          update({ remote: undefined });
-                          show("");
-                        }}
-                      >
-                        {t("Desvincular este projeto")}{" "}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <label>
-                        {t("Nome do repositório")}{" "}
-                        <input
-                          value={repo}
-                          onChange={(e) => setRepo(e.target.value)}
-                        />
-                      </label>
-                      <label>
-                        {t("Visibilidade do repositório")}
-                        <select
-                          value={privacy ? "private" : "public"}
-                          onChange={(e) =>
-                            setPrivacy(e.target.value === "private")
+                                </button>
+                                {visibility.private !==
+                                  (p.remote.private ?? true) && (
+                                  <button
+                                    disabled={working}
+                                    onClick={() =>
+                                      setConfirmPrivate(visibility.private)
+                                    }
+                                  >
+                                    {t("Confirmar visibilidade atual")}
+                                  </button>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                <div className="privacyAlert">
+                                  <b>
+                                    {p.remote.owner}/{p.remote.repo} →{" "}
+                                    {t(confirmPrivate ? "Privado" : "Público")}
+                                  </b>
+                                  <p>
+                                    {t(
+                                      confirmPrivate
+                                        ? "Cópias públicas anteriores continuarão acessíveis a quem as baixou."
+                                        : "Qualquer pessoa poderá ler os textos originais, traduções, notas, glossário e o histórico deste repositório.",
+                                    )}
+                                  </p>
+                                </div>
+                                <button
+                                  className="primary"
+                                  disabled={working}
+                                  onClick={() =>
+                                    task("Alterar visibilidade", async () => {
+                                      const next = await inspect(
+                                        owner,
+                                        p.remote!.repo,
+                                        confirmPrivate,
+                                        visibility.id,
+                                      );
+                                      store({
+                                        ...p,
+                                        remote: {
+                                          ...p.remote!,
+                                          private: next.private,
+                                        },
+                                      });
+                                      setVisibility(next);
+                                      setConfirmPrivate(null);
+                                      setCloudError("");
+                                      msg(t("Visibilidade atualizada."));
+                                      show("");
+                                    })
+                                  }
+                                >
+                                  {t("Confirmar alteração")}
+                                </button>
+                                <button onClick={() => setConfirmPrivate(null)}>
+                                  {t("Cancelar")}
+                                </button>
+                              </>
+                            )}
+                          </>
+                        )}
+                        <button
+                          className="primary"
+                          disabled={
+                            working || !owner || p.remote.owner !== owner
+                          }
+                          onClick={manualSync}
+                        >
+                          {t("Sincronizar agora")}{" "}
+                        </button>
+                        <button
+                          disabled={p.remote.owner !== owner}
+                          onClick={() =>
+                            task("Lendo cópia…", async () => {
+                              const copy: Project = await sync(
+                                p,
+                                p.remote!,
+                                "read",
+                              );
+                              delete copy.remote;
+                              copy.name += " (cópia)";
+                              store(copy);
+                              switchTo(copy);
+                            })
                           }
                         >
-                          <option value="private">{t("Privado")}</option>
-                          <option value="public">{t("Público")}</option>
-                        </select>
-                      </label>
-                      {!privacy && (
-                        <div className="privacyAlert">
-                          {t(
-                            "Qualquer pessoa poderá ler os textos originais, traduções, notas, glossário e o histórico deste repositório.",
-                          )}
-                        </div>
-                      )}
-                      <button
-                        className="primary"
-                        disabled={!owner || !repo}
-                        onClick={() =>
-                          task("Criando repositório…", () => send("create"))
-                        }
-                      >
-                        {t("Criar e enviar projeto")}{" "}
-                      </button>
-                      <button
-                        disabled={!owner || !repo}
-                        onClick={() => task("Conectando…", () => send("push"))}
-                      >
-                        {t("Vincular repositório sem backup")}{" "}
-                      </button>
-                      <button
-                        disabled={!owner || !repo}
-                        onClick={() =>
-                          task("Baixando projeto…", () => send("read"))
-                        }
-                      >
-                        {t("Abrir backup do GitHub")}{" "}
-                      </button>
-                    </>
-                  )}
-                  <p>
-                    {t(
-                      "Com o Auto-sync ligado, o Ascenso busca e envia mudanças ao abrir o projeto e a cada 5 minutos. Ao sair, envia as pendências. Você escolhe como resolver conflitos.",
-                    )}{" "}
-                  </p>
-                </>
-              )}
-              {modal === "Exportar mod" && (
-                <>
-                  <p>
-                    {readyLines.length} {t("traduções prontas ·")}{" "}
-                    {readyLines.filter(warning).length}{" "}
-                    {t(
-                      "alertas de formatação. Linhas em revisão ficam fora do pacote.",
-                    )}{" "}
-                  </p>
-                  <button
-                    className="primary"
-                    disabled={!readyLines.length}
-                    onClick={() =>
-                      task("Gerando ZIP…", async () => {
-                        if (
+                          {t("Abrir versão remota como cópia local")}{" "}
+                        </button>
+                        <button
+                          onClick={() => {
+                            update({ remote: undefined });
+                            show("");
+                          }}
+                        >
+                          {t("Desvincular este projeto")}{" "}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <label>
+                          {t("Nome do repositório")}{" "}
+                          <input
+                            value={repo}
+                            onChange={(e) => setRepo(e.target.value)}
+                          />
+                        </label>
+                        <label>
+                          {t("Visibilidade do repositório")}
+                          <select
+                            value={privacy ? "private" : "public"}
+                            onChange={(e) =>
+                              setPrivacy(e.target.value === "private")
+                            }
+                          >
+                            <option value="private">{t("Privado")}</option>
+                            <option value="public">{t("Público")}</option>
+                          </select>
+                        </label>
+                        {!privacy && (
+                          <div className="privacyAlert">
+                            {t(
+                              "Qualquer pessoa poderá ler os textos originais, traduções, notas, glossário e o histórico deste repositório.",
+                            )}
+                          </div>
+                        )}
+                        <button
+                          className="primary"
+                          disabled={!owner || !repo}
+                          onClick={() =>
+                            task("Criando repositório…", () => send("create"))
+                          }
+                        >
+                          {t("Criar e enviar projeto")}{" "}
+                        </button>
+                        <button
+                          disabled={!owner || !repo}
+                          onClick={() =>
+                            task("Conectando…", () => send("push"))
+                          }
+                        >
+                          {t("Vincular repositório sem backup")}{" "}
+                        </button>
+                        <button
+                          disabled={!owner || !repo}
+                          onClick={() =>
+                            task("Baixando projeto…", () => send("read"))
+                          }
+                        >
+                          {t("Abrir backup do GitHub")}{" "}
+                        </button>
+                      </>
+                    )}
+                    <p>
+                      {t(
+                        "Com o Auto-sync ligado, o Ascenso busca e envia mudanças ao abrir o projeto e a cada 5 minutos. Ao sair, envia as pendências. Você escolhe como resolver conflitos.",
+                      )}{" "}
+                    </p>
+                  </>
+                )}
+                {modal === "Exportar mod" && (
+                  <>
+                    <p>
+                      {readyLines.length} {t("traduções prontas ·")}{" "}
+                      {readyLines.filter(warning).length}{" "}
+                      {t(
+                        "alertas de formatação. Linhas em revisão ficam fora do pacote.",
+                      )}{" "}
+                    </p>
+                    <button
+                      className="primary"
+                      disabled={!readyLines.length}
+                      onClick={() =>
+                        task("Gerando ZIP…", async () => {
+                          if (
+                            await download(
+                              "Ascenso-" + languageFile(p.language) + ".zip",
+                              mod(p),
+                            )
+                          ) {
+                            show("");
+                            msg("Pacote exportado.");
+                          }
+                        })
+                      }
+                    >
+                      {t("Baixar mod para White Knuckle")}{" "}
+                    </button>
+                    <p>
+                      {t(
+                        "Requer BepInEx 5. Extraia na pasta do jogo. O plugin experimental substitui textos exatos em Unity UI e TextMeshPro.",
+                      )}{" "}
+                    </p>
+                    <button
+                      onClick={() =>
+                        task("Exportando…", async () => {
                           await download(
-                            "Ascenso-" + languageFile(p.language) + ".zip",
-                            mod(p),
-                          )
-                        ) {
-                          show("");
-                          msg("Pacote exportado.");
-                        }
-                      })
-                    }
-                  >
-                    {t("Baixar mod para White Knuckle")}{" "}
-                  </button>
-                  <p>
-                    {t(
-                      "Requer BepInEx 5. Extraia na pasta do jogo. O plugin experimental substitui textos exatos em Unity UI e TextMeshPro.",
-                    )}{" "}
-                  </p>
-                  <button
-                    onClick={() =>
-                      task("Exportando…", async () => {
-                        await download(
-                          languageFile(p.language) + ".json",
-                          new TextEncoder().encode(
-                            JSON.stringify(readyLines, null, 2),
-                          ),
-                        );
-                      })
-                    }
-                  >
-                    {t("Exportar lista JSON")}{" "}
-                  </button>
-                  <hr />
-                  <h4>{t("GitHub Releases")}</h4>
-                  <label>
-                    {t("Repositório de publicação na sua conta")}{" "}
-                    <input
-                      placeholder={t("Nome do repositório existente")}
-                      value={releaseRepo}
-                      onChange={(e) => {
-                        setReleaseRepo(e.target.value.trim());
-                        setPreviewRelease(undefined);
-                        setPublished("");
-                      }}
-                    />
-                  </label>
-                  <button
-                    disabled={!readyLines.length || !releaseRepo}
-                    onClick={() =>
-                      task("Consultando versões…", async () => {
-                        setPreviewRelease(undefined);
-                        setPublished("");
-                        setPreviewRelease(
-                          await invoke("release", { repo: releaseRepo }),
-                        );
-                      })
-                    }
-                  >
-                    {t("Conferir próxima versão")}{" "}
-                  </button>
-                  {previewRelease && (
-                    <>
-                      <p>
-                        <b>{previewRelease.full}</b> ·{" "}
-                        {previewRelease.private
-                          ? t("Privado • acesso restrito")
-                          : t("Público • qualquer pessoa poderá baixar")}
-                        <br />
-                        {t(
-                          "O ZIP inclui o plugin e as traduções prontas. O GitHub também disponibiliza o código do repositório nessa versão.",
-                        )}{" "}
-                      </p>
-                      <button
-                        className="primary"
-                        onClick={() =>
-                          task("Publicando pacote…", async () => {
-                            const url = await invoke<string>("release", {
-                              repo: releaseRepo,
-                              expected: previewRelease,
-                              body: encode(mod(p)),
-                            });
-                            localStorage["release." + p.id] = releaseRepo;
-                            setPublished(url);
-                            setPreviewRelease(undefined);
-                          })
-                        }
-                      >
-                        {t("Publicar")} {previewRelease.version}{" "}
-                        {t("no GitHub")}{" "}
-                      </button>
-                    </>
-                  )}
-                  {published && (
+                            languageFile(p.language) + ".json",
+                            new TextEncoder().encode(
+                              JSON.stringify(readyLines, null, 2),
+                            ),
+                          );
+                        })
+                      }
+                    >
+                      {t("Exportar lista JSON")}{" "}
+                    </button>
+                    <hr />
+                    <h4>{t("GitHub Releases")}</h4>
                     <label>
-                      {t("Publicado · link do lançamento")}{" "}
+                      {t("Repositório de publicação na sua conta")}{" "}
                       <input
-                        readOnly
-                        onFocus={(e) => e.target.select()}
-                        value={published}
+                        placeholder={t("Nome do repositório existente")}
+                        value={releaseRepo}
+                        onChange={(e) => {
+                          setReleaseRepo(e.target.value.trim());
+                          setPreviewRelease(undefined);
+                          setPublished("");
+                        }}
                       />
                     </label>
-                  )}
-                </>
-              )}
-            </fieldset>
+                    <button
+                      disabled={!readyLines.length || !releaseRepo}
+                      onClick={() =>
+                        task("Consultando versões…", async () => {
+                          setPreviewRelease(undefined);
+                          setPublished("");
+                          setPreviewRelease(
+                            await invoke("release", { repo: releaseRepo }),
+                          );
+                        })
+                      }
+                    >
+                      {t("Conferir próxima versão")}{" "}
+                    </button>
+                    {previewRelease && (
+                      <>
+                        <p>
+                          <b>{previewRelease.full}</b> ·{" "}
+                          {previewRelease.private
+                            ? t("Privado • acesso restrito")
+                            : t("Público • qualquer pessoa poderá baixar")}
+                          <br />
+                          {t(
+                            "O ZIP inclui o plugin e as traduções prontas. O GitHub também disponibiliza o código do repositório nessa versão.",
+                          )}{" "}
+                        </p>
+                        <button
+                          className="primary"
+                          onClick={() =>
+                            task("Publicando pacote…", async () => {
+                              const url = await invoke<string>("release", {
+                                repo: releaseRepo,
+                                expected: previewRelease,
+                                body: encode(mod(p)),
+                              });
+                              localStorage["release." + p.id] = releaseRepo;
+                              setPublished(url);
+                              setPreviewRelease(undefined);
+                            })
+                          }
+                        >
+                          {t("Publicar")} {previewRelease.version}{" "}
+                          {t("no GitHub")}{" "}
+                        </button>
+                      </>
+                    )}
+                    {published && (
+                      <label>
+                        {t("Publicado · link do lançamento")}{" "}
+                        <input
+                          readOnly
+                          onFocus={(e) => e.target.select()}
+                          value={published}
+                        />
+                      </label>
+                    )}
+                  </>
+                )}
+              </fieldset>
+            </div>
           </div>
-        </div>
+        )
       )}
     </div>
   );

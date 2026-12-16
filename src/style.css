@@ -674,3 +674,104 @@ fieldset label select {
 .privacyAlert p {
   margin: 5px 0;
 }
+.openFocus {
+  font-size: 12px;
+  padding: 6px 10px;
+  flex: none;
+}
+.codeNotice {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  background: var(--tint);
+  color: var(--accent);
+  padding: 10px 13px;
+  border-radius: 9px;
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 18vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.codeNotice svg {
+  margin-top: 2px;
+}
+.codeNotice.issue {
+  color: var(--text);
+  border-left: 3px solid #efa843;
+  background: color-mix(in srgb, #efa843 12%, var(--panel));
+}
+.codeNotice.issue svg {
+  color: #db9828;
+}
+.codeNotice code {
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.focusView[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 96vw;
+  height: 94vh;
+  max-width: none;
+  max-height: none;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 25px 25px;
+  overflow: hidden;
+}
+.focusView::backdrop {
+  background: #030a11bb;
+}
+.focusBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+}
+.focusBar > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+.focusColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+}
+.focusColumns > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.focusColumns .source,
+.focusColumns textarea {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  resize: none;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 20px;
+  font: 17px/1.65 system-ui;
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+.focusColumns textarea {
+  border-color: var(--accent);
+}
+.focusColumns h4 {
+  overflow-wrap: anywhere;
+}
+.focusColumns button {
+  padding: 6px 12px;
+}
