@@ -1,3 +1,4 @@
+import { counters } from "./counters";
 import { OriginalActions } from "./OriginalActions";
 import { Focus, CodeNotice } from "./Focus";
 import { Maximize2 } from "lucide-react";
@@ -272,6 +273,10 @@ function App() {
     skyline();
     invoke<Project[]>("load")
       .then((data) => {
+        data = data.map((project) => ({
+          ...project,
+          lines: counters(project.lines),
+        }));
         for (const project of data) dbRevision.set(project.id, project.rev);
         if (data.length) {
           setProjects(data);

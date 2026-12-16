@@ -8,9 +8,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[BepInPlugin("ascenso.whiteknuckle", "Ascenso", "0.2.0")]
+[BepInPlugin("ascenso.whiteknuckle", "Ascenso", "0.6.0")]
 public class Ascenso : BaseUnityPlugin {
     static Dictionary<string,string> translations;
+    static DynamicText counters;
     static HashSet<string> known = new HashSet<string>();
     static HashSet<string> pending = new HashSet<string>();
     static bool capture;
@@ -22,6 +23,7 @@ public class Ascenso : BaseUnityPlugin {
         capture = Config.Bind("Editor","Capture",false,"Record unknown UI strings locally for translation").Value;
         translations = JsonConvert.DeserializeObject<Dictionary<string,string>>(
             File.ReadAllText(Path.Combine(directory,"translations.json")));
+        counters = new DynamicText(translations);
         var harmony = new Harmony("ascenso.whiteknuckle");
         foreach (var type in new [] { typeof(TMP_Text),typeof(Text) }) {
             harmony.Patch(AccessTools.PropertySetter(type,"text"),prefix:new HarmonyMethod(typeof(Ascenso),"Replace"));
@@ -37,7 +39,7 @@ public class Ascenso : BaseUnityPlugin {
     static void Replace(ref string __0) {
         if (string.IsNullOrWhiteSpace(__0)) return;
         string value;
-        if (translations.TryGetValue(__0,out value)) __0=value;
+        if (translations.TryGetValue(__0,out value) || counters.TryTranslate(__0,out value)) __0=value;
         else if (capture && known.Count<30000 && known.Add(__0)) pending.Add(__0);
     }
 

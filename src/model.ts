@@ -1,3 +1,4 @@
+import { counters, invalidCounter, convert } from "./counters";
 import { compareCodes } from "./format";
 import { t } from "./i18n";
 import { origin, playerLine } from "./catalog";
@@ -133,7 +134,7 @@ export function restore(data: any) {
     seen.add(row.key);
   }
   return {
-    ...newProject(data.name, data.language, data.lines),
+    ...newProject(data.name, data.language, counters(data.lines)),
     glossary: data.glossary,
   };
 }
@@ -145,6 +146,14 @@ export function mod(p: Project) {
   for (const l of p.lines.filter(
     (l) => playerLine(l) && has(l) && !l.review && !l.removed,
   )) {
+    if (invalidCounter(l))
+      throw Error(
+        t(
+          "Corrija as variáveis antes de exportar ou marque a linha para revisão.",
+        ) +
+          " " +
+          l.source,
+      );
     if (map.has(l.source) && map.get(l.source) !== l.target)
       throw Error("Traduções conflitantes para " + l.source.slice(0, 80));
     map.set(l.source, l.target!);
@@ -158,11 +167,12 @@ export function mod(p: Project) {
   });
 }
 export function merge(p: Project, incoming: Line[], rescan: boolean) {
+  incoming = incoming.map(convert);
   const items = new Map(p.lines.map((l) => [l.key, l]));
   const known = new Set(p.lines.map((l) => l.source));
   const keys = new Set(incoming.map((l) => l.key));
-  let added = 0,
-    changed = 0,
+  const addedKeys = new Set<string>();
+  let changed = 0,
     removed = 0;
   for (const item of incoming) {
     if (
@@ -175,7 +185,7 @@ export function merge(p: Project, incoming: Line[], rescan: boolean) {
     if (!prev) {
       items.set(item.key, item);
       known.add(item.source);
-      added++;
+      addedKeys.add(item.key);
       continue;
     }
     const line = { ...prev, group: item.group, removed: false };
@@ -199,8 +209,10 @@ export function merge(p: Project, incoming: Line[], rescan: boolean) {
         removed++;
       }
     }
+  const lines = counters([...items.values()]);
+  const added = lines.filter((l) => addedKeys.has(l.key)).length;
   return {
-    lines: [...items.values()],
+    lines,
     summary:
       added +
       t(" novas · ") +

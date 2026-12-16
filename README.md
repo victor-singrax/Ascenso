@@ -22,6 +22,12 @@ I built Ascenso because I wanted an easier way to translate White Knuckle into B
 
 Choose **Focus mode** to place the original on the left and your translation on the right. Changes save as you type. Press **Esc** to return. For formatted lines, copy the original first and translate only the words. Keep tags such as `<size=24>` and `</size>` and placeholders such as `{0}` intact. The editor flags missing or extra codes and changes to tag order.
 
+## Live counters
+
+Translate `Runs: {0}` as `Tentativas: {0}`. Ascenso inserts the current number at runtime. Keep each placeholder, including repeated ones. You can change the order of indexed values where needed. For example, `Page {0}/{1}` can become `Página {0} de {1}`. Incorrect placeholders block mod export until you fix the line or flag it for review.
+
+Older UI examples are converted when opened. Rescan the game for additional counters, then export a new ZIP and update both plugin files. The plugin matches complete formatted strings. It cannot automatically translate every dynamic string, including fragments embedded in larger messages.
+
 ## Working through a game update
 
 Back up your project, then rescan from **Texts**. Changed entries with stable keys retain their translations and are flagged for review. Missing entries are archived. Some UI keys use the source text, so a rewrite can appear as a new line and an archived line.
@@ -51,7 +57,7 @@ Each repository stores a compressed snapshot at `ascenso.json.gz`. The current c
 
 Choose **Export mod** to build a ZIP containing the Ascenso plugin and ready translations. Install BepInEx 5 for White Knuckle and extract the mod ZIP into the game folder. On Linux, verify that BepInEx loads under Proton. Use one translation pack at a time. WKTranslator is not required.
 
-The experimental plugin replaces exact strings in Unity UI and TextMeshPro. It does not add fonts or translate images. Test menus, special characters and subtitles in game before distributing a pack.
+The experimental plugin handles exact strings and numeric templates in Unity UI and TextMeshPro. It does not add fonts or translate images. Test menus, special characters and subtitles in game before distributing a pack.
 
 To collect missing text, start the game with the plugin installed, close it, then set `Capture = true` in `BepInEx/config/ascenso.whiteknuckle.cfg`. Play again and import `BepInEx/plugins/Ascenso/capture.jsonl` through **Texts**. Review captures for personal information and disable capture when finished.
 

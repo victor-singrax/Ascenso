@@ -305,5 +305,7 @@
   "A mais": "Extra",
   "Confira a ordem de abertura e fechamento das tags.": "Check the order of opening and closing tags.",
   "Copiado!": "Copied!",
-  "Falha ao copiar": "Copy failed"
+  "Falha ao copiar": "Copy failed",
+  "Corrija as variáveis antes de exportar ou marque a linha para revisão.": "Fix the placeholders before exporting or mark the line for review.",
+  "O jogo preenche os valores. Use cada variável na tradução, sem trocar por um número fixo.": "The game supplies the values. Keep each placeholder in the translation instead of entering a fixed number."
 }
