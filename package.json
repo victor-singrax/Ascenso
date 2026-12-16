@@ -1,0 +1,24 @@
+{
+  "name": "ascenso",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "@tauri-apps/api": "^2",
+    "lucide-react": "latest",
+    "fflate": "^0.8.2",
+    "flag-icons": "^7"
+  },
+  "devDependencies": {
+    "typescript": "^5.9",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^7",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4"
+  }
+}

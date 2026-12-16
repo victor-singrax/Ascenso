@@ -1,0 +1,300 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod releases;
+use base64::{engine::general_purpose::STANDARD, Engine};
+use rusqlite::{params, Connection};
+use serde_json::{json, Value};
+use std::{
+    fs,
+    io::{BufRead, BufReader, Write},
+    path::PathBuf,
+    process::{Command, Stdio},
+};
+use tauri::{Emitter, Manager};
+
+type Result<T> = std::result::Result<T, String>;
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+fn folder() -> Result<PathBuf> {
+    std::env::current_exe()
+        .map_err(err)?
+        .parent()
+        .map(PathBuf::from)
+        .ok_or("Diretório inválido".into())
+}
+fn tool(name: &str) -> Result<Command> {
+    let mut cmd = Command::new(folder()?.join(format!("{}{}", name, std::env::consts::EXE_SUFFIX)));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000);
+    }
+    cmd.env_remove("GH_TOKEN")
+        .env_remove("GITHUB_TOKEN")
+        .env("GH_HOST", "github.com")
+        .env("NO_COLOR", "1")
+        .env("GH_NO_UPDATE_NOTIFIER", "1")
+        .env("GH_PROMPT_DISABLED", "1");
+    Ok(cmd)
+}
+fn db(app: &tauri::AppHandle) -> Result<Connection> {
+    let path = app.path().app_data_dir().map_err(err)?;
+    fs::create_dir_all(&path).map_err(err)?;
+    let c = Connection::open(path.join("ascenso.sqlite")).map_err(err)?;
+    c.execute_batch(
+        "CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,rev INTEGER,body TEXT);",
+    )
+    .map_err(err)?;
+    Ok(c)
+}
+#[tauri::command]
+fn load(app: tauri::AppHandle) -> Result<Vec<Value>> {
+    let conn = db(&app)?;
+    let mut stmt = conn
+        .prepare("SELECT rev,body FROM projects ORDER BY rowid DESC")
+        .map_err(err)?;
+    let rows = stmt
+        .query_map([], |r| Ok((r.get::<_, u64>(0)?, r.get::<_, String>(1)?)))
+        .map_err(err)?;
+    let mut arr = vec![];
+    for row in rows {
+        let (rev, body) = row.map_err(err)?;
+        let mut p: Value = serde_json::from_str(&body).map_err(err)?;
+        p["rev"] = json!(rev);
+        arr.push(p);
+    }
+    Ok(arr)
+}
+#[tauri::command]
+fn save(app: tauri::AppHandle, project: Value, rev: u64) -> Result<u64> {
+    let conn = db(&app)?;
+    let id = project["id"].as_str().ok_or("Sem ID")?;
+    let count = if rev == 0 {
+        conn.execute(
+            "INSERT OR IGNORE INTO projects VALUES(?1,1,?2)",
+            params![id, project.to_string()],
+        )
+    } else {
+        conn.execute(
+            "UPDATE projects SET rev=rev+1,body=?2 WHERE id=?1 AND rev=?3",
+            params![id, project.to_string(), rev],
+        )
+    }
+    .map_err(err)?;
+    if count == 0 {
+        return Err("Outra janela alterou este projeto. Baixe uma cópia e reabra.".into());
+    }
+    Ok(rev + 1)
+}
+#[tauri::command]
+async fn extract() -> Result<String> {
+    let dir = rfd::AsyncFileDialog::new()
+        .set_title("White Knuckle")
+        .pick_folder()
+        .await
+        .ok_or("Seleção cancelada")?;
+    let out = tool("uv")?
+        .args([
+            "run",
+            "--no-project",
+            "--python",
+            "3.12",
+            "--with",
+            "UnityPy==1.25.4",
+            "python",
+            "-I",
+        ])
+        .arg(folder()?.join("extract.py"))
+        .arg(dir.path())
+        .output()
+        .map_err(err)?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr)
+            .lines()
+            .rev()
+            .take(4)
+            .collect::<Vec<_>>()
+            .join(" "));
+    }
+    String::from_utf8(out.stdout).map_err(err)
+}
+#[tauri::command]
+async fn download(name: String, body: String) -> Result<bool> {
+    let Some(dest) = rfd::AsyncFileDialog::new()
+        .set_file_name(
+            PathBuf::from(name)
+                .file_name()
+                .ok_or("Arquivo inválido")?
+                .to_string_lossy(),
+        )
+        .save_file()
+        .await
+    else {
+        return Ok(false);
+    };
+    fs::write(dest.path(), STANDARD.decode(body).map_err(err)?).map_err(err)?;
+    Ok(true)
+}
+fn api(endpoint: &str, method: &str, data: Option<Value>) -> Result<Value> {
+    let mut cmd = tool("gh")?;
+    cmd.args(["api", "--hostname", "github.com", "-X", method, endpoint])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if data.is_some() {
+        cmd.args(["--input", "-"]).stdin(Stdio::piped());
+    }
+    let mut proc = cmd.spawn().map_err(err)?;
+    if let Some(payload) = data {
+        proc.stdin
+            .take()
+            .ok_or("stdin")?
+            .write_all(payload.to_string().as_bytes())
+            .map_err(err)?;
+    }
+    let out = proc.wait_with_output().map_err(err)?;
+    if !out.status.success() {
+        let message = String::from_utf8_lossy(&out.stderr);
+        return Err(if message.contains("409") || message.contains("422") {
+            "Conflito ou nome já usado. Sincronize de novo para verificar a versão atual."
+                .to_string()
+        } else {
+            message.chars().take(270).collect()
+        });
+    }
+    serde_json::from_slice(&out.stdout).map_err(err)
+}
+#[tauri::command]
+async fn login(app: tauri::AppHandle) -> Result<String> {
+    let mut child = tool("gh")?
+        .args([
+            "auth",
+            "login",
+            "--hostname",
+            "github.com",
+            "--git-protocol",
+            "https",
+            "--web",
+        ])
+        .stdin(Stdio::null())
+        .stderr(Stdio::piped())
+        .stdout(Stdio::null())
+        .spawn()
+        .map_err(err)?;
+    for line in BufReader::new(child.stderr.take().ok_or("GitHub")?)
+        .lines()
+        .map_while(|s| s.ok())
+    {
+        for word in line.split_whitespace() {
+            if word.len() == 9
+                && word.as_bytes()[4] == b'-'
+                && word
+                    .chars()
+                    .all(|x| x.is_ascii_uppercase() || x.is_ascii_digit() || x == '-')
+            {
+                let _ = app.emit("device-code", word);
+                let url = "https://github.com/login/device";
+                #[cfg(target_os = "linux")]
+                let _ = Command::new("xdg-open").arg(url).status();
+                #[cfg(windows)]
+                let _ = Command::new("rundll32.exe")
+                    .args(["url.dll,FileProtocolHandler", url])
+                    .status();
+            }
+        }
+    }
+    if !child.wait().map_err(err)?.success() {
+        return Err("Autorização cancelada ou expirada.".into());
+    }
+    account().await
+}
+#[tauri::command]
+async fn account() -> Result<String> {
+    api("user", "GET", None)?["login"]
+        .as_str()
+        .map(str::to_owned)
+        .ok_or("Entre no GitHub".into())
+}
+#[tauri::command]
+async fn cloud(
+    action: String,
+    private: bool,
+    message: String,
+    repo: String,
+    owner: String,
+    sha: String,
+    body: String,
+) -> Result<Value> {
+    if repo.is_empty()
+        || repo.len() > 100
+        || repo.starts_with('.')
+        || !repo
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
+    {
+        return Err("Use letras sem acentos, números, - ou _ no repositório.".into());
+    }
+    if account().await? != owner {
+        return Err("Conta diferente. Reconecte o proprietário.".into());
+    }
+    let path = format!("repos/{owner}/{repo}");
+    if action == "create" {
+        api(
+            "user/repos",
+            "POST",
+            Some(json!({"name":repo,"private":private,"auto_init":true})),
+        )?;
+    }
+    let meta = api(&path, "GET", None)?;
+    if meta["owner"]["login"] != owner || !meta["private"].is_boolean() {
+        return Err("Escolha um repositório da sua conta.".into());
+    }
+    if action == "inspect" {
+        return Ok(json!({"private":meta["private"],"id":meta["id"]}));
+    }
+    if action == "visibility" {
+        if meta["id"].to_string() != sha || meta["permissions"]["admin"] != true {
+            return Err("Escolha um repositório da sua conta.".into());
+        }
+        let result = if meta["private"] == private {
+            meta
+        } else {
+            api(&path, "PATCH", Some(json!({"private":private})))?
+        };
+        if result["private"] != private {
+            return Err("Visibility was not updated.".into());
+        }
+        return Ok(json!({"private":result["private"],"id":result["id"]}));
+    }
+    if meta["private"] != private {
+        return Err("A visibilidade no GitHub mudou. Confirme a visibilidade na aba GitHub antes de sincronizar.".into());
+    }
+    let file = format!("{path}/contents/ascenso.json.gz");
+    if action == "read" {
+        let v = api(&file, "GET", None)?;
+        return Ok(json!({"body":v["content"],"sha":v["sha"]}));
+    }
+    if body.len() > 1350000 {
+        return Err("Backup maior que 1 MB compactado. Faça uma cópia local.".into());
+    }
+    let mut data = json!({"message":message,"content":body});
+    if !sha.is_empty() {
+        data["sha"] = json!(sha)
+    }
+    let v = api(&file, "PUT", Some(data))?;
+    Ok(json!({"sha":v["content"]["sha"]}))
+}
+fn main() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            load,
+            save,
+            extract,
+            download,
+            login,
+            account,
+            cloud,
+            releases::release
+        ])
+        .run(tauri::generate_context!())
+        .expect("Ascenso");
+}

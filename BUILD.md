@@ -1,0 +1,28 @@
+# Building Ascenso
+
+Use Node.js 22.18 or newer, a stable Rust toolchain and the native [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. From the repository root, run
+
+```sh
+npm ci
+npm run build
+cargo build --locked --release --manifest-path src-tauri/Cargo.toml
+node --test tests/sync.mjs
+cargo test --locked --release --manifest-path src-tauri/Cargo.toml
+```
+
+The desktop binary is in `src-tauri/target/release`. Copy it into a clean distribution directory with `extract.py`, `catalog.json`, GitHub CLI (`gh` 2.107.0), `uv` 0.13.16 and their license notices. Use the native binaries for the target platform. Windows requires the .exe extension and the GNU build also needs the x64 WebView2Loader.dll. The scanner uses uv to provision Python and UnityPy on demand.
+
+## Optional plugin rebuild
+
+Vite embeds the included Ascenso.dll. To rebuild it from Ascenso.cs, set CORE to your BepInEx 5.4.23.4 core directory and MANAGED to your local White Knuckle_Data/Managed folder. With the Mono C# compiler installed, run the following in Bash.
+
+```sh
+mcs -target:library -out:Ascenso.dll Ascenso.cs \
+  -r:"$CORE/BepInEx.dll" -r:"$CORE/0Harmony.dll" \
+  -r:"$MANAGED/UnityEngine.CoreModule.dll" -r:"$MANAGED/UnityEngine.UI.dll" \
+  -r:"$MANAGED/Unity.TextMeshPro.dll" -r:"$MANAGED/Newtonsoft.Json.dll" \
+  -r:"$MANAGED/netstandard.dll" -r:"$MANAGED/UnityEngine.dll"
+
+```
+
+Rebuild the frontend and desktop binary after replacing the plugin. Do not commit game libraries, captured text, credentials or translation backups.

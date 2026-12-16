@@ -1,0 +1,1891 @@
+import { initialLocale, setLocale, t, status, type Locale } from "./i18n";
+import { Settings } from "lucide-react";
+const themes = [
+  ["dark", "Escuro"],
+  ["light", "Claro"],
+  ["gray", "Cinza clássico"],
+  ["blue", "Oceano"],
+  ["purple", "Ameixa"],
+  ["amber", "Âmbar"],
+];
+type Visibility = { id: number; private: boolean };
+function inspect(owner: string, repo: string, privacy = true, id?: number) {
+  return invoke<Visibility>("cloud", {
+    action: id ? "visibility" : "inspect",
+    owner,
+    repo,
+    private: privacy,
+    sha: id ? String(id) : "",
+    message: "",
+    body: "",
+  });
+}
+import { reconcile, type Choice, type Conflict } from "./reconcile";
+import { RefreshCw } from "lucide-react";
+import {
+  origin,
+  playerLine,
+  preferences,
+  defaults,
+  orderOptions,
+  topicOptions,
+  stateOptions,
+  organize,
+  summarize,
+} from "./catalog";
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { listen } from "@tauri-apps/api/event";
+import {
+  Globe2,
+  SlidersHorizontal,
+  ArrowDownToLine,
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Cloud,
+  Copy,
+  FileUp,
+  Folder,
+  FolderOpen,
+  History,
+  List,
+  MonitorDown,
+  Moon,
+  Plus,
+  Search,
+  Star,
+  Sun,
+  X,
+  AlertTriangle,
+} from "lucide-react";
+import {
+  newProject,
+  languages,
+  languageName,
+  languageFile,
+  has,
+  group,
+  warning,
+  merge,
+  restore,
+  parseFile,
+  mod,
+  backup,
+  planSync,
+  encode,
+  download,
+  sync,
+  type Project,
+  type Line,
+} from "./model";
+import { skyline } from "./art";
+import "flag-icons/css/flag-icons.min.css";
+import "./style.css";
+
+function Flag({ language }: { language: string }) {
+  if (!Object.hasOwn(languages, language))
+    return <Globe2 aria-label={t("Idioma personalizado")} />;
+  return <span className={"fi fi-" + language.split("-")[1].toLowerCase()} />;
+}
+const initial = newProject("White Knuckle", "pt-BR");
+const dbRevision = new Map<string, number>();
+let queue = Promise.resolve();
+function App() {
+  const [projects, setProjects] = useState<Project[]>([initial]);
+  const [id, setId] = useState(initial.id);
+  const p = projects.find((x) => x.id === id)!;
+  const [ready, setReady] = useState(false);
+  const [theme, setTheme] = useState(localStorage.theme || "dark");
+  const [locale, changeLocale] = useState(initialLocale);
+  const [privacy, setPrivacy] = useState(true);
+  const [visibility, setVisibility] = useState<Visibility>();
+  const [confirmPrivate, setConfirmPrivate] = useState<boolean | null>(null);
+
+  const [saved, setSaved] = useState("Abrindo banco…");
+  const [error, setError] = useState("");
+  const [message, msg] = useState("");
+  const [busy, setBusy] = useState("");
+  const [modal, show] = useState("");
+  const [query, search] = useState("");
+  const [filter, filterBy] = useState("Todos");
+  const [section, choose] = useState("Catálogo");
+  const [selected, pick] = useState("");
+  const [pinned, pin] = useState("");
+  const [unsavedExit, exitWarning] = useState(false);
+  const [name, setName] = useState("");
+  const [language, setLanguage] = useState("pt-BR");
+  const [customName, setCustomName] = useState("");
+  const languageValue =
+    language === "custom" ? "custom:" + customName.trim() : language;
+  const [prefs, setPrefs] = useState(() => preferences(initial.id));
+  const [editingPrefs, setEditingPrefs] = useState(defaults);
+  const [repo, setRepo] = useState("");
+  const [owner, setOwner] = useState("");
+  const [code, setCode] = useState("");
+  const [draft, setDraft] = useState("");
+  const [page, setPage] = useState(0);
+  const file = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const sequence = useRef(0);
+  const failed = useRef(new Map<string, Project>());
+  const [failedCount, setFailedCount] = useState(0);
+  const [cloudError, setCloudError] = useState("");
+  const [mode, setMode] = useState("");
+  const catalog = p.lines.filter(playerLine);
+  const active = catalog.filter((l) => !l.removed);
+  const done = active.filter(has).length;
+  const cats = summarize(active);
+  const ordered = organize(cats, prefs);
+  const filtered =
+    prefs.topic !== defaults.topic || prefs.state !== defaults.state;
+  const preview =
+    modal === "Organizar categorias" ? organize(cats, editingPrefs) : [];
+  function applyPreferences(next: typeof defaults) {
+    setPrefs(next);
+    localStorage.setItem("categories." + id, JSON.stringify(next));
+    if (
+      section.startsWith("/") &&
+      !organize(cats, next).some((c) => "/" + c.name === section)
+    )
+      reset();
+    show("");
+  }
+  const q = query.toLowerCase().trim();
+  const lines = catalog.filter((l) => {
+    if (section === "Arquivadas")
+      return l.removed && l.source.toLowerCase().includes(q);
+    if (
+      l.removed ||
+      (section === "Favoritas" && !l.star) ||
+      (section === "Alteradas" && !l.old) ||
+      (section.startsWith("/") && group(l) !== section.slice(1))
+    )
+      return false;
+    if (l.key === pinned) return true;
+    if (
+      (filter === "Pendentes" && has(l)) ||
+      (filter === "Traduzidas" && !has(l)) ||
+      (filter === "Revisar" && !l.review) ||
+      (filter === "Alertas" && !warning(l))
+    )
+      return false;
+    return (
+      !q ||
+      [l.source, l.target, l.key, l.note].some((t) =>
+        t?.toLowerCase().includes(q),
+      )
+    );
+  });
+  const per = 50;
+  const index = lines.findIndex((l) => l.key === selected);
+  const currentPage = Math.min(
+    index >= 0 ? Math.floor(index / per) : page,
+    Math.max(0, Math.ceil(lines.length / per) - 1),
+  );
+  const row =
+    lines[
+      index >= 0 && Math.floor(index / per) === currentPage
+        ? index
+        : currentPage * per
+    ];
+  const pos = lines.indexOf(row);
+  function reset(s = "Catálogo") {
+    pin("");
+    choose(s);
+    search("");
+    filterBy("Todos");
+    setPage(0);
+    pick("");
+  }
+  function switchTo(next: Project) {
+    setId(next.id);
+    setPrefs(preferences(next.id));
+    localStorage.last = next.id;
+    reset();
+    show("");
+    msg("");
+    setCloudError("");
+  }
+  const scheduled = useRef(new Map<string, number>());
+  function store(next: Project) {
+    latest.current.projects = [
+      next,
+      ...latest.current.projects.filter((x) => x.id !== next.id),
+    ];
+    setProjects((prev) => [next, ...prev.filter((x) => x.id !== next.id)]);
+    const n = ++sequence.current;
+    setSaved("Salvando…");
+    scheduled.current.set(next.id, n);
+    queue = queue.then(async () => {
+      if (scheduled.current.get(next.id) !== n) return;
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      if (scheduled.current.get(next.id) !== n) return;
+      scheduled.current.delete(next.id);
+      try {
+        const rev = await invoke<number>("save", {
+          project: next,
+          rev: dbRevision.get(next.id) || 0,
+        });
+        dbRevision.set(next.id, rev);
+        failed.current.delete(next.id);
+        if (sequence.current === n) setSaved("Salvo no dispositivo");
+      } catch (e) {
+        failed.current.set(next.id, next);
+        setError(String(e));
+        setSaved("Falha ao salvar");
+      }
+      setFailedCount(failed.current.size);
+    });
+  }
+  function update(data: Partial<Project>) {
+    store({ ...p, ...data, updated: Math.max(Date.now(), p.updated + 1) });
+  }
+  function edit(data: Partial<Line>) {
+    if (row && (data.target !== undefined || data.note !== undefined))
+      pin(row.key);
+    if (row)
+      update({
+        lines: p.lines.map((l) => (l === row ? { ...l, ...data } : l)),
+      });
+  }
+  function go(i: number) {
+    if (!lines[i]) return;
+    pin("");
+    pick(lines[i].key);
+    setPage(Math.floor(i / per));
+    requestAnimationFrame(() => {
+      list.current
+        ?.querySelector(".selected")
+        ?.scrollIntoView({ block: "nearest" });
+      input.current?.focus();
+    });
+  }
+  useEffect(() => {
+    skyline();
+    invoke<Project[]>("load")
+      .then((data) => {
+        for (const project of data) dbRevision.set(project.id, project.rev);
+        if (data.length) {
+          setProjects(data);
+          switchTo(data.find((x) => x.id === localStorage.last) || data[0]);
+          setSaved("Salvo no dispositivo");
+        } else store(initial);
+        setReady(true);
+      })
+      .catch((e) => setError(String(e)));
+    const close = getCurrentWindow().onCloseRequested(async (event) => {
+      event.preventDefault();
+      await exitRef.current();
+    });
+    const listener = listen<string>("device-code", (e) => setCode(e.payload));
+    return () => {
+      close.then((stop) => stop());
+      listener.then((stop) => stop());
+    };
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    setLocale(locale);
+    localStorage.theme = theme;
+  }, [theme, locale]);
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) show("");
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !modal && row) {
+        e.preventDefault();
+        go(pos + 1);
+      }
+      if (e.ctrlKey && e.key === "f" && !modal) {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>("#search")?.focus();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  });
+  async function task(label: string, action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(label);
+    setError("");
+    msg("");
+    try {
+      await action();
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy("");
+    }
+  }
+  function ingest(incoming: Line[], scan = false) {
+    if (!incoming.length) throw Error("Nenhum texto encontrado.");
+    const result = merge(p, incoming, scan);
+    update({ lines: result.lines });
+    reset();
+    show("");
+    msg(result.summary);
+  }
+  function scan() {
+    task("Lendo arquivos do jogo…", async () =>
+      ingest(JSON.parse(await invoke<string>("extract")), true),
+    );
+  }
+  function openProject(create: boolean) {
+    setName(create ? "" : p.name);
+    const custom = !create && p.language.startsWith("custom:");
+    setCustomName(custom ? languageName(p.language) : "");
+    setLanguage(create ? "pt-BR" : custom ? "custom" : p.language);
+    show(create ? "Novo projeto" : "Editar projeto");
+  }
+  function selectFile(type: string) {
+    setMode(type);
+    file.current!.value = "";
+    file.current!.click();
+  }
+  async function read(f: File) {
+    const text = await f.text();
+    if (mode === "restore") {
+      const obj = JSON.parse(text);
+      if (obj.version === 1 && obj.changes) {
+        const imported: Line[] = [];
+        for (const [key, data] of Object.entries<any>(obj.changes)) {
+          const path = JSON.parse(key),
+            source = path.at(-1);
+          if (typeof source !== "string") continue;
+          imported.push({
+            source,
+            key: "legacy/" + key,
+            group: path[0] || "Anterior",
+            target: data.target,
+            note: data.notes,
+            category: data.category,
+            star: data.star,
+            review: true,
+          });
+        }
+        const next = restore({
+          format: "ascenso2",
+          name: "White Knuckle • anterior",
+          language: "pt-BR",
+          lines: imported,
+          glossary: "",
+        });
+        store(next);
+        switchTo(next);
+        msg(
+          "Edições antigas importadas para revisão. O backup anterior só contém as linhas editadas.",
+        );
+        return;
+      }
+      const next = restore(obj);
+      store(next);
+      switchTo(next);
+      return;
+    }
+    ingest(parseFile(text, f.name));
+  }
+  function openCloud() {
+    setVisibility(undefined);
+    setPrivacy(true);
+    setConfirmPrivate(null);
+    setCode("");
+    setOwner("");
+    setRepo(
+      p.remote?.repo ||
+        "Ascenso-" +
+          p.name.replace(/[^a-zA-Z0-9_-]/g, "-") +
+          "-" +
+          languageFile(p.language),
+    );
+    show("GitHub");
+    task("Verificando conta…", async () => {
+      try {
+        setOwner(await invoke("account"));
+      } catch {
+        setOwner("");
+      }
+    });
+  }
+  useEffect(() => {
+    let cancelled = false;
+    if (modal === "GitHub" && owner && p.remote?.owner === owner) {
+      inspect(owner, p.remote.repo)
+        .then((result) => {
+          if (!cancelled) setVisibility(result);
+        })
+        .catch((e) => {
+          if (!cancelled) setError(String(e));
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [modal, owner, p.remote?.repo]);
+  async function send(action: string) {
+    const remote = p.remote || {
+      repo,
+      owner,
+      sha: "",
+      synced: 0,
+      private: privacy,
+    };
+    const next = await sync(p, remote, action);
+    store(next);
+    switchTo(next);
+    msg("Sincronizado com " + remote.owner + "/" + remote.repo);
+  }
+  const [auto, setAuto] = useState(() => localStorage.autoSync !== "off");
+  const [working, setWorking] = useState(false);
+  const [pending, setPending] = useState<{
+    local: Project;
+    github: Project;
+    conflicts: Conflict[];
+    exit: boolean;
+  }>();
+  const [choices, setChoices] = useState<Choice[]>([]);
+  const [releaseRepo, setReleaseRepo] = useState("");
+  const [previewRelease, setPreviewRelease] = useState<{
+    full: string;
+    version: string;
+    private: boolean;
+  }>();
+  const [published, setPublished] = useState("");
+  const latest = useRef({ projects, busy, modal, auto, id });
+  latest.current = { projects, busy, modal, auto, id };
+  const running = useRef<Promise<boolean> | null>(null);
+  const closing = useRef(false);
+  const current = (key: string) =>
+    latest.current.projects.find((x) => x.id === key);
+  async function drain() {
+    let last;
+    do {
+      last = queue;
+      await last;
+    } while (last !== queue);
+    if (failed.current.size)
+      throw Error("Há alterações sem salvar neste dispositivo.");
+  }
+  async function exchange(
+    key: string,
+    manual = false,
+    exit = false,
+    resolution?: typeof pending,
+  ) {
+    await drain();
+    const start = current(key);
+    if (!start?.remote) return true;
+    const github =
+      resolution?.github ?? (await sync(start, start.remote, "read"));
+    const local = current(key);
+    if (
+      !local?.remote ||
+      local.remote !== start.remote ||
+      (resolution && resolution.local !== local)
+    )
+      throw Error("O projeto mudou. Sincronize novamente.");
+    if (!manual && !latest.current.auto) return true;
+    if (
+      !exit &&
+      !manual &&
+      latest.current.modal &&
+      latest.current.id === key &&
+      latest.current.modal !== "GitHub"
+    ) {
+      if (local.remote.sha !== github.remote!.sha)
+        setCloudError(
+          "Há alterações no GitHub. Sincronize ao terminar esta tarefa.",
+        );
+      return true;
+    }
+    const { project, conflicts, changed } = planSync(
+      local,
+      github,
+      resolution ? choices : [],
+    );
+    if (conflicts.length && !resolution) {
+      if (!exit && !manual && latest.current.modal)
+        throw Error("Conflito no GitHub. Clique em Sincronizar agora.");
+      setPending({ local, github, conflicts, exit });
+      setChoices([]);
+      setError("");
+      show("Resolver conflitos");
+      return false;
+    }
+    if (changed) await drain();
+    if (current(key) !== local)
+      throw Error("Novas edições pendentes. Sincronize novamente.");
+    const result = changed
+      ? await sync(
+          { ...project, updated: Date.now() },
+          github.remote!,
+          "push",
+          github,
+        )
+      : { ...project, updated: github.updated, remote: github.remote };
+    const now = current(key);
+    if (now?.remote !== local.remote) return true;
+    if (now !== local) {
+      // Preserve typing that happened while the PUT was in flight.
+      const extra = reconcile(local, now, result);
+      if (extra.conflicts.length)
+        throw Error("Edição simultânea. Sincronize novamente para comparar.");
+      store({
+        ...extra.project,
+        remote: result.remote,
+        updated: Math.max(Date.now(), result.updated + 1),
+      });
+    } else if (
+      changed ||
+      local.remote.sha !== github.remote!.sha ||
+      !local.remote.base ||
+      local.updated !== local.remote.synced
+    ) {
+      store(result);
+    }
+    await drain();
+    if (manual || changed || local.remote.sha !== github.remote!.sha)
+      msg(local.name + " • Sincronizado com o GitHub");
+    if (
+      manual &&
+      ["GitHub", "Resolver conflitos"].includes(latest.current.modal)
+    )
+      show("");
+    return true;
+  }
+  function runSync(
+    keys: string[],
+    manual = false,
+    exit = false,
+    resolution?: typeof pending,
+  ) {
+    if (running.current) return running.current;
+    setCloudError("");
+    setWorking(true);
+    const job = (async () => {
+      for (const key of keys) {
+        try {
+          if (!(await exchange(key, manual, exit, resolution))) return false;
+        } catch (e) {
+          const reason = (current(key)?.name || "Projeto") + " • " + String(e);
+          setCloudError(reason);
+          if (manual || exit) setError(reason);
+          if (exit) show("Sincronização pendente");
+          if (manual || exit) return false;
+        }
+      }
+      return true;
+    })().finally(() => {
+      running.current = null;
+      setWorking(false);
+    });
+    running.current = job;
+    return job;
+  }
+  function manualSync() {
+    if (!p.remote) return openCloud();
+    setError("");
+    void runSync([id], true);
+  }
+  async function finish() {
+    try {
+      await drain();
+      await getCurrentWindow().destroy();
+    } catch (e) {
+      setError(String(e));
+      exitWarning(true);
+      show("Falha ao salvar");
+    }
+  }
+  async function onExit() {
+    if (closing.current || latest.current.busy) return;
+    setError("");
+    closing.current = true;
+    setBusy("Salvando antes de sair…");
+    try {
+      await drain();
+      if (
+        latest.current.auto &&
+        latest.current.projects.some((x) => x.remote)
+      ) {
+        setBusy("Sincronizando antes de sair…");
+        if (running.current) await running.current;
+        const keys = latest.current.projects
+          .filter((x) => x.remote)
+          .map((x) => x.id);
+        if (keys.length && !(await runSync(keys, false, true))) return;
+      }
+      await finish();
+    } catch (e) {
+      setError(String(e));
+      exitWarning(true);
+      show("Falha ao salvar");
+    } finally {
+      closing.current = false;
+      setBusy("");
+    }
+  }
+  const exitRef = useRef(onExit);
+  exitRef.current = onExit;
+  useEffect(() => {
+    if (!ready || !auto || !p.remote) return;
+    let cancelled = false;
+    void (async () => {
+      if (running.current) await running.current;
+      if (!cancelled && !closing.current) await runSync([id]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, id, auto]);
+  useEffect(() => {
+    if (!auto || !ready) return;
+    const timer = setInterval(() => {
+      const state = latest.current;
+      if (!running.current && !state.busy && !state.modal && !closing.current)
+        void runSync(state.projects.filter((x) => x.remote).map((x) => x.id));
+    }, 300000);
+    return () => clearInterval(timer);
+  }, [auto, ready]);
+  const nav = (s: string, count: number, icon: React.ReactNode) => (
+    <button
+      key={s}
+      title={t(s.replace(/^\//, ""))}
+      className={section === s ? "active" : ""}
+      onClick={() => reset(s)}
+    >
+      {icon}
+      <span className="truncate">{t(s.replace(/^\//, ""))}</span>
+      <small>{count}</small>
+    </button>
+  );
+  const notice = error || cloudError || message;
+  const readyLines = active.filter((l) => has(l) && !l.review);
+  const percent = active.length
+    ? Number(((done / active.length) * 100).toFixed(2))
+    : 0;
+  return (
+    <div className="shell">
+      <aside>
+        <div className="brand">
+          <img
+            src={new URL("../src-tauri/icons/icon.png", import.meta.url).href}
+          />
+          Ascenso
+        </div>
+        <canvas width="248" height="98" />
+        <section>
+          <button className="project" onClick={() => show("Projetos")}>
+            <Flag language={p.language} />
+            <span className="truncate">{p.name}</span>
+            <ChevronDown />
+          </button>
+          <div className="track">
+            <div
+              style={{
+                width: (active.length ? (done / active.length) * 100 : 0) + "%",
+              }}
+            />
+          </div>
+          <div className="flex justify-between">
+            <small>
+              {done} {t("de")} {active.length} {t("traduzidas")}{" "}
+            </small>
+            <strong>{percent}%</strong>
+          </div>
+        </section>
+        <nav>
+          <h4>{t("Biblioteca")}</h4>
+          {nav("Catálogo", active.length, <List />)}
+          {nav("Favoritas", active.filter((l) => l.star).length, <Star />)}
+          {nav("Alteradas", active.filter((l) => l.old).length, <History />)}
+          {nav("Arquivadas", catalog.length - active.length, <Folder />)}
+          <div className="catHeading">
+            <h4>{t("Categorias")}</h4>
+            <button
+              className={
+                filtered || prefs.order !== defaults.order
+                  ? "sorting marked"
+                  : "sorting"
+              }
+              aria-label={t("Organizar categorias")}
+              title={t("Ordenar e filtrar categorias")}
+              onClick={() => {
+                setEditingPrefs(prefs);
+                show("Organizar categorias");
+              }}
+            >
+              <SlidersHorizontal />
+              {t("Filtros")}{" "}
+            </button>
+          </div>
+          {filtered && (
+            <button
+              className="catReset"
+              title={t("Limpar filtros")}
+              onClick={() =>
+                applyPreferences({
+                  ...prefs,
+                  topic: defaults.topic,
+                  state: defaults.state,
+                })
+              }
+            >
+              <span className="truncate">
+                {[
+                  prefs.topic !== defaults.topic ? prefs.topic : "",
+                  prefs.state !== defaults.state ? prefs.state : "",
+                ]
+                  .filter(Boolean)
+                  .map(t)
+                  .join(" · ")}
+              </span>
+              <X />
+            </button>
+          )}
+          {ordered.map((c) => nav("/" + c.name, c.total, <Folder />))}
+          {!ordered.length && filtered && (
+            <small className="block p-3">
+              {t("Nenhuma categoria neste filtro.")}
+            </small>
+          )}
+        </nav>
+        <footer>
+          <button onClick={() => show("Glossário")}>
+            <BookOpen />
+            {t("Glossário")}{" "}
+          </button>
+          <button onClick={openCloud}>
+            <Cloud />
+            GitHub
+            <small>
+              {p.remote
+                ? p.updated === p.remote.synced
+                  ? t("Em dia")
+                  : t("Pendente")
+                : t("Vincular")}
+            </small>
+          </button>
+        </footer>
+      </aside>
+      <main>
+        <header>
+          <button onClick={() => show("Projetos")}>
+            <FolderOpen />
+            {t("Projetos")}{" "}
+          </button>
+          <button onClick={() => show("Textos do jogo")}>
+            <MonitorDown />
+            {t("Textos")}{" "}
+          </button>
+          <button
+            role="switch"
+            aria-checked={auto}
+            className="auto"
+            title={t(
+              "Sincronização automática dos projetos vinculados neste computador",
+            )}
+            onClick={() => {
+              localStorage.autoSync = auto ? "off" : "on";
+              setAuto(!auto);
+            }}
+          >
+            <i />
+            Auto-sync
+          </button>
+          <button
+            className="syncNow"
+            title={t("Sincronizar agora")}
+            disabled={working}
+            onClick={manualSync}
+          >
+            <RefreshCw className={working ? "spin" : ""} />
+            <span>
+              {working ? t("Sincronizando…") : t("Sincronizar agora")}
+            </span>
+          </button>
+          <span className="ml-auto text-xs truncate">
+            {t(failedCount ? "Alterações sem salvar" : saved)}
+          </span>
+          <button
+            className="icon"
+            title={t("Aparência e idioma")}
+            onClick={() => show("Aparência e idioma")}
+          >
+            <Settings />
+          </button>
+          <button
+            className="primary"
+            onClick={() => {
+              setPreviewRelease(undefined);
+              setPublished("");
+              setReleaseRepo(
+                localStorage["release." + p.id] || p.remote?.repo || "",
+              );
+              show("Exportar mod");
+            }}
+          >
+            <ArrowDownToLine />
+            {t("Exportar mod")}{" "}
+          </button>
+        </header>
+        {notice && !modal && (
+          <div className="notice">
+            {status(notice)}
+            <button
+              className="icon"
+              onClick={() => {
+                msg("");
+                setError("");
+                setCloudError("");
+              }}
+            >
+              <X />
+            </button>
+          </div>
+        )}
+        <div className="tools">
+          <h1 className="truncate">{t(section.replace(/^\//, ""))}</h1>
+          <small className="pill">{lines.length}</small>
+          <div className="relative ml-auto">
+            <Search className="absolute top-3 left-3" />
+            <input
+              id="search"
+              placeholder={t("Buscar texto ou nota…")}
+              value={query}
+              onChange={(e) => {
+                pin("");
+                search(e.target.value);
+                setPage(0);
+                pick("");
+              }}
+            />
+          </div>
+          <select
+            value={filter}
+            onChange={(e) => {
+              pin("");
+              filterBy(e.target.value);
+              setPage(0);
+              pick("");
+            }}
+          >
+            {["Todos", "Pendentes", "Traduzidas", "Revisar", "Alertas"].map(
+              (s) => (
+                <option key={s} value={s}>
+                  {t(s === "Todos" ? "Todos os estados" : s)}
+                </option>
+              ),
+            )}
+          </select>
+        </div>
+        {!catalog.length ? (
+          <div className="empty">
+            <div>
+              <MonitorDown />
+              <h2>{ready ? t("Comece pelo texto original") : t("Abrindo…")}</h2>
+              <p>
+                {t(
+                  "Escolha a pasta de White Knuckle ou importe um arquivo de textos.",
+                )}{" "}
+              </p>
+              <div className="flex justify-center gap-3">
+                <button className="primary" onClick={scan}>
+                  {t("Ler pasta do jogo")}{" "}
+                </button>
+                <button onClick={() => selectFile("import")}>
+                  {t("Importar JSON")}{" "}
+                </button>
+              </div>
+              <button className="icon mt-4" onClick={() => openProject(true)}>
+                <Plus />
+                {t("Novo projeto")}{" "}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <article>
+            <div className="left">
+              <div className="cap">
+                <h4>{t("Textos")}</h4>
+                <small>
+                  {lines.filter(has).length} {t("traduzidas")}
+                </small>
+              </div>
+              <div className="overflow-auto flex-1" ref={list}>
+                {lines
+                  .slice(currentPage * per, currentPage * per + per)
+                  .map((l, i) => (
+                    <button
+                      className={"item " + (l === row ? "selected" : "")}
+                      key={l.key}
+                      onClick={() => {
+                        pin("");
+                        pick(l.key);
+                      }}
+                    >
+                      <i
+                        className={l.review ? "review" : has(l) ? "done" : ""}
+                      />
+                      <span className="truncate">{l.source}</span>
+                      {l.star ? (
+                        <Star className="gold" />
+                      ) : (
+                        <small>
+                          #{String(currentPage * per + i + 1).padStart(4, "0")}
+                        </small>
+                      )}
+                      <small className="truncate col-start-2 col-span-2">
+                        {l.target || t(group(l))}
+                      </small>
+                    </button>
+                  ))}
+              </div>
+              <div className="cap">
+                <button
+                  className="icon"
+                  disabled={!currentPage}
+                  onClick={() => go((currentPage - 1) * per)}
+                >
+                  <ChevronLeft />
+                </button>
+                <small>
+                  {t("Página")} {currentPage + 1} {t("de")}{" "}
+                  {Math.max(1, Math.ceil(lines.length / per))}
+                </small>
+                <button
+                  className="icon"
+                  disabled={(currentPage + 1) * per >= lines.length}
+                  onClick={() => go((currentPage + 1) * per)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+            </div>
+            {!row ? (
+              <div className="p-8">{t("Nenhuma linha neste filtro.")}</div>
+            ) : (
+              <div className="right">
+                <div className="cap">
+                  <span className="pill">
+                    #{String(pos + 1).padStart(4, "0")}
+                  </span>
+                  <small className="truncate mr-auto" title={row.key}>
+                    {row.key}
+                  </small>
+                  <button
+                    title={t("Favoritar")}
+                    className={"icon " + (row.star ? "gold" : "")}
+                    onClick={() => edit({ star: !row.star })}
+                  >
+                    <Star />
+                  </button>
+                </div>
+                <div className="editor" key={row.key}>
+                  <div className="flex items-center justify-between">
+                    <h4>{t("Original")}</h4>
+                    <button
+                      className="icon"
+                      title={t("Copiar original")}
+                      onClick={() => {
+                        if (has(row)) show("Substituir tradução?");
+                        else edit({ target: row.source });
+                      }}
+                    >
+                      <Copy />
+                    </button>
+                  </div>
+                  <div className="source">{row.source}</div>
+                  {row.old && (
+                    <details>
+                      <summary>{t("Ver original anterior")}</summary>
+                      {row.old}
+                    </details>
+                  )}
+                  <div className="flex items-center justify-between">
+                    <h4>
+                      <Flag language={p.language} /> {t("Tradução ·")}{" "}
+                      {languageName(p.language)}
+                    </h4>
+                    <small>
+                      {row.target?.length || 0} {t("caracteres")}
+                    </small>
+                  </div>
+                  <textarea
+                    ref={input}
+                    className="target"
+                    rows={4}
+                    placeholder={t("Digite sua tradução…")}
+                    value={row.target || ""}
+                    onChange={(e) => edit({ target: e.target.value })}
+                  />
+                  {warning(row) && (
+                    <div className="gold flex gap-2">
+                      <AlertTriangle />
+                      {t("Confira as tags e variáveis.")}{" "}
+                    </div>
+                  )}
+                  <label className="flex gap-2 items-center">
+                    <input
+                      type="checkbox"
+                      checked={!!row.review}
+                      onChange={(e) => edit({ review: e.target.checked })}
+                    />
+                    {t("Revisar depois")}{" "}
+                  </label>
+                  <h4>{t("Categoria")}</h4>
+                  <div className="flex gap-2">
+                    <select
+                      className="flex-1"
+                      value={group(row)}
+                      onChange={(e) => edit({ category: e.target.value })}
+                    >
+                      {[
+                        ...new Set([...cats.keys(), origin(row), group(row)]),
+                      ].map((c) => (
+                        <option key={c} value={c}>
+                          {t(c)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      title={t("Nova categoria")}
+                      onClick={() => {
+                        setDraft("");
+                        show("Nova categoria");
+                      }}
+                    >
+                      <Plus />
+                    </button>
+                  </div>
+                  <h4>{t("Notas")}</h4>
+                  <textarea
+                    placeholder={t("Contexto, termos ou dúvidas…")}
+                    rows={2}
+                    value={row.note || ""}
+                    onChange={(e) => edit({ note: e.target.value })}
+                  />
+                </div>
+                <div className="cap">
+                  <button disabled={pos <= 0} onClick={() => go(pos - 1)}>
+                    <ChevronLeft />
+                    {t("Anterior")}{" "}
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={pos === lines.length - 1}
+                    onClick={() => go(pos + 1)}
+                    title="Ctrl + Enter"
+                  >
+                    {t("Próxima linha")} <ArrowRight />
+                  </button>
+                </div>
+              </div>
+            )}
+          </article>
+        )}
+      </main>
+      <input
+        hidden
+        type="file"
+        accept=".json,.jsonl"
+        ref={file}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) task("Importando…", () => read(f));
+        }}
+      />
+      {(modal || busy || !ready) && (
+        <div className="overlay">
+          <div className="box" role="dialog">
+            <div className="flex justify-between items-center">
+              <h2>{t(modal || busy || "Abrindo banco de dados")}</h2>
+              {!busy && ready && (
+                <button
+                  className="icon"
+                  onClick={() => {
+                    show("");
+                    setError("");
+                  }}
+                >
+                  <X />
+                </button>
+              )}
+            </div>
+            {error && <p className="gold">{status(error)}</p>}
+            {busy && <p>{t(busy)}</p>}
+            {code && modal === "GitHub" && (
+              <p>
+                {t("Digite")} <b className="select-all">{code}</b>{" "}
+                {t("em github.com/login/device no navegador.")}{" "}
+              </p>
+            )}
+            <fieldset disabled={!!busy}>
+              {modal === "Aparência e idioma" && (
+                <>
+                  <label>
+                    {t("Idioma do aplicativo")}
+                    <select
+                      value={locale}
+                      onChange={(e) => {
+                        const next = e.target.value as Locale;
+                        setLocale(next);
+                        changeLocale(next);
+                      }}
+                    >
+                      <option value="pt-BR">Português (Brasil)</option>
+                      <option value="en">English</option>
+                    </select>
+                  </label>
+                  <h4>{t("Tema")}</h4>
+                  <div className="themes">
+                    {themes.map(([value, label]) => (
+                      <button
+                        key={value}
+                        data-theme={value}
+                        aria-pressed={theme === value}
+                        onClick={() => setTheme(value)}
+                      >
+                        <i />
+                        {t(label)}
+                        {theme === value && <Check />}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {modal === "Sincronização pendente" && (
+                <>
+                  <p>
+                    {t(
+                      "O projeto continua salvo neste computador. Ao sair, as alterações pendentes serão comparadas na próxima sincronização.",
+                    )}{" "}
+                  </p>
+                  <button onClick={onExit}>{t("Tentar novamente")}</button>
+                  <button onClick={finish}>{t("Sair sem sincronizar")}</button>
+                </>
+              )}
+              {modal === "Resolver conflitos" && pending && (
+                <>
+                  <p>
+                    {pending.local.name} · {pending.conflicts.length}{" "}
+                    {t(
+                      "diferenças. As demais alterações serão combinadas automaticamente.",
+                    )}{" "}
+                  </p>
+                  <div className="flex gap-2">
+                    {(["local", "github"] as const).map((side) => (
+                      <button
+                        key={side}
+                        onClick={() =>
+                          setChoices(pending.conflicts.map(() => side))
+                        }
+                      >
+                        {side === "local"
+                          ? t("Usar todas deste PC")
+                          : t("Usar todas do GitHub")}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="diffs">
+                    {pending.conflicts.map((c, i) => (
+                      <div key={i}>
+                        <strong>
+                          {c.label
+                            .split(" · ")
+                            .map((part, i, parts) =>
+                              i === parts.length - 1 ? t(part) : part,
+                            )
+                            .join(" · ")}
+                        </strong>
+                        {(["local", "github"] as const).map((side) => (
+                          <button
+                            key={side}
+                            aria-pressed={choices[i] === side}
+                            onClick={() =>
+                              setChoices((prev) => {
+                                const next = prev.slice();
+                                next[i] = side;
+                                return next;
+                              })
+                            }
+                          >
+                            <small>
+                              {side === "local" ? t("Este PC") : "GitHub"}
+                            </small>
+                            {c[side] || t("Em branco")}
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    className="primary"
+                    disabled={
+                      working || pending.conflicts.some((_, i) => !choices[i])
+                    }
+                    onClick={async () => {
+                      if (
+                        (await runSync(
+                          [pending.local.id],
+                          true,
+                          false,
+                          pending,
+                        )) &&
+                        pending.exit
+                      )
+                        await onExit();
+                    }}
+                  >
+                    {t("Aplicar escolhas e sincronizar")}{" "}
+                  </button>
+                  {pending.exit && (
+                    <button disabled={working} onClick={finish}>
+                      {t("Sair sem sincronizar")}{" "}
+                    </button>
+                  )}
+                </>
+              )}
+              {unsavedExit && modal === "Falha ao salvar" && (
+                <>
+                  <p>
+                    {t(
+                      "Há edições sem salvar. Use Projetos para baixar uma cópia antes de fechar.",
+                    )}{" "}
+                  </p>
+                  <button onClick={() => show("Projetos")}>
+                    {t("Ver projetos")}
+                  </button>
+                  <button onClick={() => getCurrentWindow().destroy()}>
+                    {t("Fechar e descartar alterações não salvas")}{" "}
+                  </button>
+                </>
+              )}
+              {modal === "Organizar categorias" && (
+                <>
+                  <div className="sortInfo">
+                    {t(
+                      "Organize a lista lateral deste projeto. O progresso geral inclui todas as categorias.",
+                    )}{" "}
+                  </div>
+                  <label className="sortLabel">
+                    {t("Ordenar por")}{" "}
+                    <select
+                      value={editingPrefs.order}
+                      onChange={(e) =>
+                        setEditingPrefs({
+                          ...editingPrefs,
+                          order: e.target.value,
+                        })
+                      }
+                    >
+                      {orderOptions.map((o) => (
+                        <option key={o} value={o}>
+                          {t(o)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="sortLabel">
+                    {t("Tipo de conteúdo")}{" "}
+                    <select
+                      value={editingPrefs.topic}
+                      onChange={(e) =>
+                        setEditingPrefs({
+                          ...editingPrefs,
+                          topic: e.target.value,
+                        })
+                      }
+                    >
+                      {topicOptions.map((o) => (
+                        <option key={o} value={o}>
+                          {t(o)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="sortLabel">
+                    {t("Progresso da categoria")}{" "}
+                    <select
+                      value={editingPrefs.state}
+                      onChange={(e) =>
+                        setEditingPrefs({
+                          ...editingPrefs,
+                          state: e.target.value,
+                        })
+                      }
+                    >
+                      {stateOptions.map((o) => (
+                        <option key={o} value={o}>
+                          {t(o)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="sortPreview">
+                    <h4>
+                      {preview.length} {t("de")} {cats.size}{" "}
+                      {t("categorias")}{" "}
+                    </h4>
+                    {preview.slice(0, 3).map((c) => (
+                      <div className="previewRow" key={c.name}>
+                        <Folder />
+                        <span className="truncate">{t(c.name)}</span>
+                        <small>
+                          {editingPrefs.order.includes("palavras")
+                            ? c.words + t(" palavras")
+                            : editingPrefs.order === "Mais revisões"
+                              ? c.review + t(" para revisar")
+                              : c.done + " / " + c.total}
+                        </small>
+                      </div>
+                    ))}
+                    {!preview.length && (
+                      <small>
+                        {t("Nenhuma categoria corresponde aos filtros.")}
+                      </small>
+                    )}
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <button onClick={() => setEditingPrefs(defaults)}>
+                      {t("Restaurar padrão")}{" "}
+                    </button>
+                    <button
+                      className="primary"
+                      onClick={() => applyPreferences(editingPrefs)}
+                    >
+                      {t("Aplicar")}{" "}
+                    </button>
+                  </div>
+                </>
+              )}
+              {modal === "Projetos" && (
+                <>
+                  {projects.map((x) => (
+                    <button
+                      key={x.id}
+                      onClick={() => {
+                        switchTo(x);
+                        if (x.id === id && auto && x.remote)
+                          void runSync([x.id]);
+                      }}
+                    >
+                      <Flag language={x.language} />
+                      <span className="truncate">{x.name}</span>
+                      <small className="truncate">
+                        {languageName(x.language)}
+                      </small>
+                      {id === x.id && <Check className="ml-auto" />}
+                    </button>
+                  ))}
+                  <button className="primary" onClick={() => openProject(true)}>
+                    <Plus />
+                    {t("Novo projeto")}{" "}
+                  </button>
+                  <button onClick={() => openProject(false)}>
+                    {t("Editar projeto atual")}{" "}
+                  </button>
+                  <button
+                    onClick={() =>
+                      task("Salvando…", async () => {
+                        await download(
+                          "Ascenso-" + languageFile(p.language) + ".json",
+                          backup(p),
+                        );
+                      })
+                    }
+                  >
+                    {t("Baixar backup")}{" "}
+                  </button>
+                  <button onClick={() => selectFile("restore")}>
+                    {t("Restaurar como novo projeto")}{" "}
+                  </button>
+                </>
+              )}
+              {(modal === "Novo projeto" || modal === "Editar projeto") && (
+                <>
+                  <label>
+                    {t("Nome do projeto")}{" "}
+                    <input
+                      value={name}
+                      placeholder={t("Nome da tradução")}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                  <div className="flex gap-3 items-center">
+                    <Flag language={language} />
+                    <select
+                      className="flex-1"
+                      aria-label={t("Idioma")}
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value)}
+                    >
+                      {Object.entries(languages).map(([key, value]) => (
+                        <option key={key} value={key}>
+                          {value}
+                        </option>
+                      ))}
+                      <option value="custom">{t("Personalizado…")}</option>
+                    </select>
+                  </div>
+                  {language === "custom" && (
+                    <label>
+                      {t("Nome do idioma")}{" "}
+                      <input
+                        value={customName}
+                        maxLength={80}
+                        autoFocus
+                        placeholder={t("Ex. Galego")}
+                        onChange={(e) => setCustomName(e.target.value)}
+                      />
+                    </label>
+                  )}
+                  <button
+                    className="primary"
+                    disabled={
+                      !name.trim() ||
+                      (language === "custom" && !customName.trim())
+                    }
+                    onClick={() => {
+                      const next =
+                        modal === "Novo projeto"
+                          ? newProject(name.trim(), languageValue)
+                          : {
+                              ...p,
+                              name: name.trim(),
+                              language: languageValue,
+                              updated: Math.max(Date.now(), p.updated + 1),
+                            };
+                      store(next);
+                      switchTo(next);
+                    }}
+                  >
+                    {modal === "Novo projeto"
+                      ? t("Criar projeto")
+                      : t("Salvar alterações")}
+                  </button>
+                </>
+              )}
+              {modal === "Textos do jogo" && (
+                <>
+                  <p>
+                    {t(
+                      "Escolha a pasta de White Knuckle. Na primeira leitura, o uv baixa Python e UnityPy automaticamente. Projetos de outros jogos podem importar JSON.",
+                    )}{" "}
+                  </p>
+                  <button className="primary" onClick={scan}>
+                    {t("Ler ou atualizar White Knuckle")}{" "}
+                  </button>
+                  <button onClick={() => selectFile("import")}>
+                    <FileUp />
+                    {t("Adicionar JSON ou captura JSONL")}{" "}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setDraft("");
+                      show("Nova linha");
+                    }}
+                  >
+                    {t("Adicionar linha")}{" "}
+                  </button>
+                  <p>
+                    {t(
+                      "Entradas alteradas vão para revisão. As ausentes ficam arquivadas. Textos de interface podem incluir exemplos e telas antigas.",
+                    )}{" "}
+                  </p>
+                </>
+              )}
+              {modal === "Substituir tradução?" && (
+                <button
+                  onClick={() => {
+                    edit({ target: row.source });
+                    show("");
+                  }}
+                >
+                  {t("Substituir pelo original")}{" "}
+                </button>
+              )}
+              {modal === "Glossário" && (
+                <textarea
+                  rows={12}
+                  placeholder={t("Registre os termos e suas traduções…")}
+                  value={p.glossary}
+                  onChange={(e) => update({ glossary: e.target.value })}
+                />
+              )}
+              {(modal === "Nova linha" || modal === "Nova categoria") && (
+                <>
+                  <textarea
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder={
+                      modal === "Nova linha"
+                        ? t("Original")
+                        : t("Nome da categoria")
+                    }
+                  />
+                  <button
+                    className="primary"
+                    disabled={!draft.trim()}
+                    onClick={() => {
+                      if (modal === "Nova linha")
+                        ingest([
+                          {
+                            key: "manual/" + draft,
+                            source: draft,
+                            group: "Manuais",
+                          },
+                        ]);
+                      else {
+                        edit({ category: draft.trim() });
+                        reset("/" + draft.trim());
+                        show("");
+                      }
+                    }}
+                  >
+                    {t("Adicionar")}{" "}
+                  </button>
+                </>
+              )}
+              {modal === "GitHub" && (
+                <>
+                  <p>
+                    {owner
+                      ? t("Conta ativa • ") + owner
+                      : t(
+                          "Autorize pelo navegador. O GitHub CLI gerencia suas credenciais.",
+                        )}
+                  </p>
+                  <button
+                    onClick={() =>
+                      task("Aguardando autorização no GitHub…", async () => {
+                        setCode("");
+                        try {
+                          setOwner(await invoke("login"));
+                        } finally {
+                          setCode("");
+                        }
+                      })
+                    }
+                  >
+                    {owner ? t("Conectar outra conta") : t("Conectar GitHub")}
+                  </button>
+                  {p.remote ? (
+                    <>
+                      <p>
+                        {p.remote.owner}/{p.remote.repo} ·{" "}
+                        {p.updated === p.remote.synced
+                          ? t("Em dia")
+                          : t("Alterações pendentes")}
+                      </p>
+                      {visibility && owner === p.remote.owner && (
+                        <>
+                          <p>
+                            {t("Visibilidade do repositório")} ·{" "}
+                            <b>
+                              {t(visibility.private ? "Privado" : "Público")}
+                            </b>
+                          </p>
+                          {confirmPrivate === null ? (
+                            <>
+                              <button
+                                disabled={working}
+                                onClick={() =>
+                                  setConfirmPrivate(!visibility.private)
+                                }
+                              >
+                                {t(
+                                  visibility.private
+                                    ? "Tornar público"
+                                    : "Tornar privado",
+                                )}
+                              </button>
+                              {visibility.private !==
+                                (p.remote.private ?? true) && (
+                                <button
+                                  disabled={working}
+                                  onClick={() =>
+                                    setConfirmPrivate(visibility.private)
+                                  }
+                                >
+                                  {t("Confirmar visibilidade atual")}
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <>
+                              <div className="privacyAlert">
+                                <b>
+                                  {p.remote.owner}/{p.remote.repo} →{" "}
+                                  {t(confirmPrivate ? "Privado" : "Público")}
+                                </b>
+                                <p>
+                                  {t(
+                                    confirmPrivate
+                                      ? "Cópias públicas anteriores continuarão acessíveis a quem as baixou."
+                                      : "Qualquer pessoa poderá ler os textos originais, traduções, notas, glossário e o histórico deste repositório.",
+                                  )}
+                                </p>
+                              </div>
+                              <button
+                                className="primary"
+                                disabled={working}
+                                onClick={() =>
+                                  task("Alterar visibilidade", async () => {
+                                    const next = await inspect(
+                                      owner,
+                                      p.remote!.repo,
+                                      confirmPrivate,
+                                      visibility.id,
+                                    );
+                                    store({
+                                      ...p,
+                                      remote: {
+                                        ...p.remote!,
+                                        private: next.private,
+                                      },
+                                    });
+                                    setVisibility(next);
+                                    setConfirmPrivate(null);
+                                    setCloudError("");
+                                    msg(t("Visibilidade atualizada."));
+                                    show("");
+                                  })
+                                }
+                              >
+                                {t("Confirmar alteração")}
+                              </button>
+                              <button onClick={() => setConfirmPrivate(null)}>
+                                {t("Cancelar")}
+                              </button>
+                            </>
+                          )}
+                        </>
+                      )}
+                      <button
+                        className="primary"
+                        disabled={working || !owner || p.remote.owner !== owner}
+                        onClick={manualSync}
+                      >
+                        {t("Sincronizar agora")}{" "}
+                      </button>
+                      <button
+                        disabled={p.remote.owner !== owner}
+                        onClick={() =>
+                          task("Lendo cópia…", async () => {
+                            const copy: Project = await sync(
+                              p,
+                              p.remote!,
+                              "read",
+                            );
+                            delete copy.remote;
+                            copy.name += " (cópia)";
+                            store(copy);
+                            switchTo(copy);
+                          })
+                        }
+                      >
+                        {t("Abrir versão remota como cópia local")}{" "}
+                      </button>
+                      <button
+                        onClick={() => {
+                          update({ remote: undefined });
+                          show("");
+                        }}
+                      >
+                        {t("Desvincular este projeto")}{" "}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <label>
+                        {t("Nome do repositório")}{" "}
+                        <input
+                          value={repo}
+                          onChange={(e) => setRepo(e.target.value)}
+                        />
+                      </label>
+                      <label>
+                        {t("Visibilidade do repositório")}
+                        <select
+                          value={privacy ? "private" : "public"}
+                          onChange={(e) =>
+                            setPrivacy(e.target.value === "private")
+                          }
+                        >
+                          <option value="private">{t("Privado")}</option>
+                          <option value="public">{t("Público")}</option>
+                        </select>
+                      </label>
+                      {!privacy && (
+                        <div className="privacyAlert">
+                          {t(
+                            "Qualquer pessoa poderá ler os textos originais, traduções, notas, glossário e o histórico deste repositório.",
+                          )}
+                        </div>
+                      )}
+                      <button
+                        className="primary"
+                        disabled={!owner || !repo}
+                        onClick={() =>
+                          task("Criando repositório…", () => send("create"))
+                        }
+                      >
+                        {t("Criar e enviar projeto")}{" "}
+                      </button>
+                      <button
+                        disabled={!owner || !repo}
+                        onClick={() => task("Conectando…", () => send("push"))}
+                      >
+                        {t("Vincular repositório sem backup")}{" "}
+                      </button>
+                      <button
+                        disabled={!owner || !repo}
+                        onClick={() =>
+                          task("Baixando projeto…", () => send("read"))
+                        }
+                      >
+                        {t("Abrir backup do GitHub")}{" "}
+                      </button>
+                    </>
+                  )}
+                  <p>
+                    {t(
+                      "Com o Auto-sync ligado, o Ascenso busca e envia mudanças ao abrir o projeto e a cada 5 minutos. Ao sair, envia as pendências. Você escolhe como resolver conflitos.",
+                    )}{" "}
+                  </p>
+                </>
+              )}
+              {modal === "Exportar mod" && (
+                <>
+                  <p>
+                    {readyLines.length} {t("traduções prontas ·")}{" "}
+                    {readyLines.filter(warning).length}{" "}
+                    {t(
+                      "alertas de formatação. Linhas em revisão ficam fora do pacote.",
+                    )}{" "}
+                  </p>
+                  <button
+                    className="primary"
+                    disabled={!readyLines.length}
+                    onClick={() =>
+                      task("Gerando ZIP…", async () => {
+                        if (
+                          await download(
+                            "Ascenso-" + languageFile(p.language) + ".zip",
+                            mod(p),
+                          )
+                        ) {
+                          show("");
+                          msg("Pacote exportado.");
+                        }
+                      })
+                    }
+                  >
+                    {t("Baixar mod para White Knuckle")}{" "}
+                  </button>
+                  <p>
+                    {t(
+                      "Requer BepInEx 5. Extraia na pasta do jogo. O plugin experimental substitui textos exatos em Unity UI e TextMeshPro.",
+                    )}{" "}
+                  </p>
+                  <button
+                    onClick={() =>
+                      task("Exportando…", async () => {
+                        await download(
+                          languageFile(p.language) + ".json",
+                          new TextEncoder().encode(
+                            JSON.stringify(readyLines, null, 2),
+                          ),
+                        );
+                      })
+                    }
+                  >
+                    {t("Exportar lista JSON")}{" "}
+                  </button>
+                  <hr />
+                  <h4>{t("GitHub Releases")}</h4>
+                  <label>
+                    {t("Repositório de publicação na sua conta")}{" "}
+                    <input
+                      placeholder={t("Nome do repositório existente")}
+                      value={releaseRepo}
+                      onChange={(e) => {
+                        setReleaseRepo(e.target.value.trim());
+                        setPreviewRelease(undefined);
+                        setPublished("");
+                      }}
+                    />
+                  </label>
+                  <button
+                    disabled={!readyLines.length || !releaseRepo}
+                    onClick={() =>
+                      task("Consultando versões…", async () => {
+                        setPreviewRelease(undefined);
+                        setPublished("");
+                        setPreviewRelease(
+                          await invoke("release", { repo: releaseRepo }),
+                        );
+                      })
+                    }
+                  >
+                    {t("Conferir próxima versão")}{" "}
+                  </button>
+                  {previewRelease && (
+                    <>
+                      <p>
+                        <b>{previewRelease.full}</b> ·{" "}
+                        {previewRelease.private
+                          ? t("Privado • acesso restrito")
+                          : t("Público • qualquer pessoa poderá baixar")}
+                        <br />
+                        {t(
+                          "O ZIP inclui o plugin e as traduções prontas. O GitHub também disponibiliza o código do repositório nessa versão.",
+                        )}{" "}
+                      </p>
+                      <button
+                        className="primary"
+                        onClick={() =>
+                          task("Publicando pacote…", async () => {
+                            const url = await invoke<string>("release", {
+                              repo: releaseRepo,
+                              expected: previewRelease,
+                              body: encode(mod(p)),
+                            });
+                            localStorage["release." + p.id] = releaseRepo;
+                            setPublished(url);
+                            setPreviewRelease(undefined);
+                          })
+                        }
+                      >
+                        {t("Publicar")} {previewRelease.version}{" "}
+                        {t("no GitHub")}{" "}
+                      </button>
+                    </>
+                  )}
+                  {published && (
+                    <label>
+                      {t("Publicado · link do lançamento")}{" "}
+                      <input
+                        readOnly
+                        onFocus={(e) => e.target.select()}
+                        value={published}
+                      />
+                    </label>
+                  )}
+                </>
+              )}
+            </fieldset>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

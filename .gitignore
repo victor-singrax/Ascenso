@@ -1,0 +1,13 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+__pycache__/
+*.pyc
+*.sqlite*
+*.jsonl
+*.zip
+*.gz
+.env*
+*.log
+.DS_Store
