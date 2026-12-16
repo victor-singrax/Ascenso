@@ -1,4 +1,5 @@
-import { AlertTriangle, Check, Copy, X } from "lucide-react";
+import { OriginalActions } from "./OriginalActions";
+import { AlertTriangle, Check, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { compareCodes } from "./format";
 import { t } from "./i18n";
@@ -57,6 +58,12 @@ export function Focus({
   close: () => void;
   saved: string;
 }) {
+  const confirm = useRef<HTMLDialogElement>(null);
+  function apply() {
+    save(row.source);
+    confirm.current?.close();
+    editor.current?.focus();
+  }
   const editor = useRef<HTMLTextAreaElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -83,22 +90,37 @@ export function Focus({
           {t("Fechar")} · Esc
         </button>
       </div>
+      <dialog
+        ref={confirm}
+        className="box replaceDialog"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") e.stopPropagation();
+        }}
+        onCancel={(e) => e.stopPropagation()}
+      >
+        <h2>{t("Substituir tradução?")}</h2>
+        <div className="flex justify-end gap-2 mt-5">
+          <button onClick={() => confirm.current?.close()}>
+            {t("Cancelar")}
+          </button>
+          <button className="primary" onClick={apply}>
+            {t("Substituir pelo original")}
+          </button>
+        </div>
+      </dialog>
       <CodeNotice row={row} />
       <div className="focusColumns">
         <div>
           <div className="focusBar">
             <h4>{t("Original")}</h4>
-            {!row.target && (
-              <button
-                onClick={() => {
-                  save(row.source);
-                  editor.current?.focus();
-                }}
-              >
-                <Copy />
-                {t("Copiar original")}
-              </button>
-            )}
+            <OriginalActions
+              sideBySide
+              source={row.source}
+              replace={() => {
+                if (row.target?.trim()) confirm.current?.showModal();
+                else apply();
+              }}
+            />
           </div>
           <div className="source" tabIndex={0}>
             {row.source}
