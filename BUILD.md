@@ -6,7 +6,7 @@ Use Node.js 22.18 or newer, a stable Rust toolchain and the native [Tauri 2 prer
 npm ci
 npm run build
 cargo build --locked --release --manifest-path src-tauri/Cargo.toml
-node --test tests/sync.mjs
+node --test tests/sync.mjs tests/format.mjs
 cargo test --locked --release --manifest-path src-tauri/Cargo.toml
 ```
 

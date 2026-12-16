@@ -1,3 +1,4 @@
+import { compareCodes } from "./format";
 import { t } from "./i18n";
 import { origin, playerLine } from "./catalog";
 import { invoke } from "@tauri-apps/api/core";
@@ -95,12 +96,7 @@ function validLanguage(value: unknown) {
         value.length <= 87))
   );
 }
-const marks = (s: string) =>
-  (s.match(/<[^<>\n]+>|\{(?:\d+|%?[A-Za-z_]\w*)(?:[,:][^}]*)?\}/g) || [])
-    .sort()
-    .join("|");
-export const warning = (l: Line) =>
-  has(l) && marks(l.source) !== marks(l.target!);
+export const warning = (l: Line) => compareCodes(l.source, l.target).invalid;
 export function encode(data: Uint8Array) {
   let text = "";
   for (let i = 0; i < data.length; i += 16384)

@@ -296,5 +296,12 @@
   "Arquivada": "Archived",
   "Nome": "Name",
   "Sim": "Yes",
-  "Não": "No"
+  "Não": "No",
+  "Modo foco": "Focus mode",
+  "Fechar": "Close",
+  "Códigos preservados.": "Formatting codes preserved.",
+  "Mantenha os códigos exatamente como no original. Traduza apenas o texto.": "Keep the codes exactly as written. Translate only the text.",
+  "Faltando": "Missing",
+  "A mais": "Extra",
+  "Confira a ordem de abertura e fechamento das tags.": "Check the order of opening and closing tags."
 }
