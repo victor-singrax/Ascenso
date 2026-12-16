@@ -1,3 +1,4 @@
+import { OriginalActions } from "./OriginalActions";
 import { Focus, CodeNotice } from "./Focus";
 import { Maximize2 } from "lucide-react";
 import { initialLocale, setLocale, t, status, type Locale } from "./i18n";
@@ -51,7 +52,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Cloud,
-  Copy,
   FileUp,
   Folder,
   FolderOpen,
@@ -64,7 +64,6 @@ import {
   Star,
   Sun,
   X,
-  AlertTriangle,
 } from "lucide-react";
 import {
   newProject,
@@ -998,16 +997,13 @@ function App() {
                 <div className="editor" key={row.key}>
                   <div className="flex items-center justify-between">
                     <h4>{t("Original")}</h4>
-                    <button
-                      className="icon"
-                      title={t("Copiar original")}
-                      onClick={() => {
+                    <OriginalActions
+                      source={row.source}
+                      replace={() => {
                         if (has(row)) show("Substituir tradução?");
                         else edit({ target: row.source });
                       }}
-                    >
-                      <Copy />
-                    </button>
+                    />
                   </div>
                   <div className="source">{row.source}</div>
                   {row.old && (

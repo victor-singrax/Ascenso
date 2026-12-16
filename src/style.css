@@ -775,3 +775,10 @@ fieldset label select {
 .focusColumns button {
   padding: 6px 12px;
 }
+.replaceDialog {
+  margin: auto;
+  color: var(--text);
+}
+.replaceDialog::backdrop {
+  background: #030a11bb;
+}
