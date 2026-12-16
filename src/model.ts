@@ -1,3 +1,4 @@
+import english from "./en.json";
 import { counters, invalidCounter, convert } from "./counters";
 import { compareCodes } from "./format";
 import { t } from "./i18n";
@@ -260,7 +261,20 @@ export async function sync(
     sha: r.sha,
     action,
     body,
-    message: action === "read" ? "" : summary(before, p, group, playerLine),
+    message:
+      action === "read"
+        ? ""
+        : summary(
+            before,
+            p,
+            (line) => {
+              const name = group(line);
+              return !line.category && Object.hasOwn(english, name)
+                ? english[name as keyof typeof english]
+                : name;
+            },
+            playerLine,
+          ),
   });
   if (!reply.sha) throw Error("Resposta inválida do GitHub.");
   const project = action === "read" ? unpack(reply.body!) : p;

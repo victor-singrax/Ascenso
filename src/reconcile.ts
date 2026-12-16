@@ -117,30 +117,26 @@ export function summary(
     const prev = old.get(row.key);
     old.delete(row.key);
     if (same(prev, row)) continue;
-    if (row.removed && !prev?.removed) add("removidas", row);
+    if (row.removed && !prev?.removed) add("line removed", row);
     else if (row.target?.trim() && !prev?.target?.trim())
-      add("traduções adicionadas", row);
-    else if (!prev) add("linhas adicionadas", row);
-    else add("linhas alteradas", row);
+      add("translation added", row);
+    else if (!prev) add("line added", row);
+    else add("line changed", row);
   }
-  for (const row of old.values()) add("removidas", row);
+  for (const row of old.values()) add("line removed", row);
   const parts = Array.from(counts, ([kind, m]) => {
     const n = [...m.values()].reduce((a, b) => a + b, 0);
-    return (
-      n +
-      " " +
-      (n === 1
-        ? kind
-            .replace("traduções", "tradução")
-            .replace("linhas", "linha")
-            .replace(/s$/, "")
-        : kind) +
-      " (" +
-      Array.from(m, ([name, num]) => name + " ×" + num).join(", ") +
-      ")"
-    );
+    const label = n === 1 ? kind : kind.replace(" ", "s ");
+    const categories = Array.from(m, ([name, num]) => name + " ×" + num);
+    return `${n} ${label} (${categories.join(", ")})`;
   });
   if (before?.glossary !== after.glossary && (before || after.glossary))
-    parts.push("glossário");
-  return parts.join(" · ") || "Atualização do projeto";
+    parts.push("Glossary updated");
+  const active = after.lines.filter((line) => !line.removed && visible(line));
+  const translated = active.filter((line) => line.target?.trim()).length;
+  const percent = active.length
+    ? Number(((translated / active.length) * 100).toFixed(2))
+    : 0;
+  const changes = parts.join(" · ") || "Project updated";
+  return `${changes} · Progress: ${percent}% (${translated}/${active.length})`;
 }

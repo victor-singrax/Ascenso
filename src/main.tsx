@@ -658,7 +658,7 @@ function App() {
     }, 300000);
     return () => clearInterval(timer);
   }, [auto, ready]);
-  const nav = (s: string, count: number, icon: React.ReactNode) => (
+  const nav = (s: string, count: number | string, icon: React.ReactNode) => (
     <button
       key={s}
       title={t(s.replace(/^\//, ""))}
@@ -754,7 +754,9 @@ function App() {
               <X />
             </button>
           )}
-          {ordered.map((c) => nav("/" + c.name, c.total, <Folder />))}
+          {ordered.map((c) =>
+            nav("/" + c.name, `${c.done}/${c.total}`, <Folder />),
+          )}
           {!ordered.length && filtered && (
             <small className="block p-3">
               {t("Nenhuma categoria neste filtro.")}
