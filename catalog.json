@@ -41,18 +41,21 @@
     "c72480c2": "Contadores",
     "714210e4": "Contadores",
     "f97ff6cb": "Contadores",
-    "31b7802b": "Contadores",
-    "e625ca92": "Contadores",
-    "b05e44c8": "Contadores",
-    "ef7ad706": "Contadores",
-    "d2b3ffa4": "Contadores"
+    "31b7802b": "Classificação",
+    "e625ca92": "Classificação",
+    "b05e44c8": "Classificação",
+    "ef7ad706": "Classificação",
+    "d2b3ffa4": "Contadores",
+    "734d1673": "Classificação",
+    "7412367f": "Classificação"
   },
   "exclude": [
     "^(?:console|command console|developer console|debug console|noclip|godmode|fullbright|dev controls|debug child|toggle mass|give disk|unlimited stamina|disable depth|cheats enabled|banhammer|suicide|dev start|test|level tester|testing area|cheatrooms|early playtest|template pack|interactable no collide|temp|new text|stuff|option [a1]|cosmetic name|description text|gamemode-name|cool buffs and stuff|untitled upgrade|setting title|hover text|\\+xxxx|final: 123456|bank: 999|testfile\\.abc|testrecording\\.aud|hollys test disk|first line|second line|third line|im gonna buff|double jump buff|120fps|mb|aa|ox|shiloh #35602)$",
     "^(?:teleport to |for dev testing|dev button|dev build only|dev mode \\[|unlock all \\[dev|unused in this build|unused\\. what is this|this is a test(?: |$)|testing! second test|test card \\d|test score:|new text this is a test|you are never supposed to see|this is a mode description|funny message \\d|name:untitled disk|\\[white-knuckle-demo|\\[temp\\]|\\[debug\\]|\\[dev\\]|\\[console\\]|debug:|gpu: graphics card|cpu: processor|vram: ####|graphics api: graphics api|os: os version|ram: ####|current interact:|state: \\{0\\}|cooldown: \\{0\\} \\| grabwait:|max grip strength timer:|is holding item$|is in computer$|item has interactor$|is locked$|item: \\{0\\}$)",
     "^\\{(?:tab|select|hand-|pocket-|drop-)[^}]*\\}$",
     "^\\d+fps$",
-    "^\\s*$"
+    "^\\s*$",
+    "^(?:(?:private|public|protected|internal)\\s+(?:static\\s+)?void\\s+\\w+\\s*\\([^)]*\\)\\s*\\{|hasvisited-)"
   ],
   "groupNames": {
     "announcements": "Comunicados",

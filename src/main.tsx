@@ -1,3 +1,6 @@
+import { validPlugin } from "./pluginName";
+import { SaveQueue } from "./saveQueue";
+import { Similar } from "./SimilarPanel";
 import { counters } from "./counters";
 import { OriginalActions } from "./OriginalActions";
 import { Focus, CodeNotice } from "./Focus";
@@ -97,7 +100,7 @@ function Flag({ language }: { language: string }) {
 }
 const initial = newProject("White Knuckle", "pt-BR");
 const dbRevision = new Map<string, number>();
-let queue = Promise.resolve();
+const queue = new SaveQueue();
 function App() {
   const [projects, setProjects] = useState<Project[]>([initial]);
   const [id, setId] = useState(initial.id);
@@ -130,6 +133,7 @@ function App() {
   const [repo, setRepo] = useState("");
   const [owner, setOwner] = useState("");
   const [code, setCode] = useState("");
+  const [pluginName, setPluginName] = useState("Ascenso");
   const [draft, setDraft] = useState("");
   const [page, setPage] = useState(0);
   const file = useRef<HTMLInputElement>(null);
@@ -215,7 +219,6 @@ function App() {
     msg("");
     setCloudError("");
   }
-  const scheduled = useRef(new Map<string, number>());
   function store(next: Project) {
     latest.current.projects = [
       next,
@@ -224,12 +227,7 @@ function App() {
     setProjects((prev) => [next, ...prev.filter((x) => x.id !== next.id)]);
     const n = ++sequence.current;
     setSaved("Salvando…");
-    scheduled.current.set(next.id, n);
-    queue = queue.then(async () => {
-      if (scheduled.current.get(next.id) !== n) return;
-      await new Promise((resolve) => setTimeout(resolve, 160));
-      if (scheduled.current.get(next.id) !== n) return;
-      scheduled.current.delete(next.id);
+    queue.schedule(next.id, async () => {
       try {
         const rev = await invoke<number>("save", {
           project: next,
@@ -256,6 +254,18 @@ function App() {
       update({
         lines: p.lines.map((l) => (l === row ? { ...l, ...data } : l)),
       });
+  }
+  function openSimilar(line: Line) {
+    const i = lines.indexOf(line);
+    if (i >= 0) return go(i);
+    reset();
+    pick(line.key);
+    requestAnimationFrame(() => {
+      list.current
+        ?.querySelector(".selected")
+        ?.scrollIntoView({ block: "nearest" });
+      input.current?.focus();
+    });
   }
   function go(i: number) {
     if (!lines[i]) return;
@@ -469,11 +479,7 @@ function App() {
   const current = (key: string) =>
     latest.current.projects.find((x) => x.id === key);
   async function drain() {
-    let last;
-    do {
-      last = queue;
-      await last;
-    } while (last !== queue);
+    await queue.flush();
     if (failed.current.size)
       throw Error("Há alterações sem salvar neste dispositivo.");
   }
@@ -755,7 +761,15 @@ function App() {
             </button>
           )}
           {ordered.map((c) =>
-            nav("/" + c.name, `${c.done}/${c.total}`, <Folder />),
+            nav(
+              "/" + c.name,
+              `${c.done}/${c.total}`,
+              c.name === "Solar Knight" ? (
+                <span title={t("Possivelmente não utilizado")}>⚠</span>
+              ) : (
+                <Folder />
+              ),
+            ),
           )}
           {!ordered.length && filtered && (
             <small className="block p-3">
@@ -835,6 +849,7 @@ function App() {
               setReleaseRepo(
                 localStorage["release." + p.id] || p.remote?.repo || "",
               );
+              setPluginName(localStorage["plugin." + p.id] || "Ascenso");
               show("Exportar mod");
             }}
           >
@@ -860,6 +875,9 @@ function App() {
         <div className="tools">
           <h1 className="truncate">{t(section.replace(/^\//, ""))}</h1>
           <small className="pill">{lines.length}</small>
+          {section === "/Solar Knight" && (
+            <small>{t("Possivelmente não utilizado")}</small>
+          )}
           <div className="relative ml-auto">
             <Search className="absolute top-3 left-3" />
             <input
@@ -1013,6 +1031,7 @@ function App() {
                     />
                   </div>
                   <div className="source">{row.source}</div>
+                  <Similar row={row} lines={active} open={openSimilar} />
                   {row.old && (
                     <details>
                       <summary>{t("Ver original anterior")}</summary>
@@ -1109,6 +1128,7 @@ function App() {
       />
       {modal === "Modo foco" && row && !busy ? (
         <Focus
+          suggestions={<Similar row={row} lines={active} open={openSimilar} />}
           row={row}
           language={languageName(p.language)}
           saved={failedCount ? "Alterações sem salvar" : saved}
@@ -1789,6 +1809,32 @@ function App() {
                 )}
                 {modal === "Exportar mod" && (
                   <>
+                    <label>
+                      {t("Nome do plugin")}
+                      <input
+                        value={pluginName}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setPluginName(v);
+                          if (validPlugin(v))
+                            localStorage["plugin." + p.id] = v;
+                        }}
+                      />
+                    </label>
+                    {!validPlugin(pluginName) && (
+                      <small>
+                        {t(
+                          "Use um nome de arquivo válido de até 80 bytes, começando com letra ou número.",
+                        )}
+                      </small>
+                    )}
+                    {pluginName !== "Ascenso" && (
+                      <small>
+                        {t(
+                          "Ao trocar o nome, remova a pasta anterior do plugin antes de instalar.",
+                        )}
+                      </small>
+                    )}
                     <p>
                       {readyLines.length} {t("traduções prontas ·")}{" "}
                       {readyLines.filter(warning).length}{" "}
@@ -1798,13 +1844,16 @@ function App() {
                     </p>
                     <button
                       className="primary"
-                      disabled={!readyLines.length}
+                      disabled={!readyLines.length || !validPlugin(pluginName)}
                       onClick={() =>
                         task("Gerando ZIP…", async () => {
                           if (
                             await download(
-                              "Ascenso-" + languageFile(p.language) + ".zip",
-                              mod(p),
+                              pluginName +
+                                "-" +
+                                languageFile(p.language) +
+                                ".zip",
+                              mod(p, pluginName),
                             )
                           ) {
                             show("");
@@ -1876,12 +1925,14 @@ function App() {
                         </p>
                         <button
                           className="primary"
+                          disabled={!validPlugin(pluginName)}
                           onClick={() =>
                             task("Publicando pacote…", async () => {
                               const url = await invoke<string>("release", {
                                 repo: releaseRepo,
                                 expected: previewRelease,
-                                body: encode(mod(p)),
+                                pluginName,
+                                body: encode(mod(p, pluginName)),
                               });
                               localStorage["release." + p.id] = releaseRepo;
                               setPublished(url);

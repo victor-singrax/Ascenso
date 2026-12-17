@@ -54,6 +54,7 @@ export function CodeNotice({ row }: { row: Line }) {
 }
 
 export function Focus({
+  suggestions,
   row,
   language,
   save,
@@ -61,6 +62,7 @@ export function Focus({
   saved,
 }: {
   row: Line;
+  suggestions: React.ReactNode;
   language: string;
   save: (v: string) => void;
   close: () => void;
@@ -116,7 +118,7 @@ export function Focus({
           </button>
         </div>
       </dialog>
-      <CodeNotice row={row} />
+      <div>{suggestions}<CodeNotice row={row} /></div>
       <div className="focusColumns">
         <div>
           <div className="focusBar">

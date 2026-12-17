@@ -173,6 +173,7 @@ def extract(root):
     extra = {}
     rows = []
     ui = {}
+    generated = {}
     sources = set()
 
     def add(key, group, value):
@@ -205,6 +206,22 @@ def extract(root):
             if len(data) < 32:
                 continue
             script = scripts.get(struct.unpack_from("<q", data, 20)[0])
+            if script == "ColorSetting":
+                fields = list(asset_strings(data))
+                if len(fields) == 2 and fields[0].startswith("WKColor_"):
+                    generated["Shimmer Color\n<color=grey>" + fields[1] + " ({0}/{1})"] = "Configurações"
+            if script == "ProgressionUnlock":
+                # In this build the final fields are the log title, hint and progress unit.
+                fields = list(asset_strings(data))
+                if len(fields) >= 6 and fields[0].startswith("unlock_"):
+                    title, hint, unit = fields[-3:]
+                    if all(re.fullmatch(r"[^_\x00-\x08]{1,256}", x) for x in (title, hint, unit)):
+                        for label, detail in (
+                            (title.upper(), "Unlocked"),
+                            ("REDACTED", hint),
+                            ("REDACTED", "Progress: {0}/{1} " + unit),
+                        ):
+                            generated[f"<size=20>{label}</size>\n<color=grey>{detail}</color>"] = "Desbloqueios"
             if script in GROUPS or script in SPECIAL:
                 for text in asset_strings(data):
                     if script in SPECIAL:
@@ -259,6 +276,9 @@ def extract(root):
     for text in literals(root / "Managed" / "Assembly-CSharp.dll"):
         if text not in sources:
             add("ui/literal/" + text, RULES["literals"][fingerprint(text)], text)
+    for text, group in generated.items():
+        if text not in sources:
+            add("ui/generated/" + text, group, text)
     if not rows:
         raise ValueError("Nenhum texto encontrado.")
     print(json.dumps(rows, ensure_ascii=True))

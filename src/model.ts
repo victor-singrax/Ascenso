@@ -1,3 +1,4 @@
+import { namedPlugin } from "./pluginName";
 import english from "./en.json";
 import { counters, invalidCounter, convert } from "./counters";
 import { compareCodes } from "./format";
@@ -142,7 +143,7 @@ export function restore(data: any) {
 export async function download(name: string, bytes: Uint8Array) {
   return invoke<boolean>("download", { name, body: encode(bytes) });
 }
-export function mod(p: Project) {
+export function mod(p: Project, name = "Ascenso") {
   const map = new Map<string, string>();
   for (const l of p.lines.filter(
     (l) => playerLine(l) && has(l) && !l.review && !l.removed,
@@ -161,8 +162,11 @@ export function mod(p: Project) {
   }
   if (!map.size) throw Error("Traduza pelo menos uma linha fora da revisão.");
   return zipSync({
-    "BepInEx/plugins/Ascenso/Ascenso.dll": decode(dll.split(",")[1]),
-    "BepInEx/plugins/Ascenso/translations.json": strToU8(
+    [`BepInEx/plugins/${name}/${name}.dll`]: namedPlugin(
+      decode(dll.split(",")[1]),
+      name,
+    ),
+    [`BepInEx/plugins/${name}/translations.json`]: strToU8(
       JSON.stringify(Object.fromEntries(map), null, 2),
     ),
   });

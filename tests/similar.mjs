@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { similar } from "../src/similar.ts";
+const rows = ["ROACH RUN", "Roach<br>Run", "<color=grey>Take Off</color>", "Roach Runs"].map((source,key)=>({key,source}));
+rows.push({key:4,source:"Roach Run",removed:true});
+const copy=structuredClone(rows);
+const result=similar("<color=grey>Roach Run</color>",rows);
+assert.deepEqual(result.map(m=>m.line.key),[0,1,3]);
+assert.deepEqual(result.map(m=>m.percent),[100,100,94]);
+assert.equal(similar("<size=20>{0}</size>",rows).length,0);
+assert.deepEqual(rows,copy);
