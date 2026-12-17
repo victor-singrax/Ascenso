@@ -1,0 +1,154 @@
+import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useRef, useState } from "react";
+import { Play, Square, Gamepad2, LoaderCircle } from "lucide-react";
+import { translationJSON, type Project } from "./model";
+import { t, status } from "./i18n";
+
+let writes = Promise.resolve("");
+export function GameButtons({
+  p,
+  notify,
+  fail,
+}: {
+  p: Project;
+  notify: (s: string) => void;
+  fail: (s: string) => void;
+}) {
+  const [running, setRunning] = useState<boolean>();
+  const [waiting, wait] = useState("");
+  const [live, setLive] = useState(false);
+  const [pending, setPending] = useState(false);
+  const last = useRef("");
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    let timer: number;
+    async function poll() {
+      try {
+        const active =
+          (await invoke<string>("game", { action: "status" })) === "running";
+        if (alive.current) {
+          setRunning(active);
+          wait((old) => (old === (active ? "play" : "stop") ? "" : old));
+        }
+      } catch (e) {
+        if (alive.current) fail(String(e));
+      } finally {
+        if (alive.current) timer = window.setTimeout(poll, 1600);
+      }
+    }
+    poll();
+    return () => {
+      alive.current = false;
+      clearTimeout(timer);
+    };
+  }, []);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(
+      () => {
+        wait("");
+        fail(t("O jogo não respondeu. Confira a Steam e o BepInEx."));
+      },
+      waiting === "play" ? 45000 : 12000,
+    );
+    return () => clearTimeout(timer);
+  }, [waiting]);
+  async function apply(quiet = false) {
+    try {
+      const body = translationJSON(p);
+      if (quiet && body === last.current) return true;
+      setPending(true);
+      const name = localStorage["plugin." + p.id] || "Ascenso";
+      const next = () =>
+        invoke<string>("game", { action: "apply", body, name });
+      writes = writes.then(next, next);
+      const installed = await writes;
+      if (alive.current) {
+        last.current = body;
+        localStorage["plugin." + p.id] = installed;
+        fail("");
+        if (!quiet) notify(t("Mod de teste aplicado") + " · " + installed);
+      }
+      return true;
+    } catch (e) {
+      if (alive.current) {
+        setLive(false);
+        fail(status(String(e)));
+      }
+      return false;
+    } finally {
+      if (alive.current) setPending(false);
+    }
+  }
+  useEffect(() => {
+    if (!live) return;
+    const timer = setTimeout(() => void apply(true), 1000);
+    return () => clearTimeout(timer);
+  }, [live, p.lines]);
+  async function toggleGame() {
+    const action = running ? "stop" : "play";
+    if (
+      running &&
+      !window.confirm(
+        t("Fechar White Knuckle? O progresso não salvo pode ser perdido."),
+      )
+    )
+      return;
+    wait(action);
+    try {
+      if (live && !running && !(await apply(true))) {
+        wait("");
+        return;
+      }
+      await invoke("game", { action });
+    } catch (e) {
+      wait("");
+      fail(status(String(e)));
+    }
+  }
+  const label = t(running ? "Parar" : "Jogar");
+  return (
+    <div className="gameButtons">
+      <button
+        title={t("Aplicar mod de teste no jogo (Live e Parar)")}
+        disabled={pending}
+        onClick={() => void apply()}
+      >
+        {pending ? <LoaderCircle className="spin" /> : <Gamepad2 />}
+        <span>{t("Aplicar")}</span>
+      </button>
+      <button
+        className="auto"
+        role="switch"
+        disabled={pending && !live}
+        aria-checked={live}
+        title={t(
+          "Atualiza os textos ao vivo, mesmo com o jogo aberto, após 1 segundo sem digitar. Desativa ao sair do projeto.",
+        )}
+        onClick={async () => {
+          if (live) setLive(false);
+          else if (await apply()) setLive(true);
+        }}
+      >
+        <i />
+        Live
+      </button>
+      <button
+        className={running ? "gameStop" : "gamePlay"}
+        title={label}
+        disabled={running === undefined || !!waiting}
+        onClick={toggleGame}
+      >
+        {waiting ? (
+          <LoaderCircle className="spin" />
+        ) : running ? (
+          <Square />
+        ) : (
+          <Play />
+        )}
+        <span>{label}</span>
+      </button>
+    </div>
+  );
+}

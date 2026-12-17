@@ -1,5 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod releases;
+mod game;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
@@ -293,6 +294,7 @@ fn main() {
             login,
             account,
             cloud,
+            game::game,
             releases::release
         ])
         .run(tauri::generate_context!())

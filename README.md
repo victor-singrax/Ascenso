@@ -57,6 +57,28 @@ On another computer, connect the same account, enter the repository name, select
 
 Each repository stores a compressed snapshot at `ascenso.json.gz`. The current compressed size limit is about 1 MB. If offline, save locally and sync before moving to another computer.
 
+## Testing translations in White Knuckle
+
+Use **Apply** to test your own work and **Export mod** to share it with players. Both use the same rules for eligible translations.
+
+| Feature | Apply to game | Export ZIP or publish on GitHub |
+| --- | --- | --- |
+| Translations, live counters and Portuguese accents | Yes | Yes |
+| Load translations | At startup and when the file changes | Once at startup |
+| Live edits while playing | Yes | No |
+| FileSystemWatcher | Included | Absent |
+| Check the translation file every 500 ms | No | No |
+| Accept a Stop request from Ascenso | Yes | No |
+
+1. Install BepInEx 5. Close White Knuckle before installing or updating the test plugin. If Ascenso cannot find your Steam library, choose **Export mod → Select game folder**.
+2. Click **Apply** to install the test plugin and translations directly in the game folder. Ascenso reuses an existing Ascenso plugin folder, even if the export name differs. When replacing files, it keeps the previous versions as `plugin.bak` and `translations.json.bak`.
+3. Click **Play** to launch White Knuckle through Steam. Once the game is running, the button changes to **Stop**. Save your progress first. After confirmation, the test plugin requests a normal game exit.
+4. Turn on **Live** to apply the current project immediately. After you stop typing for one second, Ascenso sends updated translations to the game. Switch projects or close the editor to turn Live off.
+
+With Live off, you can still click **Apply** to refresh translations manually. The test plugin listens for file changes through `FileSystemWatcher` and refreshes loaded UI text when it receives a notification. It does not repeatedly check the file timestamp. Game process detection runs separately in the desktop editor.
+
+**For distribution**, use the exported ZIP. Copying the plugin directly out of your test installation would also copy its development features. Players can use the exported mod without installing Ascenso.
+
 ## Exporting a playable mod
 
 Choose **Export mod** and enter a plugin name to build a ZIP containing the plugin and ready translations. If you rename an installed plugin, remove its old folder before installing the new one. Install BepInEx 5 for White Knuckle and extract the mod ZIP into the game folder. On Linux, verify that BepInEx loads under Proton. Use one translation pack at a time. WKTranslator is not required.
