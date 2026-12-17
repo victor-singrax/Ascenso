@@ -1,4 +1,5 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod voice;
 mod game;
 mod history;
 mod releases;
@@ -151,7 +152,7 @@ async fn extract() -> Result<String> {
     String::from_utf8(out.stdout).map_err(err)
 }
 #[tauri::command]
-async fn download(name: String, body: String) -> Result<bool> {
+async fn download(app:tauri::AppHandle,name: String, body: String, project:Option<String>, plugin:Option<String>) -> Result<bool> {
     let Some(dest) = rfd::AsyncFileDialog::new()
         .set_file_name(
             PathBuf::from(name)
@@ -164,7 +165,8 @@ async fn download(name: String, body: String) -> Result<bool> {
     else {
         return Ok(false);
     };
-    fs::write(dest.path(), STANDARD.decode(body).map_err(err)?).map_err(err)?;
+    let data=STANDARD.decode(body).map_err(err)?;
+    if let (Some(id),Some(name))=(project,plugin){voice::package(&app,&id,dest.path(),&name,data)?;}else{fs::write(dest.path(),data).map_err(err)?;}
     Ok(true)
 }
 fn api(endpoint: &str, method: &str, data: Option<Value>) -> Result<Value> {
@@ -341,6 +343,7 @@ fn main() {
             save,
             extract,
             download,
+            voice::voice,
             login,
             account,
             cloud,

@@ -1,0 +1,5357 @@
+{
+ "ANN_AirQuality": [
+  "sharedassets2.resource",
+  176606272,
+  393952,
+  2,
+  44100,
+  7.938,
+  "7bec1a1a2f6727c978ee84a535e3213e232d0df66099578a10ebb983ce1cb98e"
+ ],
+ "ANN_AlphaSecurity": [
+  "sharedassets2.resource",
+  140120768,
+  475680,
+  2,
+  44100,
+  9.585,
+  "786ae1dd4f3455e062a76990182f62e7c3b5cecb33ba9c76b1d9aa799d160e15"
+ ],
+ "ANN_ArchiveSystems": [
+  "sharedassets2.resource",
+  640961088,
+  594624,
+  2,
+  44100,
+  11.983,
+  "c3086f3ba33bb79fa524663915722d92ed569a7f24bed3130ed1a3a00ffd9a38"
+ ],
+ "ANN_AtmosphericBreach": [
+  "sharedassets2.resource",
+  515663936,
+  393888,
+  2,
+  44100,
+  7.937,
+  "0ae8c8b6a9551a1fc104c462c4c46128fada913310a2c161b5eb09fa5c80a05b"
+ ],
+ "ANN_AutomatedDefenses": [
+  "sharedassets2.resource",
+  372919296,
+  451552,
+  2,
+  44100,
+  9.099,
+  "cb1110c16cd40cb1b1c1196dcec3635addbbb00edecbcc31b01431965d0de20a"
+ ],
+ "ANN_CafeteriaClosure": [
+  "sharedassets2.resource",
+  279659680,
+  383296,
+  2,
+  44100,
+  7.724,
+  "5714706ab72cdbd84d8202d69b97639adb3cbb71b8aec747be0e2bf7cae1e185"
+ ],
+ "ANN_CafeteriaFridges": [
+  "sharedassets2.resource",
+  443184576,
+  544000,
+  2,
+  44100,
+  10.963,
+  "3cdc94e5595ea14b3e17e0e40fe8be8b956dcee023abb51cdf142d9d659284ae"
+ ],
+ "ANN_Chimney_AlertClimateControl": [
+  "sharedassets2.resource",
+  37363520,
+  529088,
+  2,
+  44100,
+  10.662,
+  "3a568e0c935bdd62ae3f577ccc3c89660887a6fa29e05611dac508433e222c37"
+ ],
+ "ANN_Chimney_AlertClimateMalfunction": [
+  "sharedassets2.resource",
+  134354112,
+  617568,
+  2,
+  44100,
+  12.446,
+  "a9f90a3e73074650c0f61f6ffe99e70af17b477ff1e058a8355b639cc138d5c7"
+ ],
+ "ANN_Chimney_AlertCloudSeeding": [
+  "sharedassets2.resource",
+  383007808,
+  405024,
+  2,
+  44100,
+  8.162,
+  "42bca0d503e7482e44dc4d1c1bdcc28245f8a12961bdd15abc08877b8be72e1f"
+ ],
+ "ANN_Chimney_AlertIceBuildup": [
+  "sharedassets2.resource",
+  49207328,
+  930624,
+  2,
+  44100,
+  18.756,
+  "2a356b84c968c58bca1e2959a13ad199abf0c0f4d796868bc93119e385ff4509"
+ ],
+ "ANN_Chimney_AlertLightingField": [
+  "sharedassets2.resource",
+  352999552,
+  538080,
+  2,
+  44100,
+  10.844,
+  "413ea206d7707d69503d9e9e879debda8066f5e7f8e6b3f2c736bc0fee404152"
+ ],
+ "ANN_Chimney_AlertParcel": [
+  "sharedassets2.resource",
+  489600,
+  894432,
+  2,
+  44100,
+  18.026,
+  "2b3eec67201fc86a0d2b357c7ba8a8fe1e8b6820f0d57b8249b8f5c8b937ae9d"
+ ],
+ "ANN_Chimney_AlertTempValves": [
+  "sharedassets2.resource",
+  439801760,
+  271840,
+  2,
+  44100,
+  5.477,
+  "4ce29a2c714263dd9b596c640c949bd958320f94ab86eb445694f827fb307918"
+ ],
+ "ANN_Chimney_Alert_BarometricThreshold": [
+  "sharedassets2.resource",
+  151170880,
+  458240,
+  2,
+  44100,
+  9.234,
+  "4909602a29af78e420b4553093ac6c89a2c80cd1051e1035e8e5b8df81cc2ee4"
+ ],
+ "ANN_Chimney_CautionCloudChamberSaturation": [
+  "sharedassets2.resource",
+  102021280,
+  374944,
+  2,
+  44100,
+  7.555,
+  "ef95a07c1cb779014134d84dae0205ff292c4843898d33664f48002b89ca60c2"
+ ],
+ "ANN_Chimney_CautionHazardousFauna": [
+  "sharedassets2.resource",
+  514831104,
+  519232,
+  2,
+  44100,
+  10.463,
+  "31060f7b0826d82e3abbacafcb1b77f650074d83d0a78aaf34bef5feaf9fbe1b"
+ ],
+ "ANN_Chimney_CautionMistingNozzles": [
+  "sharedassets2.resource",
+  387967968,
+  407712,
+  2,
+  44100,
+  8.216,
+  "8ec4b0e6f04da70c0bf754fc76f1afe9b5efc4c9918c2301d8f065858e6172d6"
+ ],
+ "ANN_Chimney_CautionRapidHail": [
+  "sharedassets2.resource",
+  712718880,
+  328000,
+  2,
+  44100,
+  6.609,
+  "24e9cc599c0ea4a13b605f470529376efef333baf29d474af6f41f1629d6bdc8"
+ ],
+ "ANN_Chimney_CautionSensorArrays": [
+  "sharedassets2.resource",
+  432876608,
+  426848,
+  2,
+  44100,
+  8.602,
+  "bdccb19af5f03e2f6f275c60c63268b98d0d2b3e7f6940cf77d9dfdc506d93fe"
+ ],
+ "ANN_Chimney_CautionSlipperyWalkways": [
+  "sharedassets2.resource",
+  71973472,
+  358592,
+  2,
+  44100,
+  7.226,
+  "7bbdece4654cc9e819ca20af467bde8661c6a19c1239ebe5776e991fcf8c64ea"
+ ],
+ "ANN_Chimney_CautionTemperatureRegulators": [
+  "sharedassets2.resource",
+  606808864,
+  310656,
+  2,
+  44100,
+  6.259,
+  "b569a42260f4e96bccd5414aafd63f61869ad3fcd0e766cb960184634af49ac3"
+ ],
+ "ANN_Chimney_CautionTurbulentWind": [
+  "sharedassets2.resource",
+  347475200,
+  452416,
+  2,
+  44100,
+  9.117,
+  "d8ecde1ad04bd2f3191cb7e9610ecacc3091e31427b7a8238f6e2680d7acc872"
+ ],
+ "ANN_Chimney_CautionWindTurbine": [
+  "sharedassets2.resource",
+  701143968,
+  346560,
+  2,
+  44100,
+  6.983,
+  "aa08337e95180025f3a19d5b931ca503ad9f0ed1d6cb0626dfbc0686acf4b658"
+ ],
+ "ANN_Chimney_EmergencyAtmosphericDestabilization": [
+  "sharedassets2.resource",
+  482505280,
+  533696,
+  2,
+  44100,
+  10.755,
+  "5690c044df42b6ca344e60a66048ba29aaac950bafa2a4800b330824e155bafc"
+ ],
+ "ANN_Chimney_EmergencyDataCorruption": [
+  "sharedassets2.resource",
+  18442528,
+  402656,
+  2,
+  44100,
+  8.114,
+  "d5c86999488d5391fb01f138af126738ca4d4df6896e95607eb7f8da16455411"
+ ],
+ "ANN_Chimney_EmergencyExtremeTemperatureSpike": [
+  "sharedassets2.resource",
+  273087808,
+  379840,
+  2,
+  44100,
+  7.654,
+  "0a1e68f282d9f4ab2b5ef9484a73d7ad4ac1e7de647363208068241b8df9446a"
+ ],
+ "ANN_Chimney_EmergencyHabTemperature": [
+  "sharedassets2.resource",
+  516901952,
+  398560,
+  2,
+  44100,
+  8.031,
+  "1cf6723b20649eb2a3cad76aab4642a907e6ab05ad94bf37e535b526710ae7fc"
+ ],
+ "ANN_Chimney_EmergencyHailSimulation": [
+  "sharedassets2.resource",
+  370816256,
+  524768,
+  2,
+  44100,
+  10.575,
+  "4fa18cdfca004ce32948c14a273e5f8e58ac36f27ab3e7eb4d9d45f3b7e50505"
+ ],
+ "ANN_Chimney_EmergencyRapidDecompression": [
+  "sharedassets2.resource",
+  499778048,
+  373152,
+  2,
+  44100,
+  7.519,
+  "ee597384fbb294e87b5ff977b5c837bee1377211df0ba5b3702894a865e3da43"
+ ],
+ "ANN_Chimney_NoticeComplimentaryGifts": [
+  "sharedassets2.resource",
+  72432000,
+  649472,
+  2,
+  44100,
+  13.089,
+  "3e04f1f785d84f57d97cf30e94308b53bbeda48e9c70314b212a31d3a9b9a8b9"
+ ],
+ "ANN_Chimney_NoticeHaveAGoodDay": [
+  "sharedassets2.resource",
+  468998784,
+  124448,
+  2,
+  44100,
+  2.506,
+  "2bdce03f62d7e473df29a0ca4d1d35342f30c0fd3efcc49dca4e9a90b4b4852f"
+ ],
+ "ANN_Chimney_NoticeHotChocolate": [
+  "sharedassets2.resource",
+  342312960,
+  328992,
+  2,
+  44100,
+  6.629,
+  "59cba1f3173bee4bedfdb11596e162c2f746e3acf191794a9ef75109a542573f"
+ ],
+ "ANN_Chimney_NoticeNullHolidayCelebrate": [
+  "sharedassets2.resource",
+  458203104,
+  1158944,
+  2,
+  44100,
+  23.358,
+  "6601b9fdce2b2278f0fc5ab27020ea2c5cc1879652ea0ef2f7b0ff675a25d48d"
+ ],
+ "ANN_Chimney_NoticePTODenied": [
+  "sharedassets2.resource",
+  6325376,
+  891904,
+  2,
+  44100,
+  17.975,
+  "125aa9eeaa317daec485cde98654d0f1a8571cdf32ee4b94a39eec29577aca01"
+ ],
+ "ANN_Chimney_ReminderDailyMetrics": [
+  "sharedassets2.resource",
+  199936448,
+  337504,
+  2,
+  44100,
+  6.801,
+  "8de1da0caf54af00504e4773b685e15ce48e8395990625ecffb6a6b07d7da229"
+ ],
+ "ANN_Chimney_ReminderDataBackups": [
+  "sharedassets2.resource",
+  613422816,
+  352768,
+  2,
+  44100,
+  7.108,
+  "8254c3de2241e62fdaae8b18be27cfb8ae2bf44fc2cf9b0668e3674632b8c5b4"
+ ],
+ "ANN_Chimney_ReminderHailstoneMeasurements": [
+  "sharedassets2.resource",
+  382311264,
+  341472,
+  2,
+  44100,
+  6.88,
+  "a004361c06985fc0010fa8a60382abfbc5d7c142373af1ad72e105786c8ee723"
+ ],
+ "ANN_Chimney_ReminderProtectiveGear": [
+  "sharedassets2.resource",
+  427545088,
+  302592,
+  2,
+  44100,
+  6.097,
+  "db8f1d3f5d10d0d591791dc7830562bd6fc370fda77b379951fa8bd9e7866e41"
+ ],
+ "ANN_Chimney_ReminderSecretPrograms": [
+  "sharedassets2.resource",
+  137722240,
+  613824,
+  2,
+  44100,
+  12.37,
+  "aeafe3ceb49682c9f1a2be34bb46a86ab0ab486604377fb3408d2fef1273a2cc"
+ ],
+ "ANN_Chimney_ReminderUVReflectors": [
+  "sharedassets2.resource",
+  317009536,
+  368608,
+  2,
+  44100,
+  7.427,
+  "a253e1951148ed1eeccb62b85378aaac5829f0b8e7016a4c198d00f58fd988c1"
+ ],
+ "ANN_ContainmentBreach": [
+  "sharedassets2.resource",
+  118257792,
+  439872,
+  2,
+  44100,
+  8.864,
+  "9af23eec930f07adca45cc462963d7750fe902f747efbb688e645ab78cbe42e3"
+ ],
+ "ANN_CriticalPower": [
+  "sharedassets2.resource",
+  650788224,
+  696864,
+  2,
+  44100,
+  14.044,
+  "b45edcb66cc47b9ffcb46a68dc30dc2966cca7a2c785913a465d16f3cef0bcf7"
+ ],
+ "ANN_CropYield": [
+  "sharedassets2.resource",
+  415975744,
+  431392,
+  2,
+  44100,
+  8.693,
+  "3d5e2cc13a114222a287b179b2b639c0ce06cf8e61bc6e2bf7f05dd5166276b8"
+ ],
+ "ANN_Deactivated": [
+  "sharedassets2.resource",
+  677450368,
+  94784,
+  2,
+  44100,
+  1.908,
+  "43af9f9ab7e8b967941d2e7cf231f259df07dd9db9127c385bb6d18dc9db6e1c"
+ ],
+ "ANN_ElevatorAccess-Sublevel7": [
+  "sharedassets2.resource",
+  1384032,
+  468960,
+  2,
+  44100,
+  9.451,
+  "cdfc26802d4ed33fd548df7bd32ea7b1f326ff325e1b2cdac7d660e8c905a845"
+ ],
+ "ANN_Elevator_RationSlurry_Distorted": [
+  "sharedassets2.resource",
+  528127840,
+  343840,
+  2,
+  44100,
+  6.928,
+  "f13232f4fad3c12433d133aa51341a4e5653156b3adb84ae82820c1f2875650d"
+ ],
+ "ANN_EmergencyActivationProtocols": [
+  "sharedassets2.resource",
+  667079520,
+  430880,
+  2,
+  44100,
+  8.683,
+  "fcb55cc66bd0d3174ce335f7b938f417da62893e3808393345341feb394a8c80"
+ ],
+ "ANN_EmergencyActivationProtocols_Corrupt": [
+  "sharedassets2.resource",
+  570687712,
+  797728,
+  2,
+  44100,
+  16.077,
+  "d46b5cfd48e4393e87d28b19d1a9dcb6d5b8a6551115c13dfc1fe78fe20b825f"
+ ],
+ "ANN_EmergencyCoreTemp": [
+  "sharedassets2.resource",
+  319856064,
+  444992,
+  2,
+  44100,
+  8.967,
+  "805e6aff8c7f3e269202259e45abe667e69ad38723ee16199f76eb5b4a690ff0"
+ ],
+ "ANN_EmergencyExternalContactLost": [
+  "sharedassets2.resource",
+  574519648,
+  437440,
+  2,
+  44100,
+  8.815,
+  "778f48ebe1f42d7f2c35d95aeb9a7156311d0093b6e579a9b3d5dbd936b2c2fb"
+ ],
+ "ANN_EmergencyFacilityIntegrity": [
+  "sharedassets2.resource",
+  590386752,
+  441824,
+  2,
+  44100,
+  8.903,
+  "ebaafc0ddbe6e11cbe3c4dd20218c10a6691d53e82f58b3d30124d44df7b7dda"
+ ],
+ "ANN_EmergencyFiltrationFailure": [
+  "sharedassets2.resource",
+  295360992,
+  411008,
+  2,
+  44100,
+  8.282,
+  "a3bac3742146c9b2d580faf8e48e450090bdea1c929fbe07da42e6e780862be2"
+ ],
+ "ANN_EmergencyFireSuppression": [
+  "sharedassets2.resource",
+  652262528,
+  502528,
+  2,
+  44100,
+  10.127,
+  "fe862a782587f9e12236baabacbd524f658919a95d536e1fb095d7896221661b"
+ ],
+ "ANN_EmergencyFloodingDetected": [
+  "sharedassets2.resource",
+  69232320,
+  423552,
+  2,
+  44100,
+  8.535,
+  "0a2fb33ee56986bb8ef8eeaababf89c0aba80a75de890bd6f5cd164dcfb4ea03"
+ ],
+ "ANN_EmergencyGasLeak": [
+  "sharedassets2.resource",
+  430885216,
+  355776,
+  2,
+  44100,
+  7.169,
+  "4cff9cfd958e2a189b391c6624f9285a1ddf3b37418da13af4a3444d9e50d0ad"
+ ],
+ "ANN_EmergencyHabitationOxygen": [
+  "sharedassets2.resource",
+  309644736,
+  434208,
+  2,
+  44100,
+  8.75,
+  "71f71460ece211414ffcb35eb1ed34fc6786044e7e6fab2e1926b944bdbaadf1"
+ ],
+ "ANN_EmergencyHabitationTemperature": [
+  "sharedassets2.resource",
+  551952896,
+  469344,
+  2,
+  44100,
+  9.458,
+  "3f717ddcd71173bd159b6ce5ec033bbb243b7eec5f98edcf871845e1f99a5273"
+ ],
+ "ANN_EmergencyHazardousExposure": [
+  "sharedassets2.resource",
+  103355936,
+  443840,
+  2,
+  44100,
+  8.944,
+  "a3dbcd91a07110950bdd48b0ced3a03a17baac0e74e1f733b14cf4b7ebd2fe77"
+ ],
+ "ANN_EmergencyLiftFailure": [
+  "sharedassets2.resource",
+  565111328,
+  432096,
+  2,
+  44100,
+  8.707,
+  "81ab4d04ea07cf86c6dc62e016ccb50b00624af8acf3a49159c8624b4685df2f"
+ ],
+ "ANN_EmergencyLightsBattery": [
+  "sharedassets2.resource",
+  25952608,
+  514336,
+  2,
+  44100,
+  10.365,
+  "7acdcbc9b39ef15b2a85bf5e7508c5451e26727ced58c220ec25971a90df4680"
+ ],
+ "ANN_EmergencyPowerDischarge": [
+  "sharedassets2.resource",
+  213212384,
+  478848,
+  2,
+  44100,
+  9.649,
+  "b12c53ce039f97755cc86d624297bec49147752f3ea6313379f06a2cbfd3f36f"
+ ],
+ "ANN_EmergencyPowerOverload": [
+  "sharedassets2.resource",
+  586039840,
+  439968,
+  2,
+  44100,
+  8.866,
+  "587d8011673ee8892c32c20d0d0b0346fe4e023af8d92ac62193c6925acb59b5"
+ ],
+ "ANN_EmergencyRadiationPowerstation": [
+  "sharedassets2.resource",
+  714936512,
+  518432,
+  2,
+  44100,
+  10.448,
+  "c8e86624af4cc92c71cc312b5696eb6b23f6fb9128d44aad7150351e829abe16"
+ ],
+ "ANN_EmergencyResearchSecurityBreach": [
+  "sharedassets2.resource",
+  272721856,
+  351040,
+  2,
+  44100,
+  7.073,
+  "eaa58321925f356be558152801b68998ba3ec3251b7a18ce628887981586a1d5"
+ ],
+ "ANN_EmergencySecurityBreachInLab": [
+  "sharedassets2.resource",
+  204818240,
+  438304,
+  2,
+  44100,
+  8.832,
+  "76fb7cd15953a14d312f24f8eb735c4bd7c25103eb29737ecae7f0da3e2a7093"
+ ],
+ "ANN_EmergencyStructuralIntegrity": [
+  "sharedassets2.resource",
+  307725440,
+  415040,
+  2,
+  44100,
+  8.364,
+  "65d065b4129b209338f9be36c4cb518087c6063b29f11a1a46e76c07c5c4ba30"
+ ],
+ "ANN_EmergencySystemsFailureReboot": [
+  "sharedassets2.resource",
+  717570880,
+  434624,
+  2,
+  44100,
+  8.758,
+  "108ddc54b0b17c26075c27b0deb2a2f3c0b0878b477bd9886207b39e8ca30187"
+ ],
+ "ANN_EmergencyTurretsMalfunctioning": [
+  "sharedassets2.resource",
+  755906848,
+  419296,
+  2,
+  44100,
+  8.449,
+  "485f3a8644ae7c8581ec6ad3b3abfaa615e2a54ce3bf2293e24ebb6002086819"
+ ],
+ "ANN_EmergencyWaterContamination": [
+  "sharedassets2.resource",
+  569093888,
+  470048,
+  2,
+  44100,
+  9.472,
+  "d4f222658b14ecebdd4ee76b34f5773be526fedb4675e2326011d2da69886aaf"
+ ],
+ "ANN_EmployeeMorale": [
+  "sharedassets2.resource",
+  204174368,
+  506336,
+  2,
+  44100,
+  10.204,
+  "e2be906f34cb842c20eb91d80f145421eb7641b96b6a53d192d4bd2ec43bb458"
+ ],
+ "ANN_EnergyGridHolding": [
+  "sharedassets2.resource",
+  230925184,
+  376800,
+  2,
+  44100,
+  7.593,
+  "7f7c42006735b270cef87a218216314c5879ca9b1fba20f42c2fe45498c44ab5"
+ ],
+ "ANN_EnvironmentalSensors": [
+  "sharedassets2.resource",
+  512050752,
+  418080,
+  2,
+  44100,
+  8.424,
+  "f2753e6fb75646db2f961f9447795971f22e963b2c731ad0fa01051a30c3ebb1"
+ ],
+ "ANN_EventElevatorCrash": [
+  "sharedassets2.resource",
+  493020832,
+  774752,
+  2,
+  44100,
+  15.614,
+  "662785d1e57d053edcb024c142651b56389f0e26d39829570f2cb94c7a92eb5b"
+ ],
+ "ANN_Event_Drones_01": [
+  "sharedassets2.resource",
+  674824800,
+  149600,
+  2,
+  44100,
+  11.381,
+  "00b60ae1a31724c4c5a65f9a8dd5739dfdc3a50eb220c942d0ec1607aa1c3397"
+ ],
+ "ANN_Event_Drones_02": [
+  "sharedassets2.resource",
+  156635616,
+  117824,
+  2,
+  44100,
+  10.157,
+  "9d9fcaec7cac0f7a42f9b84359055218922ead20783b44527e084cc124890724"
+ ],
+ "ANN_Event_EvacuationOrder": [
+  "sharedassets2.resource",
+  327576832,
+  1560288,
+  2,
+  44100,
+  31.447,
+  "397e7209e469e4a7b302f596990b7b8f8f6f170c482c9a28a7e4f2066e8a069d"
+ ],
+ "ANN_Event_FluidModulation": [
+  "sharedassets2.resource",
+  571555232,
+  1046048,
+  2,
+  44100,
+  21.082,
+  "e416b5fa1eaf0e14fbbc53c83722e52b6c9110a4e9c9c1f1763b28c0919333e3"
+ ],
+ "ANN_Event_Fog_Start_01": [
+  "sharedassets2.resource",
+  74542944,
+  112928,
+  2,
+  44100,
+  7.887,
+  "9fafc23388637515515022a6322b76f2a82944a3626259a6a1d47dacff262493"
+ ],
+ "ANN_Event_Fog_Start_02": [
+  "sharedassets2.resource",
+  215272096,
+  208544,
+  2,
+  44100,
+  15.229,
+  "2d85887608a0ebbce111d63fce3f71e10a591a9c78f22053e6a49b665c796358"
+ ],
+ "ANN_Event_Fog_Start_03": [
+  "sharedassets2.resource",
+  579197440,
+  116064,
+  2,
+  44100,
+  8.683,
+  "89e569e1361d9239c9661bbdc96341607691cdf06ec9476acc9333122b3f77ff"
+ ],
+ "ANN_Event_HatchFailure": [
+  "sharedassets2.resource",
+  298619872,
+  948064,
+  2,
+  44100,
+  19.107,
+  "1ed83c90c28ed2bf0c576e0a0f9bbbc1141d1a2906d26242c2e43890e6c61fe0"
+ ],
+ "ANN_Event_Infestation": [
+  "sharedassets2.resource",
+  678720288,
+  369312,
+  2,
+  44100,
+  7.442,
+  "bd73dc54a27aa86bb121b7ee629c98e86da3c28fadf3aa08797033b35fb48628"
+ ],
+ "ANN_Event_NuclearFailsafe_V02": [
+  "sharedassets2.resource",
+  601984864,
+  744864,
+  2,
+  44100,
+  15.012,
+  "533de530db06b83faf86a2ec05b61f58f57a3ad124045713992349e82894b973"
+ ],
+ "ANN_Event_PHI_Chute_SealStart": [
+  "sharedassets2.resource",
+  307355392,
+  370048,
+  2,
+  44100,
+  17.043,
+  "01afc5e38bdd5d62c27b4a7ee555c56bcb6650933be88ddda091d47d5c643d1a"
+ ],
+ "ANN_Event_PHI_SealReadyFinal": [
+  "sharedassets2.resource",
+  90140896,
+  732128,
+  2,
+  44100,
+  14.755,
+  "74e3b1d9e80d28f1e33b631037e966351efac1623a80a20833ccfd07e18cc784"
+ ],
+ "ANN_Event_PHI_SealStart": [
+  "sharedassets2.resource",
+  132168384,
+  2185728,
+  2,
+  44100,
+  44.054,
+  "e4db8ff8ddab546b99988339eaf73af3f5b4a16961bc6f5f20083ce25adbd4a9"
+ ],
+ "ANN_Event_PHI_SecurityLocksReleased": [
+  "sharedassets2.resource",
+  20216096,
+  377472,
+  2,
+  44100,
+  7.606,
+  "d076d39215064d6b887bc2915f2c01e7e344542ea6c471909d0d21230b54db53"
+ ],
+ "ANN_Event_PHI_SecurityLocksStillInPlace": [
+  "sharedassets2.resource",
+  119996128,
+  932000,
+  2,
+  44100,
+  18.783,
+  "a434b7090f5da245fafb2ab650f26626443f7a7a4ca55f3f9fbfccbfae5de95f"
+ ],
+ "ANN_Event_PressureFlowReverse_Take02": [
+  "sharedassets2.resource",
+  4686048,
+  551552,
+  2,
+  44100,
+  11.115,
+  "bf1a4d8305313f415a9ed8b626c9815c5ebf1ba509f23f9ff373c9881bb2fadc"
+ ],
+ "ANN_Event_Security_01": [
+  "sharedassets2.resource",
+  140846016,
+  127936,
+  2,
+  44100,
+  8.846,
+  "48e00adaa61460bf7398907382a3a6341a457536e10102617d50a2519b415f9c"
+ ],
+ "ANN_Event_Security_02": [
+  "sharedassets2.resource",
+  293392512,
+  126208,
+  2,
+  44100,
+  9.366,
+  "1153562c414deaf40146c3beafdf44b4ac30fe7366431d4322d4e2b6adde4ecc"
+ ],
+ "ANN_Event_ToxicFog_Start_01": [
+  "sharedassets2.resource",
+  474369408,
+  135136,
+  2,
+  44100,
+  9.625,
+  "048f1b01411533858552ca885b73051e668b0c21e83c4bd9db377d8e7b877680"
+ ],
+ "ANN_Event_ToxicFog_Start_02": [
+  "sharedassets2.resource",
+  609128160,
+  81312,
+  2,
+  44100,
+  5.537,
+  "8cd0962f40a26bb7e572a0c4932918c16d65d3fdbe36cb728411f865ed7a50d5"
+ ],
+ "ANN_Event_ToxicFog_Start_03": [
+  "sharedassets2.resource",
+  230785728,
+  81376,
+  2,
+  44100,
+  7.115,
+  "b8b0ab31e38035af803702679d100d4fdece7688738feaa9970316f008acec5b"
+ ],
+ "ANN_Facility_Locker_Contraband": [
+  "sharedassets2.resource",
+  444712832,
+  214816,
+  2,
+  44100,
+  3.524,
+  "30006bee4dd52854ebfded577eabe0652d91aaf6948833c88d768232752d15b8"
+ ],
+ "ANN_Facility_Recycle_Grub": [
+  "sharedassets2.resource",
+  278695616,
+  964064,
+  2,
+  44100,
+  15.13,
+  "535e9048751524f59a1a6de0e5dc10d07048dc56e1b503db2e1ff70e26aecd88"
+ ],
+ "ANN_FloorScrubbers": [
+  "sharedassets2.resource",
+  696734048,
+  449376,
+  2,
+  44100,
+  9.056,
+  "f39ada288e981eb4b655c5368eed262a73cb365b52e187a19c5e61ddf0e5e720"
+ ],
+ "ANN_HydraulicDoor": [
+  "sharedassets2.resource",
+  705285856,
+  406560,
+  2,
+  44100,
+  8.192,
+  "a67e069f4184ece0bab57985e05dcc96e21588c2b9323a2c30576d5bc61963be"
+ ],
+ "ANN_LightingFunctionality": [
+  "sharedassets2.resource",
+  628338816,
+  516864,
+  2,
+  44100,
+  10.416,
+  "38b433e95c3409e9ae7f56e01065ac061b0844dfcf0f2d5f99cd888682dcae1c"
+ ],
+ "ANN_LongRangeComms": [
+  "sharedassets2.resource",
+  654426592,
+  462848,
+  2,
+  44100,
+  9.327,
+  "5153f104d8c9e929c23b74f7d37a5601222ef0bd7a003ce5f9917edd1912f0df"
+ ],
+ "ANN_M1_Silos_Alert_ElevatedHumidity": [
+  "sharedassets2.resource",
+  588074912,
+  496416,
+  2,
+  44100,
+  10.003,
+  "66c59a22ba9d898c87ea3a9675371bfe5b78fac743ad5d85892d7a1109c91e40"
+ ],
+ "ANN_M1_Silos_Alert_Elevator9": [
+  "sharedassets2.resource",
+  543126880,
+  374720,
+  2,
+  44100,
+  7.551,
+  "a0a87454d55e419e315577c4f1fd7171587132ab6e3cd8596253fd14d0981e09"
+ ],
+ "ANN_M1_Silos_Alert_EvacuationOrder": [
+  "sharedassets2.resource",
+  675281792,
+  642048,
+  2,
+  44100,
+  12.939,
+  "181ce343a72a3357b8b5d18e3243be1862bdd71380179f45c2754d22cf5dd6dc"
+ ],
+ "ANN_M1_Silos_Alert_LambdaBiosignatures": [
+  "sharedassets2.resource",
+  521585920,
+  296320,
+  2,
+  44100,
+  5.97,
+  "b5bcede8ea8dc3de570ca866705ff5126e2dd213e7c476d50004e845c1da6d83"
+ ],
+ "ANN_M1_Silos_Alert_TemperatureFluctuations": [
+  "sharedassets2.resource",
+  179900096,
+  535424,
+  2,
+  44100,
+  10.79,
+  "df686279c4e6697cc6827db28de78ad1c25704ab4c1a8649a292473b922b7701"
+ ],
+ "ANN_M1_Silos_Alert_VentilationCycleDelayed": [
+  "sharedassets2.resource",
+  286994176,
+  412672,
+  2,
+  44100,
+  8.316,
+  "12fc608de087aec6234fe07fe90afdbf6094c587a8ec4c1327cb281c4eb44274"
+ ],
+ "ANN_M1_Silos_Alert_WaterSeepage": [
+  "sharedassets2.resource",
+  604305632,
+  471840,
+  2,
+  44100,
+  9.509,
+  "f5f207092e0b922d5e33af3fc62011b2060bf26f2570298b4e8311afb1073c21"
+ ],
+ "ANN_M1_Silos_Announcement_DecommissionedTrainingModules": [
+  "sharedassets2.resource",
+  152436736,
+  456672,
+  2,
+  44100,
+  9.202,
+  "212b3eb9587f2904db7f9ce40701099fb45133f9a571ab7c5b6cde09c10d8edf"
+ ],
+ "ANN_M1_Silos_Announcement_OxygenReduction": [
+  "sharedassets2.resource",
+  466565120,
+  399360,
+  2,
+  44100,
+  8.047,
+  "6955e1a451086350772b59d876a94503924571c067a6e4cee97f685fd21b9ed7"
+ ],
+ "ANN_M1_Silos_Caution_Chamber66SupportBeams": [
+  "sharedassets2.resource",
+  18845184,
+  517728,
+  2,
+  44100,
+  10.433,
+  "615e5598ea983b906fa9744af75c2ea803170536ec3707509dd7002bea3c60f0"
+ ],
+ "ANN_M1_Silos_Caution_FluctuatingPressure": [
+  "sharedassets2.resource",
+  239461568,
+  518368,
+  2,
+  44100,
+  10.446,
+  "976aa78f47a7bad288982511929ec60f1549d531a2d2a65d209f35590434364c"
+ ],
+ "ANN_M1_Silos_Caution_StressFractures": [
+  "sharedassets2.resource",
+  67376480,
+  533056,
+  2,
+  44100,
+  10.742,
+  "6a3cd823b8f41b2a48f85ed3ee2e6744d94c9eca1673e7e93cee10d5064027dd"
+ ],
+ "ANN_M1_Silos_Caution_SuperDuct5Biological": [
+  "sharedassets2.resource",
+  53414400,
+  534560,
+  2,
+  44100,
+  10.773,
+  "3a3447639aaa7a479c62070f72de139aa338a3ca5888b5a15a3d0a75651e8b21"
+ ],
+ "ANN_M1_Silos_Notice_AirQuality": [
+  "sharedassets2.resource",
+  496003008,
+  533056,
+  2,
+  44100,
+  10.742,
+  "4e47163093fc003701670bc30090bc51c3edcb330aa14cbc1870d3759561c30f"
+ ],
+ "ANN_M1_Silos_Notice_Chamber22Decommissioned": [
+  "sharedassets2.resource",
+  544829184,
+  477408,
+  2,
+  44100,
+  9.62,
+  "d828dcb25a0216b3d392fd4e7e05d31e4806a9f9b678a22fce0cb726c116b2c1"
+ ],
+ "ANN_M1_Silos_Notice_ClimateControl": [
+  "sharedassets2.resource",
+  326775360,
+  396096,
+  2,
+  44100,
+  7.982,
+  "e6beff9bbe952fc7348b5f27e0856c1d4794eafa465f90ec6e61a6588a3b4989"
+ ],
+ "ANN_M1_Silos_Notice_FragileCrates": [
+  "sharedassets2.resource",
+  678098528,
+  472416,
+  2,
+  44100,
+  9.52,
+  "ca3460cce4d0ff99827e3e35f44a2e1ad469d316aeb17ecae319f02528479aaa"
+ ],
+ "ANN_M1_Silos_Notice_PersonnelRecords": [
+  "sharedassets2.resource",
+  607119520,
+  480352,
+  2,
+  44100,
+  9.68,
+  "f243aa140058584fe1700538b2eedcef7e123e100631b3a4676e06d695f96800"
+ ],
+ "ANN_M1_Silos_Notice_RoutineDiagnostics": [
+  "sharedassets2.resource",
+  50190784,
+  459840,
+  2,
+  44100,
+  9.266,
+  "c09a2b91936357c1214f75f0e551fe7a1809b432dcab10a8b627f8ac6e124423"
+ ],
+ "ANN_M1_Silos_Reminder_AirFiltrationRegularMaintenance": [
+  "sharedassets2.resource",
+  2997312,
+  486976,
+  2,
+  44100,
+  9.813,
+  "1597b72344f0c4ad953e506d3da55a517f5c7e7dfab94f1ca95a0af797ec61ae"
+ ],
+ "ANN_M1_Silos_Reminder_GooberRoom": [
+  "sharedassets2.resource",
+  495284160,
+  524064,
+  2,
+  44100,
+  10.561,
+  "296b18b19d9306ed227a79dc166d50f63afadedd614403e227672a977b3b76de"
+ ],
+ "ANN_M1_Silos_Reminder_OverheadLighting": [
+  "sharedassets2.resource",
+  87643232,
+  537600,
+  2,
+  44100,
+  10.834,
+  "53e1d63ebe1aeab36b0fae39ae27f8626aa96111d8c35063a1da99612ea15b16"
+ ],
+ "ANN_M1_Silos_Reminder_ReducedAirflowOverdue": [
+  "sharedassets2.resource",
+  150378528,
+  486112,
+  2,
+  44100,
+  9.796,
+  "56d39fada88041d4e6cc4e81d8b10377ddb8ed288b21e3a17fbcb5edf12de43b"
+ ],
+ "ANN_M1_Silos_Reminder_TrainingInitiatives": [
+  "sharedassets2.resource",
+  593043296,
+  516416,
+  2,
+  44100,
+  10.407,
+  "0594d0065d8974da9015647c9107e875509bacaebc8747cbb5223fb76f9028fb"
+ ],
+ "ANN_M1_Silos_Update_Silo352Capacity": [
+  "sharedassets2.resource",
+  184424128,
+  537024,
+  2,
+  44100,
+  10.822,
+  "0bc38a024819dd736dd9b14860c6d44ca041d3db3f3496ddd2e05fe4db7aeed2"
+ ],
+ "ANN_M1_Silos_Update_WindowsReinforced": [
+  "sharedassets2.resource",
+  342927008,
+  486176,
+  2,
+  44100,
+  9.797,
+  "2e86f2c9c19e14cb3623b1dcbbf5e4bcf356833b4160c9e713ad0e9777d34ec7"
+ ],
+ "ANN_M1_Silos_Warning_ElevatedParticulate": [
+  "sharedassets2.resource",
+  549395232,
+  455136,
+  2,
+  44100,
+  9.172,
+  "dde7a4437e2e8c62f45b22d38fb7e688d796a14082c57ff7598e4d66f07c6c92"
+ ],
+ "ANN_M1_Silos_Warning_LooseDebris": [
+  "sharedassets2.resource",
+  564730016,
+  364000,
+  2,
+  44100,
+  7.335,
+  "a9e2547e01f0d084e9b470a96062bd7d7a1f0b74f38bd7cef7218f8c259caddd"
+ ],
+ "ANN_M2_Pipeworks_Alert_Backflow": [
+  "sharedassets2.resource",
+  61009344,
+  434336,
+  2,
+  44100,
+  8.752,
+  "9f482b006dacbdad3f6c9c23d434bd1cddf2cadd4101f779becbd3881704e96d"
+ ],
+ "ANN_M2_Pipeworks_Alert_DroneWarping": [
+  "sharedassets2.resource",
+  593580736,
+  520736,
+  2,
+  44100,
+  10.494,
+  "1cf038a40ba93675c4535233a4d06c44bf76319bf7e3a9b932efb6d6aa0a283a"
+ ],
+ "ANN_M2_Pipeworks_Alert_FlushDelay": [
+  "sharedassets2.resource",
+  536752032,
+  463776,
+  2,
+  44100,
+  9.346,
+  "347d279aa7af5e04b84954733e47dcbe71bac4cf8170862d9327cf4e9818940e"
+ ],
+ "ANN_M2_Pipeworks_Alert_ForeignSpores": [
+  "sharedassets2.resource",
+  191140192,
+  524480,
+  2,
+  44100,
+  10.569,
+  "6aee666b2b57f1581095eb59a8d75b2d4333e85b9d7c01d20ed38a1cec0ecc06"
+ ],
+ "ANN_M2_Pipeworks_Alert_MicrotearSeepage": [
+  "sharedassets2.resource",
+  697986560,
+  567168,
+  2,
+  44100,
+  11.43,
+  "eb584004793878456c4af76621f4c615d89357dfac7eed71463777f35d7133a2"
+ ],
+ "ANN_M2_Pipeworks_Alert_SurfaceForecastFlood": [
+  "sharedassets2.resource",
+  31923424,
+  597344,
+  2,
+  44100,
+  12.038,
+  "bdd8566c2b95a0745f5e9cbdcf74630e22c436a6611b667557436fae5dce103b"
+ ],
+ "ANN_M2_Pipeworks_Alert_UnidentifiedPersonnel": [
+  "sharedassets2.resource",
+  151629120,
+  574240,
+  2,
+  44100,
+  11.572,
+  "3f76b823e356add30aecbc4edfab945706569dc7c5e3883fdcedbbc5551a8899"
+ ],
+ "ANN_M2_Pipeworks_Announcement_UnusualResonance": [
+  "sharedassets2.resource",
+  356107488,
+  449248,
+  2,
+  44100,
+  9.053,
+  "265e33454640ae9a5e4e0cd1a5dc8e3186489a6965cc5248961a2618757d4f27"
+ ],
+ "ANN_M2_Pipeworks_Caution_CatwalkCorrosion": [
+  "sharedassets2.resource",
+  113648448,
+  513824,
+  2,
+  44100,
+  10.355,
+  "58fddd9eed48418fb53445d1a19de14e992417d5409bd224614fc418a6a6c173"
+ ],
+ "ANN_M2_Pipeworks_Caution_ExcessiveSediments": [
+  "sharedassets2.resource",
+  144789760,
+  568768,
+  2,
+  44100,
+  11.462,
+  "5bf951285f5770d2e08cf3369f73e9e0300d8bb60735e07aeabd84ee2c01986a"
+ ],
+ "ANN_M2_Pipeworks_Caution_PeripheryNonAxial": [
+  "sharedassets2.resource",
+  226029056,
+  675040,
+  2,
+  44100,
+  13.604,
+  "94234bd478e440412939fc5ef124f677dfa60d78a54b0cfbd3067ec480050baf"
+ ],
+ "ANN_M2_Pipeworks_Caution_RisingSteam": [
+  "sharedassets2.resource",
+  291573024,
+  514976,
+  2,
+  44100,
+  10.378,
+  "fd9947bb6b6f1f32346ca7a23628ee36d5c7bbbdc7bb3420c4accc2aeeca96be"
+ ],
+ "ANN_M2_Pipeworks_Caution_UnmappedTravel": [
+  "sharedassets2.resource",
+  28952352,
+  613632,
+  2,
+  44100,
+  12.366,
+  "c4305a64f41a4d208941dcbb2b5ab612b687ccc595188926c958c2488d41950e"
+ ],
+ "ANN_M2_Pipeworks_Forecast_SB13DumpingTanks": [
+  "sharedassets2.resource",
+  142535008,
+  925376,
+  2,
+  44100,
+  18.65,
+  "c9d23087eb5ce313da7d51c1e8088d6f3fb1bf33a3bcc532a3b8ae0ba7d51862"
+ ],
+ "ANN_M2_Pipeworks_Notice_DrainageWaterContaminated": [
+  "sharedassets2.resource",
+  96945376,
+  404544,
+  2,
+  44100,
+  8.152,
+  "3de3011abf9fdbb93f113a2ab2d4de02f8a2fcc31cfb35e480d8e9147c142760"
+ ],
+ "ANN_M2_Pipeworks_Notice_DroneInspections": [
+  "sharedassets2.resource",
+  12929536,
+  527872,
+  2,
+  44100,
+  10.638,
+  "b0d4395973995d57f87c60ab0c766a2eacb4f1099aca221b9becaf6a01a2bef7"
+ ],
+ "ANN_M2_Pipeworks_Notice_FacilityDrainage": [
+  "sharedassets2.resource",
+  415348000,
+  627744,
+  2,
+  44100,
+  12.651,
+  "32293d661d8b4992cafe01f3df2c0fa0b45a70b6751ae4161e8ba4974a39643f"
+ ],
+ "ANN_M2_Pipeworks_Notice_Floodgates": [
+  "sharedassets2.resource",
+  679210048,
+  495904,
+  2,
+  44100,
+  9.993,
+  "f6968435842295c4b393d8fff11ca2719cd224fdb029dd82acd14c2b27500c2e"
+ ],
+ "ANN_M2_Pipeworks_Notice_InflowReadings": [
+  "sharedassets2.resource",
+  626732960,
+  515488,
+  2,
+  44100,
+  10.388,
+  "2079f2980bd33b325653748516267b0def1e652e142ff463d3a202cc260c5e7d"
+ ],
+ "ANN_M2_Pipeworks_Notice_OngoingSporeAnalysis": [
+  "sharedassets2.resource",
+  579366400,
+  491232,
+  2,
+  44100,
+  9.899,
+  "be8d517070d16552b79ff2459677efcfe3094b82eb934ec33948795067c5f9f0"
+ ],
+ "ANN_M2_Pipeworks_Notice_SumpZoneError": [
+  "sharedassets2.resource",
+  114448576,
+  367104,
+  2,
+  44100,
+  7.397,
+  "018ef6e8e3695adc3ca0e33fe94651387aca7456d73682ebe3d0fee936123a8d"
+ ],
+ "ANN_M2_Pipeworks_Notice_SumpZones1": [
+  "sharedassets2.resource",
+  468270592,
+  255488,
+  2,
+  44100,
+  5.148,
+  "9c5a4314e41c63af0f36e5078f236633765af84f03caaf6ef6c35440b79e80f4"
+ ],
+ "ANN_M2_Pipeworks_Notice_SumpZones156": [
+  "sharedassets2.resource",
+  74970176,
+  394944,
+  2,
+  44100,
+  7.959,
+  "b846e6a0febe54525b44062bbcf98be89103a80fc97f8d552afba28072037335"
+ ],
+ "ANN_M2_Pipeworks_Notice_SumpZones67": [
+  "sharedassets2.resource",
+  601543200,
+  319360,
+  2,
+  44100,
+  6.435,
+  "3e5df5b6f76d903b70303dea23390dc75ff99649bab0e6786c4dd4d451427bb2"
+ ],
+ "ANN_M2_Pipeworks_Notice_SystemFlush": [
+  "sharedassets2.resource",
+  306659712,
+  653280,
+  2,
+  44100,
+  13.166,
+  "a77dbedf186c48a81b5a4f42c6ba9e7e5421da7e89357580a84604d74c8e1af3"
+ ],
+ "ANN_M2_Pipeworks_Notice_SystemFlushTimerAdjusted": [
+  "sharedassets2.resource",
+  424908160,
+  448736,
+  2,
+  44100,
+  9.043,
+  "e16e1940bc4053da4736fc55899ac20114b91a89c3a84494faaccf5c4c1ba91c"
+ ],
+ "ANN_M2_Pipeworks_Notice_WorkerWildlifeReport": [
+  "sharedassets2.resource",
+  131647648,
+  520736,
+  2,
+  44100,
+  10.494,
+  "8108702f8492efbf5bda841e1f93ed3d14e05bb09715d8695f92c3ed3fed582c"
+ ],
+ "ANN_M2_Pipeworks_Reminder_AllGateValves": [
+  "sharedassets2.resource",
+  234093952,
+  439104,
+  2,
+  44100,
+  8.848,
+  "ea1124caade5007ddfd41fff2667c6a53ef4ac09eddbc810e92ee7306939973a"
+ ],
+ "ANN_M2_Pipeworks_Reminder_EgressCheckpoints": [
+  "sharedassets2.resource",
+  573999328,
+  520320,
+  2,
+  44100,
+  10.485,
+  "2e49956171e187b252e7d86a86f7db3047dff04f6cb07f78bd4e50f4dbff41e9"
+ ],
+ "ANN_M2_Pipeworks_Reminder_EngravedDoorBloodletting": [
+  "sharedassets2.resource",
+  633363936,
+  806208,
+  2,
+  44100,
+  16.248,
+  "f5011e67877fde2d600be478dded9405046ee40abb0ffa14f6169539c28d16c0"
+ ],
+ "ANN_M2_Pipeworks_Reminder_FaunaScanData": [
+  "sharedassets2.resource",
+  514314528,
+  510240,
+  2,
+  44100,
+  10.282,
+  "441ed5a0ff9e92d510954a6b9ad2bafdcc9c9fddb744ed78fbd9c296ad242b77"
+ ],
+ "ANN_M2_Pipeworks_Reminder_FloodgateTampering": [
+  "sharedassets2.resource",
+  45066048,
+  508224,
+  2,
+  44100,
+  10.241,
+  "43152ec2a3e804f7147a89fcda6db13eefe9c8a9ba0825d9dc8f1b06f0db02fe"
+ ],
+ "ANN_M2_Pipeworks_Reminder_FlotationDevices": [
+  "sharedassets2.resource",
+  434942720,
+  487904,
+  2,
+  44100,
+  9.832,
+  "6012b384d01e50bb6046303e5188ba97f925a399a3c44c0247e147807e9137e0"
+ ],
+ "ANN_M2_Pipeworks_Reminder_ProtectiveStatus": [
+  "sharedassets2.resource",
+  500538752,
+  901536,
+  2,
+  44100,
+  18.17,
+  "581c5dc5e2f436a8a0297926e399b712c8ad867aca8107ec543eb3a5f5425a50"
+ ],
+ "ANN_M2_Pipeworks_Reminder_RunoffDecon": [
+  "sharedassets2.resource",
+  147126880,
+  580288,
+  2,
+  44100,
+  11.694,
+  "9f439c10d71530cd772f76d5c4c7406a79f1261f6a1ac21334c2c8e2aa03c231"
+ ],
+ "ANN_M2_Pipeworks_Reminder_SampleDisposal": [
+  "sharedassets2.resource",
+  483938912,
+  617216,
+  2,
+  44100,
+  12.439,
+  "a0194d0bce619ab55cc92a7e66f9c64c29c14e23b742c76cf397026d94eb519d"
+ ],
+ "ANN_M2_Pipeworks_Warning_0331Sightings": [
+  "sharedassets2.resource",
+  516057824,
+  614912,
+  2,
+  44100,
+  12.392,
+  "e5a10552d60ce488927ac6673998cd21bda9c169f16b4703da9fdb3da1ef5a2c"
+ ],
+ "ANN_M2_Pipeworks_Warning_BiolumGrowth": [
+  "sharedassets2.resource",
+  583676416,
+  506336,
+  2,
+  44100,
+  10.204,
+  "4a164a2d2a4f2bedca39edd15082a1d230989838ccf978b00c76dd594e753cb5"
+ ],
+ "ANN_M2_Pipeworks_Warning_CloggedRunoff": [
+  "sharedassets2.resource",
+  605689792,
+  539328,
+  2,
+  44100,
+  10.868,
+  "9a8bef7e66fd2ac56aa813f35b1b1ff53113cc3d83af7eb70fed2d21f871d00e"
+ ],
+ "ANN_M2_Pipeworks_Warning_ElevatedMicrobialActivity": [
+  "sharedassets2.resource",
+  577076096,
+  512256,
+  2,
+  44100,
+  10.323,
+  "009d09f150a7b198a19bd6ce035f677ba797a61890a10a8e99a4586d6c833370"
+ ],
+ "ANN_M2_Pipeworks_Warning_LambdaWildlife": [
+  "sharedassets2.resource",
+  643595712,
+  605760,
+  2,
+  44100,
+  12.208,
+  "15f21e311f78f4334c8a9eddad1120e0a42c1d86a22c41998393d5b0afc7b78b"
+ ],
+ "ANN_M2_Pipeworks_Warning_PeepeeDisposal": [
+  "sharedassets2.resource",
+  655574304,
+  513120,
+  2,
+  44100,
+  10.34,
+  "9fc9846fae3ee8ee5904c91350b82708b0a7b46cacc05d43f3c889f2510960da"
+ ],
+ "ANN_M2_Pipeworks_Warning_RapidSediment": [
+  "sharedassets2.resource",
+  203101472,
+  483168,
+  2,
+  44100,
+  9.736,
+  "e3b02873bb8e488a57063af1da33ec98fb012afb0c8437ec91c1ede2bf7b0e55"
+ ],
+ "ANN_M2_Pipeworks_Warning_TunnelPowerLoss": [
+  "sharedassets2.resource",
+  282649664,
+  590368,
+  2,
+  44100,
+  11.897,
+  "169521a8168be86ebf0a78782587a7f6ec73943171940873f75c5b28e50791d0"
+ ],
+ "ANN_M3_Alert_HatchEvent_01_Holding": [
+  "sharedassets2.resource",
+  228807232,
+  400224,
+  2,
+  44100,
+  8.065,
+  "0b7f2dde1c4f871d8f241b2efac2ee026fd53d21576f67d0a98a1c63fa21980e"
+ ],
+ "ANN_M3_Alert_HatchEvent_02_IncreasedStrain": [
+  "sharedassets2.resource",
+  50650624,
+  620832,
+  2,
+  44100,
+  12.511,
+  "ffbc693e5e66ae82e3f397296b1e25532887fa338ed73e26acb9b108a3dc3ca7"
+ ],
+ "ANN_M3_Alert_HatchEvent_04_Failure50": [
+  "sharedassets2.resource",
+  214361952,
+  491584,
+  2,
+  44100,
+  9.906,
+  "f6244237ef9317e65849d59ca550ddecff1db2f7293bd657deeb448333275286"
+ ],
+ "ANN_M3_Alert_HatchEvent_05_Failure25": [
+  "sharedassets2.resource",
+  681188608,
+  543264,
+  2,
+  44100,
+  10.948,
+  "3f5007175cf3ee92d63850c709c06ee4bcb66295c46a7d8784b4d954a5310abc"
+ ],
+ "ANN_M3_Alert_HatchEvent_07_Evacuate": [
+  "sharedassets2.resource",
+  431341312,
+  577632,
+  2,
+  44100,
+  11.64,
+  "f09a4cf9f82ce582f3af14ea09ae7933ab1d26dd8b1f8f9f34c50c301ee45348"
+ ],
+ "ANN_M3_DeltaLabs_Alert_ArtifactBreaches": [
+  "sharedassets2.resource",
+  510205920,
+  999264,
+  2,
+  44100,
+  20.139,
+  "42c80cbe93cda22231702b87029f35193a8322259ed8a096a3c1efb8bde26006"
+ ],
+ "ANN_M3_DeltaLabs_Alert_Lab5Crisis": [
+  "sharedassets2.resource",
+  485974528,
+  599872,
+  2,
+  44100,
+  12.089,
+  "0368c0530d9ea335c21c9bde0bc0b58c84fd86f0a94177096c409ee65442aaff"
+ ],
+ "ANN_M3_DeltaLabs_Alert_PsychicInterference": [
+  "sharedassets2.resource",
+  293518720,
+  583808,
+  2,
+  44100,
+  11.765,
+  "9b57f34e98a64b302b4bc86002f3a2922a84af0e8851fcc791a9603e053e2fbe"
+ ],
+ "ANN_M3_DeltaLabs_Alert_VariableLifesigns": [
+  "sharedassets2.resource",
+  679705952,
+  453984,
+  2,
+  44100,
+  9.149,
+  "63089f3c3c446f5348330594820609aa9396280a6b20d99ad771a7eead99cb05"
+ ],
+ "ANN_M3_DeltaLabs_Announcement_CognitionSamples": [
+  "sharedassets2.resource",
+  107320576,
+  444704,
+  2,
+  44100,
+  8.961,
+  "17039aa0734e6f618b90cd6949cb8f9c0c7e9cc0ea7889b38746ee7bd3c1b043"
+ ],
+ "ANN_M3_DeltaLabs_Caution_ClassBAnomalies": [
+  "sharedassets2.resource",
+  591245536,
+  493952,
+  2,
+  44100,
+  9.954,
+  "3e4a8eb1726062ddb83dc23586a31cdad027c46795b956c066d79e0d07c65df5"
+ ],
+ "ANN_M3_DeltaLabs_Caution_FumeHoods": [
+  "sharedassets2.resource",
+  46706848,
+  548096,
+  2,
+  44100,
+  11.045,
+  "386f308a4840d15542ae9b7395107256bdc6cd853342273f11f9f4c9a961832f"
+ ],
+ "ANN_M3_DeltaLabs_Emergency_InterfaceCore": [
+  "sharedassets2.resource",
+  658527488,
+  440736,
+  2,
+  44100,
+  8.882,
+  "3fc8fbbeed539a2346edfb65393cd64b735c0a17e47e0914886023da8c737ee0"
+ ],
+ "ANN_M3_DeltaLabs_Emergency_ReactorOffline": [
+  "sharedassets2.resource",
+  677564448,
+  433760,
+  2,
+  44100,
+  8.741,
+  "7ddc9655163167ba7e0cbd0665b9d41d16aee7a618c33a14340699e8af070a25"
+ ],
+ "ANN_M3_DeltaLabs_Event_D3_01": [
+  "sharedassets2.resource",
+  544166656,
+  283296,
+  2,
+  44100,
+  5.708,
+  "8962b5120afc59600056b6c723f01071acb1a63291b7e3903e466eadbfef0b14"
+ ],
+ "ANN_M3_DeltaLabs_Event_D3_02": [
+  "sharedassets2.resource",
+  203747104,
+  270976,
+  2,
+  44100,
+  5.46,
+  "ace12d94ce8d63867046cc6b21e31d01d74563a912b5e3e014a017b38e88d38c"
+ ],
+ "ANN_M3_DeltaLabs_Event_D3_03": [
+  "sharedassets2.resource",
+  454119392,
+  316128,
+  2,
+  44100,
+  6.37,
+  "2a8e5b4a4c3825605c8a910bf1ab1a4a719d6862092fe4eb106b02f865f72ca4"
+ ],
+ "ANN_M3_DeltaLabs_Event_D3_04": [
+  "sharedassets2.resource",
+  716594464,
+  554080,
+  2,
+  44100,
+  11.166,
+  "3c1a0c5a68bb8b352dc1a54ea316eadfee59c3348d4ed2bc2f25e62fd577d3cc"
+ ],
+ "ANN_M3_DeltaLabs_Event_D45_01": [
+  "sharedassets2.resource",
+  38795840,
+  631680,
+  2,
+  44100,
+  12.73,
+  "1a26615dccc800d3ff761a1c98d1fa63a1f8ebfd67d016a38d74a254156d4760"
+ ],
+ "ANN_M3_DeltaLabs_Event_D45_02": [
+  "sharedassets2.resource",
+  27022944,
+  541760,
+  2,
+  44100,
+  10.918,
+  "5b51724e3ccf37e9d02539d19ab145944d160b7b1de86d297399b2d623775ec3"
+ ],
+ "ANN_M3_DeltaLabs_Event_D45_03": [
+  "sharedassets2.resource",
+  676783104,
+  667264,
+  2,
+  44100,
+  13.447,
+  "3dbd55ade1a448852e51945c93405ccfdec696227962140931ec2d54b1a6b963"
+ ],
+ "ANN_M3_DeltaLabs_Event_D45_04": [
+  "sharedassets2.resource",
+  427926016,
+  614912,
+  2,
+  44100,
+  12.392,
+  "dd0860440a0764b551960ca2b00cbca386848980052f2b51ca8d3fbc2068614c"
+ ],
+ "ANN_M3_DeltaLabs_Event_D45_05": [
+  "sharedassets2.resource",
+  286473824,
+  437792,
+  2,
+  44100,
+  8.822,
+  "064f5f1eaeaf4f160317544a818196cb339d9cc4c54853b6ad6fee0826eba882"
+ ],
+ "ANN_M3_DeltaLabs_Event_D45_06": [
+  "sharedassets2.resource",
+  651967520,
+  295008,
+  2,
+  44100,
+  5.944,
+  "50103b54e4da6570445617a814f484afaa861f30cff6173fa41e0700a539d9cd"
+ ],
+ "ANN_M3_DeltaLabs_Event_D45_07": [
+  "sharedassets2.resource",
+  229868032,
+  436000,
+  2,
+  44100,
+  8.786,
+  "18a2501f6e58fb3628082db01e740d0ddc8572efa3586eab7e68d98ffdafdfe3"
+ ],
+ "ANN_M3_DeltaLabs_Notice_DailyContainmentCheck": [
+  "sharedassets2.resource",
+  22216736,
+  523488,
+  2,
+  44100,
+  10.549,
+  "4bd1e8535348016d360636712526c46959aca2de90996d6866f6290db8507cdd"
+ ],
+ "ANN_M3_DeltaLabs_Notice_ScanRadiation": [
+  "sharedassets2.resource",
+  61461952,
+  522240,
+  2,
+  44100,
+  10.524,
+  "0c8eab0a0c581b6d0b19ba3fb1e546a58c7f278c072e70f15a394f094dda7dc1"
+ ],
+ "ANN_M3_DeltaLabs_Reminder_Directive885": [
+  "sharedassets2.resource",
+  108440576,
+  684832,
+  2,
+  44100,
+  13.801,
+  "cc5074ebf6b2ce7e71e06fa0e946e3365ce96f9a5ef5084fd6a049662de87923"
+ ],
+ "ANN_M3_DeltaLabs_Reminder_FailureProducts": [
+  "sharedassets2.resource",
+  672065312,
+  797728,
+  2,
+  44100,
+  16.077,
+  "cff6e2d8b3be22b507c289928b0524b2b8b90c0e6d58903c92a262fd1640c2a3"
+ ],
+ "ANN_M3_DeltaLabs_Reminder_HighYieldPersonnel": [
+  "sharedassets2.resource",
+  317745376,
+  684832,
+  2,
+  44100,
+  13.801,
+  "f373f8bcafb3c380fa61a4d292ebe3c1ed04c46bc6f58ea0509d22e352f8c6f3"
+ ],
+ "ANN_M3_DeltaLabs_Reminder_HumanityFuture": [
+  "sharedassets2.resource",
+  446657888,
+  620096,
+  2,
+  44100,
+  12.497,
+  "861955854a1c8cff89c444f2e84bdfaebd7734bfbb6f972f453d5aebde2a8cc3"
+ ],
+ "ANN_M3_DeltaLabs_Reminder_MolePeople": [
+  "sharedassets2.resource",
+  508833120,
+  746976,
+  2,
+  44100,
+  15.054,
+  "e8a8e22db6a307ec39092f9ae57514d32ddc758960bbc31faa1f9a0e680dac01"
+ ],
+ "ANN_M3_DeltaLabs_Reminder_MostMaintenanceStaffArePeople": [
+  "sharedassets2.resource",
+  247705440,
+  222592,
+  2,
+  44100,
+  4.484,
+  "b0096aa116d62b6bc4097efd5b516febfbd039d7c6f085632d2a233061051acf"
+ ],
+ "ANN_M3_DeltaLabs_Warning_CrossContamination": [
+  "sharedassets2.resource",
+  645341312,
+  428640,
+  2,
+  44100,
+  8.638,
+  "b6b7539cace9d7df6e79ffbd8ab139434782f043f3dbfd5efb8144db2af6a556"
+ ],
+ "ANN_M3_DeltaLabs_Warning_Daycare": [
+  "sharedassets2.resource",
+  244179296,
+  743712,
+  2,
+  44100,
+  14.988,
+  "4f4c00c6f6127792fdc7d9967fac1a0a355975e85ccefd330a3ec2e07289f290"
+ ],
+ "ANN_M3_DeltaLabs_Warning_UnstableResonance": [
+  "sharedassets2.resource",
+  76245184,
+  529664,
+  2,
+  44100,
+  10.674,
+  "a108a47429670f40db6c3d77a2104c0f9e3e07f5edc3755fd157c0b5d2d633e4"
+ ],
+ "ANN_M3_Delta_Alert_BarometricPressure": [
+  "sharedassets2.resource",
+  130451552,
+  224544,
+  2,
+  44100,
+  4.524,
+  "c43c26120d3611e2b0bc755723c4e93e494130a61faf784a18ad6a7514750124"
+ ],
+ "ANN_M3_Delta_Alert_ElevatedNoiseLevels": [
+  "sharedassets2.resource",
+  28320512,
+  567392,
+  2,
+  44100,
+  11.434,
+  "0547b663ab40426e5637f51dc6392b8ccbe9e47d9aca4c2110fc5a1c4695c294"
+ ],
+ "ANN_M3_Delta_Alert_FoundryOutput": [
+  "sharedassets2.resource",
+  691860768,
+  632928,
+  2,
+  44100,
+  12.755,
+  "a69fc13a533782f54ecf02e77d4ff0e8a71159542ebaccd09ff0fb0376f6fca6"
+ ],
+ "ANN_M3_Delta_Alert_MachineryFailure": [
+  "sharedassets2.resource",
+  638604480,
+  522048,
+  2,
+  44100,
+  10.52,
+  "ede4be0bd4fdd3d1d81d066118a8ad28781b0fed4390d7aecdb7126114edc612"
+ ],
+ "ANN_M3_Delta_Alert_Pier5Voices": [
+  "sharedassets2.resource",
+  14912640,
+  332960,
+  2,
+  44100,
+  6.709,
+  "cac31656e48de6fe999bc1a5335d367bfffa3e74121e05fb81e8fc367c496db9"
+ ],
+ "ANN_M3_Delta_Alert_TransportAircraft": [
+  "sharedassets2.resource",
+  530524768,
+  655680,
+  2,
+  44100,
+  13.214,
+  "a7bbec81685826d6a0ff62fbf4f55f4281b62bd23c2d2fffd04489c0a21f924d"
+ ],
+ "ANN_M3_Delta_Alert_UnusualSightings": [
+  "sharedassets2.resource",
+  213753056,
+  597632,
+  2,
+  44100,
+  12.044,
+  "89fe6414d275dea7a050d78794f83c3d69ab962a80ca28f946577ff8c7df2bc7"
+ ],
+ "ANN_M3_Delta_Caution_DocksideFumes": [
+  "sharedassets2.resource",
+  90972704,
+  653152,
+  2,
+  44100,
+  13.163,
+  "ae2620580fadf280a332e09031374c407dbc2bf64e67485e4d899335fe0e6198"
+ ],
+ "ANN_M3_Delta_Caution_PierGuardrails": [
+  "sharedassets2.resource",
+  243667328,
+  511968,
+  2,
+  44100,
+  10.317,
+  "44b590f14349d7ffe01d8f73bda7576783dc2d9cf9bfe544bb11e35b6e30d4c6"
+ ],
+ "ANN_M3_Delta_Caution_SlipperySurfaces": [
+  "sharedassets2.resource",
+  538474656,
+  585024,
+  2,
+  44100,
+  11.79,
+  "f9ae990687a5be26072bcde1e1bb741128edb661701705ffd4bb9e6bb0f7a8a1"
+ ],
+ "ANN_M3_Delta_Notice_FoodContamination": [
+  "sharedassets2.resource",
+  290561088,
+  602688,
+  2,
+  44100,
+  12.145,
+  "d5df4c3d8778215aa08ca77f50977336d9facb72c20dc1c2f1a8a28c88706fd9"
+ ],
+ "ANN_M3_Delta_Notice_HairlineFracture": [
+  "sharedassets2.resource",
+  240081920,
+  506912,
+  2,
+  44100,
+  10.215,
+  "1cedde4d53aa1942a3106035c1388f2cb9016be21749142f92c21ad9ad9f1f6e"
+ ],
+ "ANN_M3_Delta_Notice_LambdaWildlife": [
+  "sharedassets2.resource",
+  524843776,
+  600160,
+  2,
+  44100,
+  12.095,
+  "5c4ec796df64c24155d83abf8f62ca60115449c217441d080e3c2b3546031933"
+ ],
+ "ANN_M3_Delta_Notice_SurveillenceTampering": [
+  "sharedassets2.resource",
+  669472320,
+  479136,
+  2,
+  44100,
+  9.655,
+  "b599d21e2fbb1f9a568c236897cf0591bdb2cbfff3c39e046f869c1f5d2eee11"
+ ],
+ "ANN_M3_Delta_Reminder_CognitovalCommisary": [
+  "sharedassets2.resource",
+  653182720,
+  597632,
+  2,
+  44100,
+  12.044,
+  "aebfe64b0433a842c76af96f9a07d7b893b007d060c904b22acbd64e8f277de2"
+ ],
+ "ANN_M3_Delta_Reminder_CognitovalSideeffects": [
+  "sharedassets2.resource",
+  373595328,
+  1064064,
+  2,
+  44100,
+  21.445,
+  "fa60451f93d06a6ad82b66fad857b6e0bd07bd99ca269717d4b1b19754d08c4d"
+ ],
+ "ANN_M3_Delta_Reminder_CollectiveBargaining": [
+  "sharedassets2.resource",
+  519800928,
+  539808,
+  2,
+  44100,
+  10.879,
+  "1ace5e6979ed1f880a41ef734793078c3d68c6c532e12f68c28c33c7f2d6ca9b"
+ ],
+ "ANN_M3_Delta_Reminder_PierCleanup": [
+  "sharedassets2.resource",
+  184973440,
+  645504,
+  2,
+  44100,
+  13.009,
+  "0970ce63bb26d6194142bd3e7477f81681cbb06ad68270d434bfa2157f53f924"
+ ],
+ "ANN_M3_Delta_Reminder_Workers": [
+  "sharedassets2.resource",
+  625905792,
+  352416,
+  2,
+  44100,
+  7.101,
+  "dbd1b37ebb3549567cba07318e071eb440fba4bc5298a95a2f5e389a129c2068"
+ ],
+ "ANN_M3_Delta_Reminder_WorkingHours": [
+  "sharedassets2.resource",
+  60497376,
+  511968,
+  2,
+  44100,
+  10.317,
+  "d8acc38c1ce1e21d6bb83f1dd21440ad2513ecb972f4284f91dc4e898685ffab"
+ ],
+ "ANN_M3_Delta_Reminder_WorkplaceAccidents": [
+  "sharedassets2.resource",
+  247928032,
+  817024,
+  2,
+  44100,
+  16.466,
+  "8de82f9b1cf8d922d21c7e9acb51f0d3b02189fcefba2bacae5e10282e32b467"
+ ],
+ "ANN_M3_Delta_Warning_Pier5Fog": [
+  "sharedassets2.resource",
+  157346528,
+  436288,
+  2,
+  44100,
+  8.792,
+  "751134e401b81376cdec289c4fed5816d244100866a3e32f1e21adc438d66036"
+ ],
+ "ANN_M3_Delta_Warning_UnauthorizedGatherings": [
+  "sharedassets2.resource",
+  443957504,
+  537152,
+  2,
+  44100,
+  10.825,
+  "33563dc2bc4afbeca98c7943814d82e5b7b3bdc94c896438686dcb23ae3d4e27"
+ ],
+ "ANN_M3_Delta_WeatherReport": [
+  "sharedassets2.resource",
+  540470592,
+  728736,
+  2,
+  44100,
+  14.687,
+  "93276a7ca6e36e2e35201142aa95f499ca7dc7d473124c1deb4030946c52973c"
+ ],
+ "ANN_M3_EventElevator_Disengaged": [
+  "sharedassets2.resource",
+  585708064,
+  283136,
+  2,
+  44100,
+  5.705,
+  "9a0432bf1d8027d7cf648a2622d6639f87564cb1c5010551d775b643b947be2e"
+ ],
+ "ANN_M3_EventElevator_Evacuate": [
+  "sharedassets2.resource",
+  241286688,
+  351616,
+  2,
+  44100,
+  7.085,
+  "0837f5ce7dc2ed4d90b1cf28c0abc8ef0507c6d89094756ed58153ee9ed658ca"
+ ],
+ "ANN_M3_EventElevator_SeismicEvent": [
+  "sharedassets2.resource",
+  372325472,
+  446304,
+  2,
+  44100,
+  8.993,
+  "1f9ef6f2a1ed4c0edcf2ca0e2ddac4c408010339220b7d02a222f3ef172ca549"
+ ],
+ "ANN_M3_HauntedPier_Alert_BarometricPressure": [
+  "sharedassets2.resource",
+  31346624,
+  228992,
+  2,
+  44100,
+  4.614,
+  "d8b64135632e76b8cce0180ee2bbd60725ccd58a04b28b80b03c6b331f03c9c5"
+ ],
+ "ANN_M3_HauntedPier_Alert_ElevatedNoiseLevels": [
+  "sharedassets2.resource",
+  350217216,
+  569120,
+  2,
+  44100,
+  11.469,
+  "fb5d35a100afaf26a677bffdf1b1904caa2f3937696f61adcc8e3905ddf02e84"
+ ],
+ "ANN_M3_HauntedPier_Alert_MachineryFailure": [
+  "sharedassets2.resource",
+  566673088,
+  513472,
+  2,
+  44100,
+  10.347,
+  "09accb6ef204f864e87574b031f7b02458b081ef39c10ce8adf2c7cd1f647e87"
+ ],
+ "ANN_M3_HauntedPier_Alert_Pier5Voices": [
+  "sharedassets2.resource",
+  720807008,
+  300128,
+  2,
+  44100,
+  6.047,
+  "94dd78b007a2183f68a25ef1ad1c3745cd850c4b0f998f6d6448c77158c284b3"
+ ],
+ "ANN_M3_HauntedPier_Alert_SeismicActivityGamma": [
+  "sharedassets2.resource",
+  585000800,
+  689728,
+  2,
+  44100,
+  13.9,
+  "49a14f76309a95d2d03a46aaf66ea3d9c81dbfde5c76c6d5e704b7dd415ee928"
+ ],
+ "ANN_M3_HauntedPier_Alert_TransportAircraft": [
+  "sharedassets2.resource",
+  599732192,
+  665024,
+  2,
+  44100,
+  13.402,
+  "4fba3a58c30f15cc069c29cf2c44529dd4c72cf07051e717337798f2bb3a6952"
+ ],
+ "ANN_M3_HauntedPier_Alert_UnusualSightings": [
+  "sharedassets2.resource",
+  297108544,
+  612384,
+  2,
+  44100,
+  12.341,
+  "940e7cca91d7fa78257a94b571753d054be7908ad0bb38129ba1e094b5d31690"
+ ],
+ "ANN_M3_HauntedPier_Caution_DocksideFumes": [
+  "sharedassets2.resource",
+  588571328,
+  674240,
+  2,
+  44100,
+  13.588,
+  "3b869541c55d8c4a5fad0f15c8ba9d9c873f8c654f89388ce634c92a88fec8ab"
+ ],
+ "ANN_M3_HauntedPier_Caution_PierGuardrails": [
+  "sharedassets2.resource",
+  139559808,
+  514976,
+  2,
+  44100,
+  10.378,
+  "a25b68c9b9e1ff2303059bbf00259b87cdc8793d7cd78c4596acfae03f431c55"
+ ],
+ "ANN_M3_HauntedPier_Caution_SlipperySurfaces": [
+  "sharedassets2.resource",
+  27700640,
+  575328,
+  2,
+  44100,
+  11.594,
+  "0e046d5c4d30a403ada945eb4b0a3611ef7cf37d34f4d79886cdf5587c8c351f"
+ ],
+ "ANN_M3_HauntedPier_Notice_FoodContamination": [
+  "sharedassets2.resource",
+  318430208,
+  596992,
+  2,
+  44100,
+  12.031,
+  "4acb99d4ac77f1c1add6515d512893b7f8210562ec683e1d78362b9b02516944"
+ ],
+ "ANN_M3_HauntedPier_Notice_HairlineFracture": [
+  "sharedassets2.resource",
+  496826976,
+  519648,
+  2,
+  44100,
+  10.472,
+  "71eb9de2268b624b6cdea868d06a5ab5630b839a08bbd7f48d94186e1ece4118"
+ ],
+ "ANN_M3_HauntedPier_Notice_LambdaWildlife": [
+  "sharedassets2.resource",
+  343436256,
+  583968,
+  2,
+  44100,
+  11.768,
+  "43dee73afcb3f7774c8fdcaf8caa8c7b86607144d446b0ce4ae762b89746c0e6"
+ ],
+ "ANN_M3_HauntedPier_Notice_SurveillenceTampering": [
+  "sharedassets2.resource",
+  393621472,
+  457824,
+  2,
+  44100,
+  9.226,
+  "2856776c32c664bfe81c8c522ad583255e297ba988c32d0eef64a58216c5d5d9"
+ ],
+ "ANN_M3_HauntedPier_Reminder_CognitovalCommisary": [
+  "sharedassets2.resource",
+  304013088,
+  590496,
+  2,
+  44100,
+  11.9,
+  "25f63d2229fe1f6382b492d3ca70164c703041ccabfefacdddfb2713075e8fda"
+ ],
+ "ANN_M3_HauntedPier_Reminder_CognitovalSideeffects": [
+  "sharedassets2.resource",
+  180882112,
+  1040928,
+  2,
+  44100,
+  20.979,
+  "fc8ac1869c43d5f378fa9376910d3041cb2ec4a93f72fb2bd42308f5f7297336"
+ ],
+ "ANN_M3_HauntedPier_Reminder_PierCleanup": [
+  "sharedassets2.resource",
+  165461184,
+  646464,
+  2,
+  44100,
+  13.028,
+  "1e22f5a0ce28eda9385f709ab445668958630614a76a169ace7b4c34cc8345d8"
+ ],
+ "ANN_M3_HauntedPier_Reminder_WorkersCollectiveBargaining": [
+  "sharedassets2.resource",
+  196226464,
+  936032,
+  2,
+  44100,
+  18.865,
+  "414f3a08bb43630a6c417e274db5a2b68fe4cbffd1688a26428b2148e9f5a31c"
+ ],
+ "ANN_M3_HauntedPier_Reminder_WorkingHours": [
+  "sharedassets2.resource",
+  376229632,
+  507424,
+  2,
+  44100,
+  10.225,
+  "0e2f7eb4ad77447e4e192f00569c680b2d034b1d6441560f22f6def0b6831052"
+ ],
+ "ANN_M3_HauntedPier_Reminder_WorkplaceAccidents": [
+  "sharedassets2.resource",
+  225181696,
+  822272,
+  2,
+  44100,
+  16.572,
+  "caa021e73529f25d8ff120d421b543e660746d1940e1d6a1d1d524d3e41b40ae"
+ ],
+ "ANN_M3_HauntedPier_Warning_Pier5Fog": [
+  "sharedassets2.resource",
+  526845280,
+  448512,
+  2,
+  44100,
+  9.038,
+  "60d195878f4e19af3c13bea7d6e9b1d11b7921a5e5b7657841394d0a41357cce"
+ ],
+ "ANN_M3_HauntedPier_Warning_UnauthorizedGatherings": [
+  "sharedassets2.resource",
+  701490528,
+  538240,
+  2,
+  44100,
+  10.847,
+  "92238e74964e2d71fc96f43cf5a39fdcfda860a6af5e856ec09d5987287b3b8a"
+ ],
+ "ANN_M3_HauntedPier_WeatherReport": [
+  "sharedassets2.resource",
+  702028768,
+  717600,
+  2,
+  44100,
+  14.462,
+  "e01bca3d253a6f9580c615b7bf2ea58d9222345fb78921d3697b3df5d3a35a1d"
+ ],
+ "ANN_M3_Ladder_Clean_Alert_FailureToClimb": [
+  "sharedassets2.resource",
+  487016224,
+  563712,
+  2,
+  44100,
+  11.36,
+  "0b38800352bac4f4986ca90e691f422cd05580d5e4504fd299cd83604a2f344d"
+ ],
+ "ANN_M3_Ladder_Clean_Alert_LadderComponents": [
+  "sharedassets2.resource",
+  148656096,
+  600800,
+  2,
+  44100,
+  12.108,
+  "2edb287e54d427a2bbd1b609f63ab87773b31d4968eddea47cb7269a169c122b"
+ ],
+ "ANN_M3_Ladder_Clean_Caution_ExcessiveLoads": [
+  "sharedassets2.resource",
+  477318432,
+  586464,
+  2,
+  44100,
+  11.819,
+  "8f89ac35218d0e9a1f9df8f0f6781693b160d353882f4c9564eec38eef6fe0da"
+ ],
+ "ANN_M3_Ladder_Clean_Emergency_DesignedPurpose": [
+  "sharedassets2.resource",
+  594836256,
+  345568,
+  2,
+  44100,
+  6.963,
+  "eaeae2b8581cd71472ae95ec5db71bf6e0851b01b8e119b13bc5ef98a5de919f"
+ ],
+ "ANN_M3_Ladder_Clean_Nocat_ImportantComponent": [
+  "sharedassets2.resource",
+  255174688,
+  745728,
+  2,
+  44100,
+  15.029,
+  "d139a00b6dd3873e9645c4f4560aa8aac39408f968f5d18170fdeff19bec7906"
+ ],
+ "ANN_M3_Ladder_Clean_Notice_KeptClear": [
+  "sharedassets2.resource",
+  138520704,
+  381408,
+  2,
+  44100,
+  7.686,
+  "aed901b29d0698887ab303e3496b84a3e272ab723fcb4d02ba2b9289692e4ca0"
+ ],
+ "ANN_M3_Ladder_Clean_Notice_LevelSurfaces": [
+  "sharedassets2.resource",
+  194253024,
+  494240,
+  2,
+  44100,
+  9.96,
+  "dc2e6b3e17ba526a34b4610df4bbe5c906d5ca2fb0e699de0d72000d67674adc"
+ ],
+ "ANN_M3_Ladder_Clean_Notice_PitchNoGreater": [
+  "sharedassets2.resource",
+  320836288,
+  588288,
+  2,
+  44100,
+  11.855,
+  "0708c047ce549a13e6435f78a54a87611acf032a3503ac71c55f3112d88b97b7"
+ ],
+ "ANN_M3_Ladder_Clean_Notice_UniformlySpaced": [
+  "sharedassets2.resource",
+  435498688,
+  641056,
+  2,
+  44100,
+  12.919,
+  "9103b2abcd1b5a4f7ba40fe7b12e459a2254aed184a3a16da1f6c93e44a0daa0"
+ ],
+ "ANN_M3_Ladder_Clean_Reminder_MetalSpreader": [
+  "sharedassets2.resource",
+  490866080,
+  741216,
+  2,
+  44100,
+  14.938,
+  "1bb5990cef3fc17aaf6eeaefeb33ed3f43c74f68ef0a6a408e0725657b4eec0a"
+ ],
+ "ANN_M3_Ladder_Clean_Reminder_StructuralDefects": [
+  "sharedassets2.resource",
+  62008448,
+  1501376,
+  2,
+  44100,
+  30.26,
+  "5c255de71297a1a545ce80d9c6bacdc85abf039098845f2a49c9e5b460dda757"
+ ],
+ "ANN_M3_Ladder_Clean_Reminder_TrainingRequirement": [
+  "sharedassets2.resource",
+  137305216,
+  377536,
+  2,
+  44100,
+  7.607,
+  "f6be9a1cf107a0becc23fdd73bb49fc7b43cdc65246fbb0a8d76dd3f92284e99"
+ ],
+ "ANN_M3_Ladder_Clean_Warning_Rungs": [
+  "sharedassets2.resource",
+  688919744,
+  561792,
+  2,
+  44100,
+  11.321,
+  "e79955dc0551dac2e3269b6b02c1584aafc1fb10fd5702f08f9f2c8bf0ac7bbc"
+ ],
+ "ANN_M3_Ladder_Decrepit_Alert_NotFastEnough": [
+  "sharedassets2.resource",
+  291205152,
+  321888,
+  2,
+  44100,
+  6.486,
+  "cbc4a702a286024c7bed5c03fb8f8a29492ce9c53da21c0c64d64acc83dc1350"
+ ],
+ "ANN_M3_Ladder_Decrepit_Caution_DownIsBad": [
+  "sharedassets2.resource",
+  351222144,
+  247136,
+  2,
+  44100,
+  4.979,
+  "00f3334d0f84bba43bfad2920dbe8c0c8600d94dd4eba53375db58dddeac6179"
+ ],
+ "ANN_M3_Ladder_Decrepit_Caution_SingleRail": [
+  "sharedassets2.resource",
+  521102752,
+  483168,
+  2,
+  44100,
+  9.736,
+  "8a21700733ba6e71a84dd0b08dadfbe3f02dbe0c63c17c68e2b8748913e1b03b"
+ ],
+ "ANN_M3_Ladder_Decrepit_Emergency_MustClimb": [
+  "sharedassets2.resource",
+  591985248,
+  222016,
+  2,
+  44100,
+  4.473,
+  "6229becc149c5dd3905f64f79579ba576247d86e7c6258576b5986d1402e6fa4"
+ ],
+ "ANN_M3_Ladder_Decrepit_Emergency_SafetyRedacted": [
+  "sharedassets2.resource",
+  189179424,
+  564800,
+  2,
+  44100,
+  11.382,
+  "f62d911511521edc51ca81245324b99d2d8c79163426df22f24e693975639db5"
+ ],
+ "ANN_M3_Ladder_Decrepit_Emergency_Up": [
+  "sharedassets2.resource",
+  509580096,
+  247136,
+  2,
+  44100,
+  4.979,
+  "5e2b62ab036b5c1e2fb4a9bceb906b8b7b77e18244f369f3df2ddc4c1242d25e"
+ ],
+ "ANN_M3_Ladder_Decrepit_Notice_Ladderrrr": [
+  "sharedassets2.resource",
+  719248320,
+  342752,
+  2,
+  44100,
+  6.906,
+  "9815d9ba9ff80140f3a2d458833338897258677ae095f63c6aeb89281a9d31f9"
+ ],
+ "ANN_M3_Ladder_Decrepit_Reminder_EmployeesSleep": [
+  "sharedassets2.resource",
+  474531872,
+  694048,
+  2,
+  44100,
+  13.987,
+  "9a2a488b8afeb89931ddf12db4345675573da922665e601b4bf423e5fa7bf77a"
+ ],
+ "ANN_M3_Ladder_Decrepit_Reminder_LadderSafety": [
+  "sharedassets2.resource",
+  344046112,
+  281408,
+  2,
+  44100,
+  5.67,
+  "5c26eabf5cb6b0ef5629d7c15e4e86b26beab43795d893bf1945c27ac7169e3d"
+ ],
+ "ANN_M3_Ladder_Decrepit_Reminder_LaddersShallBeClimbed": [
+  "sharedassets2.resource",
+  757446976,
+  626080,
+  2,
+  44100,
+  12.617,
+  "e9003a422d0b62be4d457078bedf8343a21a48eece85972435a287feb8bb66af"
+ ],
+ "ANN_M3_Ladder_Void_01": [
+  "sharedassets2.resource",
+  168796992,
+  668064,
+  2,
+  44100,
+  13.463,
+  "d7b116cf4082a0600947b6526c562632e17c1bdc6388edad0feec35e23e209f3"
+ ],
+ "ANN_M3_Ladder_Void_02": [
+  "sharedassets2.resource",
+  115830560,
+  759360,
+  2,
+  44100,
+  15.303,
+  "b4b2084dd1763db77e355143ce71a75012153580849b888aa98a9d4f7ea44eeb"
+ ],
+ "ANN_M3_Ladder_Void_03": [
+  "sharedassets2.resource",
+  168186144,
+  512832,
+  2,
+  44100,
+  10.334,
+  "d45d35a7725242507c8f87ee1247a109ea22721a165f696b7f90a5225c0e1204"
+ ],
+ "ANN_M3_Ladder_Void_04": [
+  "sharedassets2.resource",
+  480176064,
+  500160,
+  2,
+  44100,
+  10.079,
+  "7a857f41e215db08b61b1af91bbf2c2fba3dfdfb7a84a2a11fa5fb280d7e2909"
+ ],
+ "ANN_M3_Ladder_Void_05": [
+  "sharedassets2.resource",
+  315725376,
+  634944,
+  2,
+  44100,
+  12.796,
+  "422654bc0ac6d293d73fb63eb1e031b72c67ec191031bb1d5c7ecf0acbd016cc"
+ ],
+ "ANN_M3_Ladder_Warped_Caution_LadderEscape": [
+  "sharedassets2.resource",
+  761616672,
+  621888,
+  2,
+  44100,
+  12.533,
+  "84fe4bb43e8ae4df709e4798b5d5cfdb79e2ea5da6f4dca0a1d421a1ac7f566c"
+ ],
+ "ANN_M3_Ladder_Warped_Caution_ListenToIt": [
+  "sharedassets2.resource",
+  511575040,
+  381920,
+  2,
+  44100,
+  7.696,
+  "8c1158be50eec1ed758c50fb8f06dbb9a0aef6ad6a03911e66f32e4d2787e282"
+ ],
+ "ANN_M3_Ladder_Warped_Caution_Silent": [
+  "sharedassets2.resource",
+  67909536,
+  962240,
+  2,
+  44100,
+  19.393,
+  "2da3e7b0328a08ee55dc5c5591acfbc99cbe3cdcd86a3bfe1bacafaf69f7f8f0"
+ ],
+ "ANN_M3_Ladder_Warped_Caution_YouClimbLadder": [
+  "sharedassets2.resource",
+  501814080,
+  759360,
+  2,
+  44100,
+  15.303,
+  "e50e94caff46457796ce5205dc3a2ac22dbcf6f35cb0fc174f422a9b76073543"
+ ],
+ "ANN_M3_Ladder_Warped_Emergency_Ladder": [
+  "sharedassets2.resource",
+  480699296,
+  336128,
+  2,
+  44100,
+  6.773,
+  "73cec47b8cdd484971f05d8e0b34ed381d66eb213cc9851b4cbca032765b6a59"
+ ],
+ "ANN_M3_Ladder_Warped_Emergency_Silent": [
+  "sharedassets2.resource",
+  624341344,
+  529600,
+  2,
+  44100,
+  10.672,
+  "7232f1d1c8df02d71a523f2ea9c88b66ef2a125a9bc086a22320561f114b1a98"
+ ],
+ "ANN_M3_Ladder_Warped_Notice_IAmWaiting": [
+  "sharedassets2.resource",
+  351668032,
+  237920,
+  2,
+  44100,
+  4.793,
+  "c12535e0773b7cfb54458a25e80f316f8434480eac3d955853e1515a654750a5"
+ ],
+ "ANN_M3_Ladder_Warped_Notice_LadderFulfillment": [
+  "sharedassets2.resource",
+  249320736,
+  689568,
+  2,
+  44100,
+  13.897,
+  "77d0b72b467431a1e5f5a2ff7a3ae5faf432f5ec3e2e2a50b4c284f54c587298"
+ ],
+ "ANN_M3_Ladder_Warped_Notice_Notice": [
+  "sharedassets2.resource",
+  153290752,
+  484448,
+  2,
+  44100,
+  9.763,
+  "bd09c65a82636e5407407b0f5786be6bdd185bac29643ca2bbe9056c92416049"
+ ],
+ "ANN_M3_Ladder_Warped_Notice_Siderail": [
+  "sharedassets2.resource",
+  59023520,
+  473568,
+  2,
+  44100,
+  9.543,
+  "fdcb9568229ca4b16e452030ac915a03c57046da8becf664e3862c0f7e33fc60"
+ ],
+ "ANN_M3_Ladder_Warped_Reminder_Ladder": [
+  "sharedassets2.resource",
+  358099712,
+  464864,
+  2,
+  44100,
+  9.368,
+  "3d244acd9cd6f6a7116095b40c96d7f601d736e89b6950c45ead36b200bfdfd6"
+ ],
+ "ANN_M3_Ladder_Warped_Reminder_NotAlone": [
+  "sharedassets2.resource",
+  175788256,
+  471424,
+  2,
+  44100,
+  9.5,
+  "2c5bc848d839ba6cdc810fe859583f50e4bbe6158ad8e47211dc50f5249a5abd"
+ ],
+ "ANN_M3_Ladder_Warped_Reminder_NothingComplex": [
+  "sharedassets2.resource",
+  54887424,
+  512832,
+  2,
+  44100,
+  10.334,
+  "ad8818c782c5f84662e2480dd3fe9e68fc76b594bcb9dd989eb004db015c9063"
+ ],
+ "ANN_M3_Ladder_Warped_Warning_LeftHandRightHand": [
+  "sharedassets2.resource",
+  112243008,
+  668064,
+  2,
+  44100,
+  13.463,
+  "1a2016d852837851127e69956d85b2fdab9404dd5f840365206d009f60287d7d"
+ ],
+ "ANN_M3_Ladder_Warped_Warning_Rung": [
+  "sharedassets2.resource",
+  47337984,
+  373216,
+  2,
+  44100,
+  7.52,
+  "6e5faba30b7362c67a4e0ef86d00b239a070fff2dd22707a2c78150809ff76dc"
+ ],
+ "ANN_M3_ServiceShaft_Alert_AirRecycling": [
+  "sharedassets2.resource",
+  488216352,
+  603104,
+  2,
+  44100,
+  12.154,
+  "4acd12dad4fc2298ed860e61598adecdedead40ccf004ee0108f74e0f68fcebf"
+ ],
+ "ANN_M3_ServiceShaft_Alert_HabRearrange": [
+  "sharedassets2.resource",
+  302010176,
+  496544,
+  2,
+  44100,
+  10.006,
+  "0e0f770b8e0541180abacfeb65d8e1f1f015d3a265d2628b22c9662069671295"
+ ],
+ "ANN_M3_ServiceShaft_Alert_HomeEnvironment": [
+  "sharedassets2.resource",
+  361579168,
+  485760,
+  2,
+  44100,
+  9.789,
+  "abeefef3ddba74f8fa002baed80f60e6afe699b3bd26edef2208e92c7954d0c0"
+ ],
+ "ANN_M3_ServiceShaft_Alert_MandatoryOvertime": [
+  "sharedassets2.resource",
+  756681536,
+  743872,
+  2,
+  44100,
+  14.991,
+  "f818efef24ceb6808b6b6e8567e7a3bc825a6029204e56cda956d00683643b10"
+ ],
+ "ANN_M3_ServiceShaft_Alert_PowerPrioritization ": [
+  "sharedassets2.resource",
+  130676096,
+  564000,
+  2,
+  44100,
+  11.366,
+  "b5fdcf42f0e6d0a72154aa44207852924af3cd842876982061a442557ad71ed2"
+ ],
+ "ANN_M3_ServiceShaft_Alert_ReducedOxygen": [
+  "sharedassets2.resource",
+  715991264,
+  552480,
+  2,
+  44100,
+  11.134,
+  "ed67d3997d3a244bf688bc9173ef90f3d3220df55cdcd2118e21f4ec7e26065c"
+ ],
+ "ANN_M3_ServiceShaft_Announcement_MandatoryCognitoval": [
+  "sharedassets2.resource",
+  295924256,
+  554496,
+  2,
+  44100,
+  11.175,
+  "c91e62bff7cd6d1eaf2413ef29c8d3fe44174d9e4a66878f26867ca5bb281000"
+ ],
+ "ANN_M3_ServiceShaft_Announcement_WorkspaceReallocation": [
+  "sharedassets2.resource",
+  141733856,
+  660416,
+  2,
+  44100,
+  13.309,
+  "ac99b854ef3887025af58e7988aa15d03a3caca27e95d73e974ea2203109e38f"
+ ],
+ "ANN_M3_ServiceShaft_Caution_ElevatedNoise": [
+  "sharedassets2.resource",
+  673732768,
+  557888,
+  2,
+  44100,
+  11.243,
+  "98b554a29a1e2f2aefb3e8ae3563e2f17ba826cf6976a202b5977d49051d3172"
+ ],
+ "ANN_M3_ServiceShaft_Caution_Showers": [
+  "sharedassets2.resource",
+  155179040,
+  470272,
+  2,
+  44100,
+  9.477,
+  "42c40fdbdffd80bcd627aa102a407a9b4a17a496b94797dff951e400cf957180"
+ ],
+ "ANN_M3_ServiceShaft_DataBackups": [
+  "sharedassets2.resource",
+  388618720,
+  590944,
+  2,
+  44100,
+  11.909,
+  "475bbd2275c87f54e156aee6c7a4f7c7de2d36ada81e9b2fcb2c636f6eeaee3a"
+ ],
+ "ANN_M3_ServiceShaft_Notice_CafeteriaRations": [
+  "sharedassets2.resource",
+  79844128,
+  493024,
+  2,
+  44100,
+  9.935,
+  "3f3e369d226e1851bfc92dd5493cc1a14ca4fb031303e7e4a1b23e55fcba20c3"
+ ],
+ "ANN_M3_ServiceShaft_Notice_Checkpoints": [
+  "sharedassets2.resource",
+  271316256,
+  780576,
+  2,
+  44100,
+  15.732,
+  "aa8bab7a4fd6dd46caa73aff1e31c0272124c68ee384efb96ab89c70dbe5502c"
+ ],
+ "ANN_M3_ServiceShaft_Notice_DailyRations": [
+  "sharedassets2.resource",
+  85302208,
+  733440,
+  2,
+  44100,
+  14.781,
+  "c90393d3189522e82967dc2295514789d8876e756c8fd4f1a0d0f175b6f4ce1c"
+ ],
+ "ANN_M3_ServiceShaft_Notice_DressCode": [
+  "sharedassets2.resource",
+  189975104,
+  556896,
+  2,
+  44100,
+  11.222,
+  "9e1431abce6eb500fbe3a4ade54b65883f455382691145453cfc4aee8e972197"
+ ],
+ "ANN_M3_ServiceShaft_Notice_ExternalWindows": [
+  "sharedassets2.resource",
+  721107136,
+  671072,
+  2,
+  44100,
+  13.524,
+  "1a163f59c465bdd832d943d72a9adb525a68eebfb8dba1a62db4a6ce8f70fbc1"
+ ],
+ "ANN_M3_ServiceShaft_Notice_SpaceUsage": [
+  "sharedassets2.resource",
+  349134240,
+  453696,
+  2,
+  44100,
+  9.143,
+  "a7fada368e178d0e973d2879cac3cbd14251f8bf25b2233dcec889e7cf69ecd0"
+ ],
+ "ANN_M3_ServiceShaft_Notice_TemperatureControls": [
+  "sharedassets2.resource",
+  524307328,
+  536448,
+  2,
+  44100,
+  10.81,
+  "decf0d4cd3edf0f3209e60d762e245c9c76da9149bd16f2d4b6e8a07e5d212e4"
+ ],
+ "ANN_M3_ServiceShaft_Reminder_Curfew": [
+  "sharedassets2.resource",
+  711881120,
+  837760,
+  2,
+  44100,
+  16.884,
+  "99b2470a0bd9940af839d43f52f6c8cc60571f831e465650fdb0538ee90adef5"
+ ],
+ "ANN_M3_ServiceShaft_Reminder_MessagingLogs": [
+  "sharedassets2.resource",
+  193771392,
+  481632,
+  2,
+  44100,
+  9.706,
+  "af24b48d939a034d843d892888eb350aefd36cd2caeee36f505d8872f6fed468"
+ ],
+ "ANN_M3_ServiceShaft_Reminder_PersonalItems": [
+  "sharedassets2.resource",
+  352276224,
+  543936,
+  2,
+  44100,
+  10.961,
+  "b9ba99731368d489719e34a3dbc094b2d56c0536c971cd775bb86179368de898"
+ ],
+ "ANN_M3_ServiceShaft_Reminder_SleepingPods": [
+  "sharedassets2.resource",
+  552422240,
+  550848,
+  2,
+  44100,
+  11.101,
+  "700ac63a4f12a4d7ed129e7d44082006b4e7c85d79076e042e3931a5521b1f26"
+ ],
+ "ANN_M3_ServiceShaft_Reminder_WorkLifeBalance": [
+  "sharedassets2.resource",
+  362064928,
+  676896,
+  2,
+  44100,
+  13.642,
+  "f7568cdd7bbcaeb982ae164f11f27201566ea248ca5c89405dd4ee436e251dd8"
+ ],
+ "ANN_M3_ServiceShaft_Warning_CurfewViolations": [
+  "sharedassets2.resource",
+  265592864,
+  600512,
+  2,
+  44100,
+  12.102,
+  "9ed8f731e1e98aa15980881027667d31161f3383a28a650e37a25f5e0fbaf85f"
+ ],
+ "ANN_M3_ServiceShaft_Warning_Dissent": [
+  "sharedassets2.resource",
+  138902112,
+  552928,
+  2,
+  44100,
+  11.143,
+  "bb08313af8a7992aba46cfe27f175522228d3ce867efd924e33decb155183003"
+ ],
+ "ANN_M3_ServiceShaft_Warning_Filtration": [
+  "sharedassets2.resource",
+  248745056,
+  575680,
+  2,
+  44100,
+  11.601,
+  "652346cad7b25d0ecf67d3e6bbc62043d94d21ca63770b81e54dafeb58de0ef4"
+ ],
+ "ANN_M3_ServiceShaft_Warning_StructuralRepairs": [
+  "sharedassets2.resource",
+  692657344,
+  516192,
+  2,
+  44100,
+  10.403,
+  "67f988aa6935b05dbfd5d6b8b101fc8685b9832a8fc8bd29ffe8e897f80a84cd"
+ ],
+ "ANN_M4_Abyss_Event_Gardens_Reboot": [
+  "sharedassets2.resource",
+  250340224,
+  1020768,
+  2,
+  44100,
+  20.573,
+  "7397067b78ec6293c8a76d2e63750596da0f372a125575d13538cfa4a339dc72"
+ ],
+ "ANN_M4_Abyss_Gardens_BootSlot": [
+  "sharedassets2.resource",
+  116589920,
+  487040,
+  2,
+  44100,
+  9.815,
+  "42ae513831e6ed5c575ac7d0164cad7d85844cb10e6257dad9d45bc839c1b6d2"
+ ],
+ "ANN_M4_Abyss_Gardens_Checkmate": [
+  "sharedassets2.resource",
+  71108768,
+  508416,
+  2,
+  44100,
+  10.246,
+  "a89a01feda265f8fb88ebf1bbb5e3fc34855a0321c54d9b79df74f5903f1f7cd"
+ ],
+ "ANN_M4_Abyss_Gardens_Eat": [
+  "sharedassets2.resource",
+  717308992,
+  195456,
+  2,
+  44100,
+  3.937,
+  "3a29d950d80b4a03c7aed615ebef0a81fe9822eb297a7487236c7ab79f42e27e"
+ ],
+ "ANN_M4_Abyss_Gardens_Forever": [
+  "sharedassets2.resource",
+  459362048,
+  128768,
+  2,
+  44100,
+  2.593,
+  "a9ebcc3998aa888a228a16d9a7f1b3bb3c82d07ab5c967975d5f45c02b014114"
+ ],
+ "ANN_M4_Abyss_Gardens_FoundFragments": [
+  "sharedassets2.resource",
+  163113984,
+  1305024,
+  2,
+  44100,
+  26.302,
+  "31eaa5d89d41dd23ebe7025a549072cf7b2632cc5ac3015166c3aed86ba238a4"
+ ],
+ "ANN_M4_Abyss_Gardens_Hello": [
+  "sharedassets2.resource",
+  428555424,
+  641344,
+  2,
+  44100,
+  12.925,
+  "64f179e40d44e11ca7bf27e8d3e68564c2157249346ef6b348067cb9107e521c"
+ ],
+ "ANN_M4_Abyss_Gardens_Hush": [
+  "sharedassets2.resource",
+  698720736,
+  90400,
+  2,
+  44100,
+  1.82,
+  "cf8b420f47b19131c32311f6089b16a4114a0291b289b0ceafd87da5506e282c"
+ ],
+ "ANN_M4_Abyss_Gardens_LastEntry": [
+  "sharedassets2.resource",
+  612483616,
+  939200,
+  2,
+  44100,
+  18.929,
+  "1f916b5c09fdce649bd899d0062c7a347843bb9d6f53ac9a64e4279b9fde1031"
+ ],
+ "ANN_M4_Abyss_Gardens_MemoryScrub": [
+  "sharedassets2.resource",
+  66338688,
+  834432,
+  2,
+  44100,
+  16.817,
+  "9023f87fb17c4fa72db27e812a7ad624918f6b35303ad9a0a962925bfe75cbb8"
+ ],
+ "ANN_M4_Abyss_Gardens_Never": [
+  "sharedassets2.resource",
+  348871008,
+  109824,
+  2,
+  44100,
+  2.212,
+  "e99790bf9e722f82aae215052b98d1f13ec7eef2a6aae3327110dc9927bad842"
+ ],
+ "ANN_M4_Abyss_Gardens_PleaseReturnVoltage": [
+  "sharedassets2.resource",
+  726581344,
+  180384,
+  2,
+  44100,
+  3.634,
+  "33464749495d5d6d42fc4861d433397c67163717cf9bfb81af9aedbb67c3325b"
+ ],
+ "ANN_M4_Abyss_Gardens_RebootWillOccur": [
+  "sharedassets2.resource",
+  470484672,
+  249312,
+  2,
+  44100,
+  5.023,
+  "998e638c26a5bdb70bd31e091b441426707af68546e5101c02743b173d8aff78"
+ ],
+ "ANN_M4_Abyss_Gardens_Rollback": [
+  "sharedassets2.resource",
+  523293280,
+  342336,
+  2,
+  44100,
+  6.898,
+  "5704ecc9b12a8c4071197b75d4cf14f1bfd5ff543e2d1e0437e38a7bc9fdae03"
+ ],
+ "ANN_M4_Abyss_Transit_Alert_BridgeDeployment": [
+  "sharedassets2.resource",
+  147807840,
+  848256,
+  2,
+  44100,
+  17.096,
+  "9d8cd084606e8cca3d010696feb3c62b264dacde1df394037ba878cfc1016da8"
+ ],
+ "ANN_M4_Abyss_Transit_Alert_StructuralResonances": [
+  "sharedassets2.resource",
+  58267584,
+  680160,
+  2,
+  44100,
+  13.707,
+  "5f946be4b987b407ae9841715c40d3b3f70b8d5f4244da873b89e08218a37a51"
+ ],
+ "ANN_M4_Abyss_Transit_Caution_AcousticVoices": [
+  "sharedassets2.resource",
+  742657088,
+  568896,
+  2,
+  44100,
+  11.465,
+  "ad377d26db60160285d59fb830b08342aa123976760b03fc98d1673337b22fd9"
+ ],
+ "ANN_M4_Abyss_Transit_Caution_MindtheGap": [
+  "sharedassets2.resource",
+  183361920,
+  353280,
+  2,
+  44100,
+  7.118,
+  "46be8de887a3bfbd46c48124d5795b5c69e6700b34a78ec3adcef0e1aa1e10b7"
+ ],
+ "ANN_M4_Abyss_Transit_Diagnostic_RollingStock": [
+  "sharedassets2.resource",
+  675923840,
+  422592,
+  2,
+  44100,
+  8.516,
+  "087b98e8a198a56fc6126b5e1ee569c3597dd5326d22b9f700cba62838753d39"
+ ],
+ "ANN_M4_Abyss_Transit_Diagnostic_SpanWait": [
+  "sharedassets2.resource",
+  77799104,
+  743936,
+  2,
+  44100,
+  14.993,
+  "5ced5a59addc1efe38dc43e12b17d81d02f994b635422f2aa31bfa5702d37eb9"
+ ],
+ "ANN_M4_Abyss_Transit_Notice_DepotElevator": [
+  "sharedassets2.resource",
+  724550976,
+  674112,
+  2,
+  44100,
+  13.585,
+  "7b105c9db5671a8b8d536cd1bf7c07f4dc89a63e3f89d8fb8e8e611553a573a8"
+ ],
+ "ANN_M4_Abyss_Transit_Notice_LineStatus": [
+  "sharedassets2.resource",
+  517337856,
+  734080,
+  2,
+  44100,
+  14.794,
+  "091c99cc445c46cb2bf68a1e851494d2837352f06737d1d3dd8e4578a1e8ad4a"
+ ],
+ "ANN_M4_Abyss_Transit_Reminder_DoNotDiscard": [
+  "sharedassets2.resource",
+  5363360,
+  699360,
+  2,
+  44100,
+  14.095,
+  "7fea45aca110e49c54a5145ec5ea40abf4bb7fedbaf208fcafedbe2cc1a489d7"
+ ],
+ "ANN_M4_Abyss_Transit_Warning_RailPowerbus": [
+  "sharedassets2.resource",
+  319027200,
+  690368,
+  2,
+  44100,
+  13.913,
+  "ae4fad86d74e5275d362b32d8f69bc1530e58586a9dba3335743488a236739a2"
+ ],
+ "ANN_M5_Nest_DiverToNest_Intro_01": [
+  "sharedassets2.resource",
+  68871776,
+  348928,
+  2,
+  44100,
+  15.029,
+  "c5fa9d2c3f646dd79839ecaaaecafc430081b222fe2f7a46b50f39ba6f3ab851"
+ ],
+ "ANN_M5_Nest_Ending_Start_01": [
+  "sharedassets2.resource",
+  492845248,
+  175584,
+  2,
+  44100,
+  9.237,
+  "7d59a1cf4c0e3c9ffab8bc8abdd9470e5652eaf217b9442cbee85e459d047865"
+ ],
+ "ANN_M5_Nest_Ending_Unsuccessful_01": [
+  "sharedassets2.resource",
+  339062272,
+  484320,
+  2,
+  44100,
+  34.909,
+  "65c81242ca7291f1186cb140c31db89332813fcd0af7ecaf596910452757e36d"
+ ],
+ "ANN_M5_Nest_Event_Entrance": [
+  "sharedassets2.resource",
+  622135072,
+  570912,
+  2,
+  44100,
+  27.039,
+  "c64291dbfd1d685b804943799c0bdbbc87c4a8e126038c1aa0311c65bb28de3f"
+ ],
+ "ANN_M5_Nest_Lower_ItWantsYou": [
+  "sharedassets2.resource",
+  624270592,
+  56224,
+  2,
+  44100,
+  2.329,
+  "cb787302a5cfc4b1791e6403d956011358fe8304ec73ff0ac5c03ac7f9015d12"
+ ],
+ "ANN_M5_Nest_Lower_NoTimeLeft": [
+  "sharedassets2.resource",
+  678570944,
+  34976,
+  2,
+  44100,
+  1.798,
+  "6e92aa1969ced36674656b6c7adea9dcc3b64aa2e4692f8d662aa58eacf6ae09"
+ ],
+ "ANN_M5_Nest_Lower_RequestingShutDown": [
+  "sharedassets2.resource",
+  422651808,
+  48160,
+  2,
+  44100,
+  2.096,
+  "160d1e26709a75442c7e22a4488f1f1a4668f9b9855589c545dc179d7be5eaa3"
+ ],
+ "ANN_M5_Nest_Lower_RequestingShutDown02": [
+  "sharedassets2.resource",
+  745549408,
+  52576,
+  2,
+  44100,
+  2.264,
+  "e8f293d758b82db8f809a14750ef9a10f552afa2cfe45772920694b1d1f6a556"
+ ],
+ "ANN_M5_Nest_Lower_SoMuchLife": [
+  "sharedassets2.resource",
+  320515648,
+  118432,
+  2,
+  44100,
+  6.832,
+  "6612c9e0e23638505c9bf7c98e2c4ad84e2e7d73e3fd6f71d5494579128b483d"
+ ],
+ "ANN_M5_Nest_Lower_SorryForTheLies": [
+  "sharedassets2.resource",
+  568985824,
+  108064,
+  2,
+  44100,
+  3.481,
+  "c55a1b55b20140384ac9d7b32b26c7a9927e1ed5b9423458e74cba68c1cdfb22"
+ ],
+ "ANN_M5_Nest_Lower_SystemCannotHelpYou": [
+  "sharedassets2.resource",
+  60042624,
+  101024,
+  2,
+  44100,
+  5.039,
+  "6a5962a26399ace65bb056d4a9e110995ad48159ed6a6517468b553cded9f18b"
+ ],
+ "ANN_M5_Nest_Lower_SystemFailedPurpose": [
+  "sharedassets2.resource",
+  180484576,
+  121408,
+  2,
+  44100,
+  6.049,
+  "3058a34e3ff5524507f2c02a7e29c1a9add5ed0396efe89535e364cf5062e781"
+ ],
+ "ANN_M5_Nest_Lower_SystemIsDead": [
+  "sharedassets2.resource",
+  60143648,
+  86720,
+  2,
+  44100,
+  4.569,
+  "bb61694848861381e4a980cb1f7932a0c43bc567416a12f0bd18fde2316ad121"
+ ],
+ "ANN_M5_Nest_Lower_YouAreNotFromHere": [
+  "sharedassets2.resource",
+  52788864,
+  132704,
+  2,
+  44100,
+  7.528,
+  "324c11b9c7932bab5785b5fcc46c6479539c82ca7eb8ee7898fb9edd3f19b0e8"
+ ],
+ "ANN_M5_Nest_Trough_EatingMe": [
+  "sharedassets2.resource",
+  443851328,
+  56032,
+  2,
+  44100,
+  2.923,
+  "88d6992360e683d3b542a12e12f9d5be9d9af1307c8a22a9a5fd147e16356868"
+ ],
+ "ANN_M5_Nest_Trough_Event_Entrance": [
+  "sharedassets2.resource",
+  299567936,
+  506496,
+  2,
+  44100,
+  29.199,
+  "4dc0aca030bbba4da298efa25b7efb181b9c5ea94ad995a8fb932b01dd509536"
+ ],
+ "ANN_M5_Nest_Trough_Failure": [
+  "sharedassets2.resource",
+  201151552,
+  62336,
+  2,
+  44100,
+  4.265,
+  "5fe1b0f0da56148dd487e9c7178a6b7b917ac81ba99a9319eb8078c7b401ee52"
+ ],
+ "ANN_M5_Nest_Trough_HumanPlease": [
+  "sharedassets2.resource",
+  341273504,
+  59488,
+  2,
+  44100,
+  3.09,
+  "da8fb756b24ca7d7e99ca6c1eb21ed25e88b2b33b7a8000a0e59b23aa38f7559"
+ ],
+ "ANN_M5_Nest_Trough_ItDevours": [
+  "sharedassets2.resource",
+  571485440,
+  69792,
+  2,
+  44100,
+  3.262,
+  "be4d3a22aada109cbd414fb131d004f55e92dfb61f3d016b0c364df4ab03acf8"
+ ],
+ "ANN_M5_Nest_Trough_ItWantsYou": [
+  "sharedassets2.resource",
+  131240096,
+  133056,
+  2,
+  44100,
+  6.554,
+  "244cbf9f8de928abdfaea79bf89242653458a59747ec0cbb4bf543b18e85a78a"
+ ],
+ "ANN_M5_Nest_Trough_ItsInside": [
+  "sharedassets2.resource",
+  549313216,
+  59040,
+  2,
+  44100,
+  2.462,
+  "9cf83a44ea7a02ef3d2a112d992b45086c1c00d4e889289c4457e778e1e4a6cb"
+ ],
+ "ANN_M5_Nest_Trough_NoNoNo": [
+  "sharedassets2.resource",
+  676621376,
+  82528,
+  2,
+  44100,
+  5.331,
+  "15b963b36fa97828cfc53fafa80f7fa9924cf097521082c6edf66ad77f1723ec"
+ ],
+ "ANN_M5_Nest_Trough_Please": [
+  "sharedassets2.resource",
+  27564704,
+  45568,
+  2,
+  44100,
+  2.698,
+  "75ee9ccdc00c68088caa2185767a53d054361c0cb59c9aeae00ee5f3a8d53cab"
+ ],
+ "ANN_M5_Nest_Trough_PleaseStopIt": [
+  "sharedassets2.resource",
+  135746304,
+  58592,
+  2,
+  44100,
+  2.462,
+  "ed73d0b22b3c03fd48446a3cccc368ce9584432836587d1b0c0bf3e999a68b13"
+ ],
+ "ANN_M5_Nest_Trough_Sorry": [
+  "sharedassets2.resource",
+  296871808,
+  147584,
+  2,
+  44100,
+  8.8,
+  "5fa15f11bab21aa798af56cdd4db0b3c8218e55829074e0ef2d7ae10369656a4"
+ ],
+ "ANN_M5_Nest_Trough_ThisSystemDreamt": [
+  "sharedassets2.resource",
+  371348320,
+  153952,
+  2,
+  44100,
+  7.876,
+  "f9728bffbcca7c1beeb5b9f3cc63428e9d5f9bdcaba15d017aef5638b699219d"
+ ],
+ "ANN_M5_Nest_Trough_WastedTime": [
+  "sharedassets2.resource",
+  106809568,
+  65504,
+  2,
+  44100,
+  3.264,
+  "b4d3f1e955c14c1c35a93e2d39aa7249781f2f5e7da32a455d4c351933751fb0"
+ ],
+ "ANN_M5_Nest_Trough_Why": [
+  "sharedassets2.resource",
+  721778208,
+  93504,
+  2,
+  44100,
+  4.677,
+  "3157e73123a75f7a0e98493e1c5ee748e18ae039ce894f0776b26eca91df3b34"
+ ],
+ "ANN_M6_Core_Generic_WillNot": [
+  "sharedassets2.resource",
+  91625856,
+  182336,
+  2,
+  44100,
+  3.548,
+  "20ab48925e282ea2d7f47a72ed82f175d7bcfbff95f2b80468d17c5c97f319ca"
+ ],
+ "ANN_M6_Core_Generic_YouWillJoinIt": [
+  "sharedassets2.resource",
+  469693504,
+  87328,
+  2,
+  44100,
+  5.121,
+  "d0a94659c9344819309bd951cf536cabe7d414565691d1dc2c702a3d7b17b5da"
+ ],
+ "ANN_M6_Core_HI_Cease": [
+  "sharedassets2.resource",
+  697271936,
+  35328,
+  2,
+  44100,
+  1.794,
+  "de7765f182c2a692d372f5f1fdd7f20bb1c0c77cb3325ac6a2c743bba4a1e37a"
+ ],
+ "ANN_M6_Core_HI_Cease_Drop": [
+  "sharedassets2.resource",
+  581387392,
+  60928,
+  2,
+  44100,
+  3.763,
+  "59123bdfd42f952ae2c99f29fe532252c01d97631d4fdf3faf48dc2505ea9a9b"
+ ],
+ "ANN_M6_Core_HI_DoNotStruggle": [
+  "sharedassets2.resource",
+  191723136,
+  51360,
+  2,
+  44100,
+  1.894,
+  "1c419e279c351691b902e3fd753b4d6ccf3aa02492c880bd5728729a5660f0ab"
+ ],
+ "ANN_M6_Core_HI_GiveIn": [
+  "sharedassets2.resource",
+  155718176,
+  42720,
+  2,
+  44100,
+  1.613,
+  "29661a25c995f4a6a031c5afdd8255243bcb20ca0c9de782e8f9d6df8a04ee22"
+ ],
+ "ANN_M6_Core_HI_ItWillStopYou": [
+  "sharedassets2.resource",
+  754229984,
+  97280,
+  2,
+  44100,
+  4.735,
+  "26614e72f53aad45d0899715dcd9e9b366b5465076338200eb376bb052aa8102"
+ ],
+ "ANN_M6_Core_HI_LetItTakeYou": [
+  "sharedassets2.resource",
+  307312992,
+  42400,
+  2,
+  44100,
+  2.238,
+  "02b8907f7e89a43ebe374f8182173ffdb32a5f2b38e437f394f379c0b39181ef"
+ ],
+ "ANN_M6_Core_HI_Stop": [
+  "sharedassets2.resource",
+  514191776,
+  40416,
+  2,
+  44100,
+  1.411,
+  "8fa05b8968f855b43fd3958c07d06a0bac4ba2b769dfa37b1ed9ebef32bd2ada"
+ ],
+ "ANN_M6_Core_HI_TheCage": [
+  "sharedassets2.resource",
+  154284128,
+  299904,
+  2,
+  44100,
+  14.889,
+  "2f3db0a68f7c043a1693bb452f1e0eff1257c801a5d8f69bfa402da0b6c7be01"
+ ],
+ "ANN_M6_Core_HI_TheLie": [
+  "sharedassets2.resource",
+  373370848,
+  224480,
+  2,
+  44100,
+  12.715,
+  "8668442982499cf78d46042473def42c5c6057d499d2b1b3200eda4c507e864c"
+ ],
+ "ANN_M6_Core_HI_YourStruggleEndsHere": [
+  "sharedassets2.resource",
+  359063680,
+  62368,
+  2,
+  44100,
+  2.673,
+  "45bf235d523d4592f1b821e99b404d60de62feb3dd59da67312cc57c7ee43399"
+ ],
+ "ANN_M6_Core_MP_ChorusOfAllThings": [
+  "sharedassets2.resource",
+  486856256,
+  159968,
+  2,
+  44100,
+  10.307,
+  "ac98ea3ed2530d7c6236cdad48c64529602945ce684ab8af8472d89dd301f01c"
+ ],
+ "ANN_M6_Core_MP_Consumption": [
+  "sharedassets2.resource",
+  540178016,
+  292576,
+  2,
+  44100,
+  14.769,
+  "135868b06357f17f4d7fdc3096c8699d7ac0547a43490c7734cb9e765eb65209"
+ ],
+ "ANN_M6_Core_MP_DevouredThemAll": [
+  "sharedassets2.resource",
+  300103040,
+  201120,
+  2,
+  44100,
+  9.901,
+  "84b84bd6a4e6c5a54f5fd9ea964fc4eb0c4d7c4b7712c045d9bde71c4781e9c5"
+ ],
+ "ANN_M6_Core_MP_Footnote": [
+  "sharedassets2.resource",
+  63787488,
+  321568,
+  2,
+  44100,
+  15.584,
+  "8c0296257b21831f9e4e03af958ad6f3452917f91824994c11c3af21ed27a367"
+ ],
+ "ANN_M6_Core_MP_HoldStill": [
+  "sharedassets2.resource",
+  469123232,
+  38976,
+  2,
+  44100,
+  1.864,
+  "8ae6f720a7488d27a037ef6ba58754f59dbad368dc2d244acb7ace327b971a57"
+ ],
+ "ANN_M6_Core_MP_HowDoYouDoThat": [
+  "sharedassets2.resource",
+  622927616,
+  175808,
+  2,
+  44100,
+  8.343,
+  "189426c226c349e05f2843cc487a9d05985c84249d586f704c19dde4e4df9d6c"
+ ],
+ "ANN_M6_Core_MP_WrithingAbove": [
+  "sharedassets2.resource",
+  520765760,
+  336992,
+  2,
+  44100,
+  19.06,
+  "a73bbfe811b9dac10ad39e0b493c87b398ac9bf170daaa04d59dcdc41b151593"
+ ],
+ "ANN_M6_Core_OutroVents_Tresspasser": [
+  "sharedassets2.resource",
+  336831392,
+  134656,
+  2,
+  44100,
+  8.07,
+  "937c578906a7c94e62ede23bdb9db299f413200a4fee8439c2f48ab0f8206ae1"
+ ],
+ "ANN_M6_Core_OutroVents_WhereAreYouGoing": [
+  "sharedassets2.resource",
+  203584640,
+  139264,
+  2,
+  44100,
+  8.248,
+  "cbf47afbf75ced506e12218bc556b7c330d2c6519d1797526af2cf43caacfb60"
+ ],
+ "ANN_M6_Core_Outro_NotAgain": [
+  "sharedassets2.resource",
+  446363456,
+  146752,
+  2,
+  44100,
+  9.268,
+  "686c4bcd0c91b1b7623af4598d7fc426da64bb9b6d5891f220fb30d4ddc52b32"
+ ],
+ "ANN_M6_Core_Outro_Resit": [
+  "sharedassets2.resource",
+  48681280,
+  150272,
+  2,
+  44100,
+  8.587,
+  "6a39f148530c2a759bb6f0646d61d86009ac0dec97457e5297931c743f633354"
+ ],
+ "ANN_M6_Core_Stress01_BiocircuitrySubsumed": [
+  "sharedassets2.resource",
+  541223680,
+  154176,
+  2,
+  44100,
+  7.513,
+  "d24cdb464bdb1fd9a77422d3f90dd336668ae4d6c4d3a358daf74b6d94691d49"
+ ],
+ "ANN_M6_Core_Stress01_FeedIt": [
+  "sharedassets2.resource",
+  324132000,
+  62624,
+  2,
+  44100,
+  3.249,
+  "6885842f378194960941ce61e682d8f27174eebc8876e164c2616ff668cc5356"
+ ],
+ "ANN_M6_Core_Stress01_Givein": [
+  "sharedassets2.resource",
+  372771776,
+  37568,
+  2,
+  44100,
+  2.02,
+  "7da73ca63e58c17f6afa6820bd8606365a6ac43c4f1e470fbbdda17a9821c64b"
+ ],
+ "ANN_M6_Core_Stress01_HungryTresspasser": [
+  "sharedassets2.resource",
+  108339840,
+  77664,
+  2,
+  44100,
+  3.501,
+  "912fae2420af182f33ed9f4861c33cb597472067d531236de1551e3c9c764d04"
+ ],
+ "ANN_M6_Core_Stress01_ItDoesNotHateYou": [
+  "sharedassets2.resource",
+  46525632,
+  181216,
+  2,
+  44100,
+  8.847,
+  "df3cad6d2eb7be26abaf66c7c79d41aaab37bcc8452771dafe8e4416d5a33807"
+ ],
+ "ANN_M6_Core_Stress01_ItDoesNotWishToBeCruel": [
+  "sharedassets2.resource",
+  180727776,
+  44640,
+  2,
+  44100,
+  2.613,
+  "caa44d4ac2610d1ee9cd6ca33b7297fac5c245c13a41c2fa3c5ca39c2b8eaf6d"
+ ],
+ "ANN_M6_Core_Stress01_NoWishToKill": [
+  "sharedassets2.resource",
+  172804800,
+  168064,
+  2,
+  44100,
+  7.638,
+  "bf360e6207c4d9b34f72914b7826c44373ad465ebe736fd42071a126003612e6"
+ ],
+ "ANN_M6_Core_Stress01_PainOfSlumber": [
+  "sharedassets2.resource",
+  414274464,
+  195232,
+  2,
+  44100,
+  9.35,
+  "adda5589ebaf9bb5e21c68f0af2a2142fe5ebb057e5fd6ef9ed25675a026e50d"
+ ],
+ "ANN_M6_Core_Stress01_ProcessPainful": [
+  "sharedassets2.resource",
+  146982528,
+  144352,
+  2,
+  44100,
+  8.056,
+  "ce2867f77bd5c25668cb7aca4dd82049056aab4bf55da6e98e1f1fac67c1c7b5"
+ ],
+ "ANN_M6_Core_Stress01_WeDoNotWishToBeCruel": [
+  "sharedassets2.resource",
+  180772416,
+  59488,
+  2,
+  44100,
+  2.457,
+  "7a26789ef2e7c1969639c206ca4ba46a66ea40f591f53d433c1edc653961f5e9"
+ ],
+ "ANN_M6_Core_Stress02_Confused": [
+  "sharedassets2.resource",
+  650700672,
+  87552,
+  2,
+  44100,
+  5.004,
+  "4f33cf3fe0a48105acb1ef4f7fbd2d302654e15f29fe2137593438192f31bdef"
+ ],
+ "ANN_M6_Core_Stress02_Disobey": [
+  "sharedassets2.resource",
+  528785024,
+  223712,
+  2,
+  44100,
+  12.537,
+  "eed2337a3a1d98a960e3dcd56f4e7cc8d7fbc6f691e7d5a4527e6ba824b2076c"
+ ],
+ "ANN_M6_Core_Stress02_Frustrating": [
+  "sharedassets2.resource",
+  680832416,
+  111328,
+  2,
+  44100,
+  4.639,
+  "31f96f5e66e6be13153295f0d33aaa6f7f45958bb833fb2e9c27278e91cc72c1"
+ ],
+ "ANN_M6_Core_Stress02_HowAreYouStillHere": [
+  "sharedassets2.resource",
+  697183424,
+  44704,
+  2,
+  44100,
+  2.433,
+  "517a8e0f59ca36d8129004e3ed736dba6fd21dc87d133d07132e2458781eeeaa"
+ ],
+ "ANN_M6_Core_Stress02_JustJump": [
+  "sharedassets2.resource",
+  744935232,
+  36032,
+  2,
+  44100,
+  1.78,
+  "de384a0f8cee4d771209d531876cdb6f3d9aa80e9950cc2b89dfaaf678522f0e"
+ ],
+ "ANN_M6_Core_Stress02_StopYou": [
+  "sharedassets2.resource",
+  531233952,
+  95552,
+  2,
+  44100,
+  3.586,
+  "685eb891beea4f9720dc08128f5f86cfa6210753e8e451f9e5d2d9669b9c969b"
+ ],
+ "ANN_M6_Core_Stress02_StudyYou": [
+  "sharedassets2.resource",
+  80360224,
+  163456,
+  2,
+  44100,
+  8.76,
+  "3553da3a87ac78e4ad16d49fb8f587c027d98d837ba4ee3e5fdf7f64f3d71169"
+ ],
+ "ANN_M6_Core_Stress02_WhatAmI": [
+  "sharedassets2.resource",
+  296841792,
+  30016,
+  2,
+  44100,
+  1.636,
+  "dcb43e8414de1add4105560965ac8e136e18629287ff024082eb52fff8d104e9"
+ ],
+ "ANN_M6_Core_Stress02_WhyYouWontStop": [
+  "sharedassets2.resource",
+  519745088,
+  55840,
+  2,
+  44100,
+  2.975,
+  "657044cf3ed20e83414f1e9bcb95bb9821a2ba09eb0deaee5f910923ec27ca6f"
+ ],
+ "ANN_MemoryCore": [
+  "sharedassets2.resource",
+  611766976,
+  531904,
+  2,
+  44100,
+  10.719,
+  "49b67a0ffb27c664cd603346a7ff16d1190c458fbeaa3f6af8ce9099fe2113cc"
+ ],
+ "ANN_NoticeBelowYou": [
+  "sharedassets2.resource",
+  300346816,
+  216032,
+  2,
+  44100,
+  4.352,
+  "0bb9b2a50ef72aa3d43ccb85f2d4fa1c12183c46deea50b0de1cddd506346ffb"
+ ],
+ "ANN_NoticeDontPanic": [
+  "sharedassets2.resource",
+  545306592,
+  177504,
+  2,
+  44100,
+  3.576,
+  "d0e51dcc82f9d101275bb2ee2aabbd67bf3ff6543b7a9fb1223ab01fe09b206e"
+ ],
+ "ANN_OperatingHours": [
+  "sharedassets2.resource",
+  19483648,
+  418656,
+  2,
+  44100,
+  8.436,
+  "a405a2de18e550c6cb221155b1659463ce60a6c08491f95e905d4189379d7e5a"
+ ],
+ "ANN_OxygenLevels": [
+  "sharedassets2.resource",
+  75658816,
+  413248,
+  2,
+  44100,
+  8.327,
+  "a57df5bc6b4378c61244d3c6c8992ed27867af304bcab502b34383daef4fa892"
+ ],
+ "ANN_PI_CounterpressureFailure": [
+  "sharedassets2.resource",
+  23481952,
+  363360,
+  2,
+  44100,
+  7.322,
+  "a6816fa8dabb0e69a13e224ec1fe24b4ac87e4b320175db8dcbb048981a7661f"
+ ],
+ "ANN_PI_DoorHolding": [
+  "sharedassets2.resource",
+  297742976,
+  459168,
+  2,
+  44100,
+  9.253,
+  "e1bf28797b00c55fcb3c95e6b85c3ae8ddac3dcd5dd05bb2a7d8c4d7f023a9bf"
+ ],
+ "ANN_PowerActivated": [
+  "sharedassets2.resource",
+  483171424,
+  129792,
+  2,
+  44100,
+  2.614,
+  "c6b103473cf3f45c2c4bf9b01665fa6e1fb29de5c4dbd99c9e1ff84112a2eee6"
+ ],
+ "ANN_PowerDeactivated": [
+  "sharedassets2.resource",
+  272096832,
+  164832,
+  2,
+  44100,
+  3.32,
+  "ef970cf2f43106edaf0e3d205577aab63b98a28c7022f869923ceffeab4d0cd7"
+ ],
+ "ANN_RecyclingProtocol": [
+  "sharedassets2.resource",
+  370386880,
+  429376,
+  2,
+  44100,
+  8.652,
+  "f439b05a8dd4934a4a7bd0ea9cfa05020fe6e98d8a646b93185ad8c9920b448e"
+ ],
+ "ANN_RemainCalm": [
+  "sharedassets2.resource",
+  523717888,
+  589440,
+  2,
+  44100,
+  11.878,
+  "1ffc1922f230a3fcf7b75a4f114524c7b00c4a1d9d65b4cd67cac9e564703eda"
+ ],
+ "ANN_ReminderLowestLevels": [
+  "sharedassets2.resource",
+  520340736,
+  401952,
+  2,
+  44100,
+  8.099,
+  "3b2b69b231bc58ca14ea8ede19dce15068b3755140f4f98ed114e44e3264398f"
+ ],
+ "ANN_ResevoirLevels": [
+  "sharedassets2.resource",
+  552973088,
+  378048,
+  2,
+  44100,
+  7.618,
+  "de99999a59c51a575ba67eaf3109d402b9c521e37e7e9d1f964c08cbd90d158f"
+ ],
+ "ANN_RestroomPoopy": [
+  "sharedassets2.resource",
+  501464160,
+  332160,
+  2,
+  44100,
+  6.693,
+  "6f7b5782649a921e6e56dc969ba9e8233bec3fb77e67f7865ae7b88cf5c005ea"
+ ],
+ "ANN_RoutineMaintenance": [
+  "sharedassets2.resource",
+  201213888,
+  535648,
+  2,
+  44100,
+  10.794,
+  "6b5fc1b07e8008df313f25c4376103389c5c07c293efed6d31e42c03c70ec905"
+ ],
+ "ANN_SecuritySystemsOffline": [
+  "sharedassets2.resource",
+  111501984,
+  611392,
+  2,
+  44100,
+  12.321,
+  "b88a6f577d25abd4a58b685d9e252713ae95302df686283a89a1024c93b8526e"
+ ],
+ "ANN_StructuralIntegrity": [
+  "sharedassets2.resource",
+  371574656,
+  508800,
+  2,
+  44100,
+  10.253,
+  "5a9a2d4fa3cfe357a48e7702dcfd23ff15ab0c7a0396af55ff26c098e58cf0a7"
+ ],
+ "ANN_T1_Generic_Alert_Contamination": [
+  "sharedassets2.resource",
+  164844640,
+  240512,
+  2,
+  44100,
+  15.726,
+  "cc2b42beaae6bbd923e81b7cb4f672736eee9725e3d6c27de9ef5c04f60af5cc"
+ ],
+ "ANN_T1_Generic_Alert_SB17Message": [
+  "sharedassets2.resource",
+  65134752,
+  817184,
+  2,
+  44100,
+  57.187,
+  "63af3a8304de1e9ec9e53993c66488e4aedbce0a05dfc8e252b84a89a7aef76e"
+ ],
+ "ANN_T1_Generic_Alert_SectorServicing": [
+  "sharedassets2.resource",
+  117076960,
+  173024,
+  2,
+  44100,
+  11.393,
+  "fc1b7ccd033d0e5bb91197e09fd7dbac968212eb528eb345c4644ff8eda0d22b"
+ ],
+ "ANN_T1_Generic_Notice_AsOfAugust4th": [
+  "sharedassets2.resource",
+  47877184,
+  275488,
+  2,
+  44100,
+  19.415,
+  "b8c694310bad172fd4aae5a9a761bc172395e415e7500063c3e13f7fd0d9c9c5"
+ ],
+ "ANN_T1_Generic_Notice_AsOfDecember16th": [
+  "sharedassets2.resource",
+  427237344,
+  234112,
+  2,
+  44100,
+  15.971,
+  "8a05d254a3e5d423c46149801adb6235f3621c3582409e73f326d1ef36eed909"
+ ],
+ "ANN_T1_Generic_Notice_AsOfDecember17th": [
+  "sharedassets2.resource",
+  672863040,
+  202688,
+  2,
+  44100,
+  14.12,
+  "3d2c9de1b1576063cf6cb525499092c726d498dab01696dface31257b32bb987"
+ ],
+ "ANN_T1_Generic_Notice_AsOfJuly10th": [
+  "sharedassets2.resource",
+  321424576,
+  167360,
+  2,
+  44100,
+  10.575,
+  "15730242ab49a1511730dd1a511ac926b5696e2391ae0da570a32c12eb79a68a"
+ ],
+ "ANN_T1_Generic_Notice_AsOfJuly23": [
+  "sharedassets2.resource",
+  719121216,
+  127104,
+  2,
+  44100,
+  8.37,
+  "78585db0f0b433fdd4f71d2585b185e90f45ac2c2d929cb1b5e2fb03575bc3ea"
+ ],
+ "ANN_T1_Generic_Notice_AsOfJuly9th": [
+  "sharedassets2.resource",
+  563815104,
+  155616,
+  2,
+  44100,
+  10.89,
+  "f39ea55b8c57203b1007056393a9b4cb72e4536463eaec817e0bfc44c796cb00"
+ ],
+ "ANN_T1_Generic_Notice_AsOfMarch7th": [
+  "sharedassets2.resource",
+  107129568,
+  191008,
+  2,
+  44100,
+  13.034,
+  "514e9358a9ea8773b69741539f3a3da869fb394549c22c599baab59e33cf1343"
+ ],
+ "ANN_T1_Generic_Notice_AsOfNovember1st": [
+  "sharedassets2.resource",
+  719948768,
+  218400,
+  2,
+  44100,
+  14.371,
+  "f48f1c96dff4c6196be97264b12088dac0eaa865ee7d69e479974439324e2347"
+ ],
+ "ANN_T1_Generic_Notice_AsOfSeptember3rd": [
+  "sharedassets2.resource",
+  214853536,
+  253920,
+  2,
+  44100,
+  18.034,
+  "eb61341f26abae85cd7aaf4fcdc1ae0ff5ff97a443391096f1efbd1bba5bdb86"
+ ],
+ "ANN_T1_Generic_Notice_Careful": [
+  "sharedassets2.resource",
+  639142080,
+  52320,
+  2,
+  44100,
+  3.801,
+  "bda6454fe7bfd114543b716c3f2dd14fd34cf5183defc44be06ed9304e95e682"
+ ],
+ "ANN_T1_Generic_Notice_Defecate": [
+  "sharedassets2.resource",
+  197895360,
+  176192,
+  2,
+  44100,
+  12.466,
+  "fb6cc2448afa4b6a7aec6319ba95bd7d18a5747abc078762731be152aa5a308c"
+ ],
+ "ANN_T1_Generic_Notice_Rearrange": [
+  "sharedassets2.resource",
+  337213728,
+  352224,
+  2,
+  44100,
+  26.43,
+  "30342fc3a73849c69639d2d07e30c006add47891039f4d07e039063d9fce9521"
+ ],
+ "ANN_T1_Generic_Notice_ReviewForms": [
+  "sharedassets2.resource",
+  622729056,
+  198560,
+  2,
+  44100,
+  12.958,
+  "2712d5ee843748b8293ce0b1223a3d9c4c3837f24a8672f3d9774646c7ba3615"
+ ],
+ "ANN_T1_Generic_Reminder_December15th": [
+  "sharedassets2.resource",
+  236818208,
+  328960,
+  2,
+  44100,
+  22.696,
+  "41557c340b003265d3144349e05a808be4350624550061616d121905dc4a73ca"
+ ],
+ "ANN_T1_Generic_Reminder_Dopplegangers": [
+  "sharedassets2.resource",
+  553971168,
+  336736,
+  2,
+  44100,
+  22.687,
+  "c82bf6e43c2e042cebd75242819381c3f2b5bb08d86cf787e8fbb5a0f6ca14ef"
+ ],
+ "ANN_T1_Generic_Reminder_EventsonSurface": [
+  "sharedassets2.resource",
+  60259136,
+  183712,
+  2,
+  44100,
+  12.787,
+  "fbee65746db33bc79492eea0050b1a07efd2eb8eae0e539b7c85af9ef5c60512"
+ ],
+ "ANN_T1_Generic_Reminder_Help": [
+  "sharedassets2.resource",
+  459752768,
+  281248,
+  2,
+  44100,
+  19.77,
+  "6649ae8b32970ef08c87c350fdff94c73f0101529b89b8dd0cedf34218194df2"
+ ],
+ "ANN_T1_Generic_Reminder_HumanValuable": [
+  "sharedassets2.resource",
+  587506112,
+  244320,
+  2,
+  44100,
+  16.839,
+  "1b934bdbf83cf5b2e9044fe40f6b592c97453beaa1567481abcccb2bf60354b3"
+ ],
+ "ANN_T1_Generic_Reminder_ResearchSafe": [
+  "sharedassets2.resource",
+  0,
+  347680,
+  2,
+  44100,
+  22.072,
+  "2b05442b327fd1381aaf5e03bafe3822fb58b528a49ffecd3ae7976d6c81dc44"
+ ],
+ "ANN_T1_Generic_Reminder_SurfaceContacts": [
+  "sharedassets2.resource",
+  358736640,
+  327040,
+  2,
+  44100,
+  21.729,
+  "8f9cc4ef782df5bec3c154ecca84999308873872f6a32b0838a38fd11caa6225"
+ ],
+ "ANN_T1_Generic_SafetyTip_Dangerous": [
+  "sharedassets2.resource",
+  658447552,
+  79936,
+  2,
+  44100,
+  5.854,
+  "828958e3bfb2f0be37518a21492946d9379cf3e6b1938aea3aa9bda20d1e2bb5"
+ ],
+ "ANN_T1_Generic_SafetyTip_Escape": [
+  "sharedassets2.resource",
+  451944768,
+  166080,
+  2,
+  44100,
+  11.697,
+  "8a64f785fe632c09bfb0a8c27b023ce7eb7c9618ed41e03b5286ad7a1ff4d373"
+ ],
+ "ANN_T1_Generic_SafetyTip_HammerDefence": [
+  "sharedassets2.resource",
+  654133760,
+  292832,
+  2,
+  44100,
+  20.166,
+  "30630d71b4befc9a50d236d81d7cc7d71df6ee0594c8c30433762aed6bb1e37f"
+ ],
+ "ANN_T1_Generic_SafetyTip_UnderThreat": [
+  "sharedassets2.resource",
+  79029888,
+  199424,
+  2,
+  44100,
+  13.943,
+  "e92011d62a7e826527cc8e14861fa97b0f3331aca0c80dc2a01ccf16acc1e174"
+ ],
+ "ANN_T1_Generic_SafetyTip_Up": [
+  "sharedassets2.resource",
+  35671008,
+  202496,
+  2,
+  44100,
+  14.566,
+  "ef2a03615f44092b95a265e53bebcaade9253ac4959a960d4a36d71bc80325b6"
+ ],
+ "ANN_T1_Generic_Warning_LiveRounds": [
+  "sharedassets2.resource",
+  347232992,
+  242208,
+  2,
+  44100,
+  16.78,
+  "477594318b4fa1a9b8c23794c687fab8fb7c6fbcdac4b3b75bfba74787ad6bab"
+ ],
+ "ANN_T1_Generic_Warning_YouCanLeave": [
+  "sharedassets2.resource",
+  23857184,
+  42176,
+  2,
+  44100,
+  3.213,
+  "160efd50e0bd6fc39c27cf1d97936e16831991d2b6544de3bc6ff629d6914a51"
+ ],
+ "ANN_T1_Intro_01": [
+  "sharedassets2.resource",
+  6062720,
+  262656,
+  2,
+  44100,
+  17.448,
+  "bbb6c4dc2a3a02a101ab39ba5786beb9a840ef6394bac1e9378d0d83264466f8"
+ ],
+ "ANN_TransportationOffline": [
+  "sharedassets2.resource",
+  97687104,
+  462336,
+  2,
+  44100,
+  9.317,
+  "c0191315dd965c140dfe34f7eea9574c1f93cbe9a00f59bc2a132b62484c2d05"
+ ],
+ "ANN_TutorialFinish_Filter": [
+  "sharedassets2.resource",
+  470900768,
+  2998048,
+  2,
+  44100,
+  60.427,
+  "978e3e0874bbc90180d4449057c2f18b4d778d3a6ef31cfc25e1da09b0f1bc5f"
+ ],
+ "ANN_TutorialStart_Filter": [
+  "sharedassets2.resource",
+  426161760,
+  1075584,
+  2,
+  44100,
+  21.677,
+  "909803fadd32aa0d382b1efe5415b9364845618e5c419027019513b863fe9394"
+ ],
+ "ANN_UnauthorizedAccess": [
+  "sharedassets2.resource",
+  48214656,
+  372704,
+  2,
+  44100,
+  7.51,
+  "e2f7d48ed7cd093cef52f852af7962f53da30ec9631632b4a20cf890ca929cf4"
+ ],
+ "ANN_UnstableEnergySignatures": [
+  "sharedassets2.resource",
+  289619040,
+  491008,
+  2,
+  44100,
+  9.895,
+  "53f3e49b345d404e551ba7e01d29bde462eb30e3ccccaabf6b8d3622c40910d9"
+ ],
+ "ANN_VentilationFansOperational": [
+  "sharedassets2.resource",
+  230304032,
+  470112,
+  2,
+  44100,
+  9.474,
+  "aae0b086f02ec7f594c1d7c27acd3990928f68bf79cacccd1205f982683df991"
+ ],
+ "ANN_WarningDontPanic": [
+  "sharedassets2.resource",
+  608985504,
+  128768,
+  2,
+  44100,
+  2.593,
+  "27762b2cf61f4285f9eb0a0126940042de6686c4dd732a46b183db65ee5a93fe"
+ ],
+ "ANN_WarningItIsAfterYou": [
+  "sharedassets2.resource",
+  204018080,
+  156288,
+  2,
+  44100,
+  3.148,
+  "cbc272a88d51a407350cba1c05be36bca8eb91fb1183ab58b6338f667d213b42"
+ ],
+ "ANN_WarningNotAlone": [
+  "sharedassets2.resource",
+  155760896,
+  160320,
+  2,
+  44100,
+  3.229,
+  "60b5218a9fde46b16bc744161cff929fe9d425962b15ac4155833d226ffd35ae"
+ ],
+ "ANN_WasteDisposal": [
+  "sharedassets2.resource",
+  527643776,
+  471072,
+  2,
+  44100,
+  9.493,
+  "00c33b1ebd3c29bd6ed6533da352e4cfc5afc610172a03fbae629f0faeb1514c"
+ ],
+ "ANN_WaterLevels": [
+  "sharedassets2.resource",
+  35301984,
+  369024,
+  2,
+  44100,
+  7.436,
+  "737c1b7efd9c987ec711f48b260225b4282bd36d25bc02a67b27fd16b83ac287"
+ ],
+ "HOL_HerDomain_01": [
+  "sharedassets2.resource",
+  395002368,
+  17623264,
+  2,
+  44100,
+  355.216,
+  "7a90498cd2e7efadff6f54a16663d2cfa46b15845e4dcb1874294db5b28989be"
+ ],
+ "HOL_HerDomain_Misc_01": [
+  "sharedassets2.resource",
+  264731808,
+  472576,
+  1,
+  44100,
+  19.046,
+  "a7cbed54867d8449cd71aef6be625a1f5b49b8fa055117283b957e4be9fa9de6"
+ ],
+ "HOL_HerDomain_Misc_02": [
+  "sharedassets2.resource",
+  567186560,
+  674592,
+  1,
+  44100,
+  27.191,
+  "afb252598068d4833345569b633385c1cac41e222022c8541d2424481583d6b2"
+ ],
+ "HOL_HerDomain_Misc_03": [
+  "sharedassets2.resource",
+  37984384,
+  811456,
+  1,
+  44100,
+  32.707,
+  "0c6b4ffe01847662f563c39fe234d64787aac449b0dd11f847317c7ae5d27701"
+ ],
+ "HOL_HerDomain_Misc_04_Handholds": [
+  "sharedassets2.resource",
+  360793632,
+  583392,
+  1,
+  44100,
+  23.513,
+  "0f9ebf7338a9c34fe7a383657ebbd81277bbbdd962592ce397d4f2c7d3a18315"
+ ],
+ "HOL_HerDomain_Misc_06": [
+  "sharedassets2.resource",
+  235616096,
+  723488,
+  1,
+  44100,
+  29.161,
+  "ba828a6a9c5906841f09fc3ec11e309e070ae4df0c151d62173a982f40787128"
+ ],
+ "HOL_HerDomain_Misc_07": [
+  "sharedassets2.resource",
+  533074400,
+  189120,
+  1,
+  44100,
+  7.619,
+  "220569abeaf0b39b79f621fa178b7c2c5de8a4fb13864a42f655c176e4af3175"
+ ],
+ "HOL_HerDomain_Misc_08": [
+  "sharedassets2.resource",
+  644201472,
+  306400,
+  1,
+  44100,
+  12.347,
+  "b29dbd5a6facb6479e1aa58c2eeab5be12a5e6bda7e3b22195ba20817c2b745f"
+ ],
+ "HOL_HerDomain_Misc_09_TenMinutes": [
+  "sharedassets2.resource",
+  427847680,
+  78336,
+  1,
+  44100,
+  3.154,
+  "04587f29aaa5f763ea37c153b6b6afb9fa3668164f9641c4e6b9e6c60c2a80f0"
+ ],
+ "HOL_HerDomain_Misc_10": [
+  "sharedassets2.resource",
+  335244256,
+  159776,
+  1,
+  44100,
+  6.436,
+  "ddd155c0674c94ed75c94d10532c0d9c51619034bc7e7df0023656a86830bf08"
+ ],
+ "HOL_HerDomain_Misc_11": [
+  "sharedassets2.resource",
+  325194880,
+  860320,
+  1,
+  44100,
+  34.678,
+  "c11e78de6bbb8373b067a0b056f4121e491d80ecb782b05559b71c0145458bb1"
+ ],
+ "HOL_HerDomain_Misc_12": [
+  "sharedassets2.resource",
+  361513856,
+  65312,
+  1,
+  44100,
+  2.628,
+  "0cb82ee568aa633133fbde6ec6aac4a39d1b603f81f6d0ff801fa4d44816d63d"
+ ],
+ "HOL_HerDomain_Misc_13": [
+  "sharedassets2.resource",
+  725225088,
+  456288,
+  1,
+  44100,
+  18.39,
+  "167a99c4a35dac26b6746d88c00b4c589894c5878f87811e567887986d69aa2d"
+ ],
+ "HOL_HerDomain_Misc_14_20Seconds": [
+  "sharedassets2.resource",
+  119600160,
+  48992,
+  1,
+  44100,
+  1.971,
+  "d70812ef353661ff4f1dd9f206bcd03bedf0257a324f86e69c4bcd2f618a313b"
+ ],
+ "HOL_HerDomain_Misc_15_10Seconds": [
+  "sharedassets2.resource",
+  691621728,
+  45024,
+  1,
+  44100,
+  1.811,
+  "738dbf3411af2fffb666aa2e1aaad89586c22e5c745f71500ff1c46d496754fe"
+ ],
+ "HOL_HerDomain_Misc_16_FinalCountdown": [
+  "sharedassets2.resource",
+  172972864,
+  184416,
+  1,
+  44100,
+  7.43,
+  "af34627f130edde7b42b00ee0c54cb06337d9cd953f64b4bf489480ed0cfafc3"
+ ],
+ "JAK_L1_bethankful": [
+  "sharedassets2.resource",
+  644507872,
+  100576,
+  2,
+  44100,
+  3.144,
+  "9ec25da5f3768e816b2ca53d14c6e3931f8afa60050cf60e98ad8eaf4369d2f9"
+ ],
+ "JAK_L1_lasttime": [
+  "sharedassets2.resource",
+  45705120,
+  133408,
+  2,
+  44100,
+  4.385,
+  "2b00b718af828ec4b1c2f3f85618cc66cb34529a0f3452e1ad49605ea1ef5a2e"
+ ],
+ "JAK_L1_nicenoclimb": [
+  "sharedassets2.resource",
+  255964960,
+  210624,
+  2,
+  44100,
+  6.808,
+  "8995eb4cee47f21973bdbc19891a46004b3e16c3d99a925ff976fbb0cd82cd2e"
+ ],
+ "JAK_L1_nothingelsehere": [
+  "sharedassets2.resource",
+  35191072,
+  77536,
+  2,
+  44100,
+  2.481,
+  "f85e3f9e26654e74342e441f36e04e6aa2faa2bc188a8f00af3579b8d707f37b"
+ ],
+ "JAK_L1_notstructuresound": [
+  "sharedassets2.resource",
+  554686720,
+  112608,
+  2,
+  44100,
+  3.635,
+  "7f54dcc402c573d8e87fe7ca6d4e0abe826077031517f79fd37a60788bc275eb"
+ ],
+ "JAK_L1_olderthan": [
+  "sharedassets2.resource",
+  317378144,
+  115200,
+  2,
+  44100,
+  3.635,
+  "078dc685879cc9494de9798d08e742d04f19471e43c6ffd5df7b26c11eb0e9cb"
+ ],
+ "JAK_L1_tiredfinger": [
+  "sharedassets2.resource",
+  82033600,
+  96672,
+  2,
+  44100,
+  3.288,
+  "e88d7eea084df727a58863e69ebbe9940c24b4be4ff06b16d82928ca47387e0a"
+ ],
+ "JAK_L1_tiredleg": [
+  "sharedassets2.resource",
+  347680,
+  73152,
+  2,
+  44100,
+  2.423,
+  "fa5664d610c84155976a3d9ef58def4ee2f09b2f1731163cda5da41807a9fcdf"
+ ],
+ "JAK_L1_turnaround": [
+  "sharedassets2.resource",
+  20134880,
+  81216,
+  2,
+  44100,
+  2.481,
+  "a9b6d135860706ccda08ca5631440f1f83710f5289d6d41ed6cf3d606023d9dc"
+ ],
+ "JAK_L1_walkquietly": [
+  "sharedassets2.resource",
+  467856128,
+  69408,
+  2,
+  44100,
+  2.221,
+  "39bfe7bd1a69918a264c02de5fb567f471e5360b24205e86eda161686d24971a"
+ ],
+ "JAK_L1_whispers": [
+  "sharedassets2.resource",
+  236339584,
+  386848,
+  2,
+  44100,
+  15.635,
+  "bb83e6e98eb442da6cd4c87c5733c729bdcc6821f2742b1e6d2b5d7c9b04720f"
+ ],
+ "JAK_L2_dontcare": [
+  "sharedassets2.resource",
+  628178976,
+  159840,
+  2,
+  44100,
+  5.148,
+  "bc7b9fbac4540a8d8794c3e36bb0cc45f6c5cee1f9c45ee38c57e70959f5e0b5"
+ ],
+ "JAK_L2_lasttimegrass": [
+  "sharedassets2.resource",
+  383412832,
+  175328,
+  2,
+  44100,
+  5.932,
+  "f6753f89d993c6fce950dd346006ec48a1bc639797ab064c5e8dd20e05a4b3ca"
+ ],
+ "JAK_L2_nodigging": [
+  "sharedassets2.resource",
+  336966048,
+  202080,
+  2,
+  44100,
+  7.023,
+  "1c32079aeeba085688e70e95454aa7814de9523335ff5a442e4144e49abcf4c9"
+ ],
+ "JAK_L2_nostory": [
+  "sharedassets2.resource",
+  25284736,
+  255552,
+  2,
+  44100,
+  8.932,
+  "ed9bd0253f4700452400e0eb3e5cd55a4984caaceaa6909deeb3186a5f57aeb5"
+ ],
+ "JAK_L2_punishment": [
+  "sharedassets2.resource",
+  36367520,
+  289600,
+  2,
+  44100,
+  10.534,
+  "771d2d09f7517d3e3f8d4b5e74e2e481a55ec708a9492348d0424329f6e3484f"
+ ],
+ "JAK_L2_walkSlower": [
+  "sharedassets2.resource",
+  691319552,
+  173248,
+  2,
+  44100,
+  5.864,
+  "ded8d8575cb08a5436937494d224de749d1014a2918316c4641404af564f9e0f"
+ ],
+ "JAK_L2_walkfaster": [
+  "sharedassets2.resource",
+  667973280,
+  171008,
+  2,
+  44100,
+  5.966,
+  "b0ee82faed358ec4ba1c0ad0fccfda49c2a17b122c1e7103a24c9bfd4fbd7138"
+ ],
+ "JAK_L2_youwontfind": [
+  "sharedassets2.resource",
+  549126176,
+  187040,
+  2,
+  44100,
+  6.511,
+  "711bddd4982354aed92f2edab11675fe759cd3b1d1b5b87ef185df99400b42f8"
+ ],
+ "JAK_L3_crashing": [
+  "sharedassets2.resource",
+  200402976,
+  362592,
+  2,
+  44100,
+  13.602,
+  "0b9351aa089ac3623f908e0f6d6053cddec6ccf61c7ded1b9378dab77d293be9"
+ ],
+ "JAK_L3_crinkling": [
+  "sharedassets2.resource",
+  668945088,
+  527232,
+  2,
+  44100,
+  16.432,
+  "0bcab89db4cec59d9776962b743e3891e5e9eea50f95bca925d06452807a6540"
+ ],
+ "JAK_L3_laughter": [
+  "sharedassets2.resource",
+  114848288,
+  738912,
+  2,
+  44100,
+  25.636,
+  "eadf6c6519b5c1ddf09f109e69ac6498edbdb649da55fd4bc1e93043084a7e8b"
+ ],
+ "JAK_L3_morethantwo": [
+  "sharedassets2.resource",
+  199488544,
+  299008,
+  2,
+  44100,
+  10.841,
+  "b0991b2b622ec5a822ef5291d8c9f76d98a52692900bedb7abe9993dadf3faa0"
+ ],
+ "JAK_L3_toolate": [
+  "sharedassets2.resource",
+  522710144,
+  136928,
+  2,
+  44100,
+  4.943,
+  "497bc723156ab30747d598492f53f4f34d1ce39585866525bb95506fd1c083c2"
+ ],
+ "JAK_L3_turnback": [
+  "sharedassets2.resource",
+  25632064,
+  119776,
+  2,
+  44100,
+  4.159,
+  "f8913b4897b3f04f2287898daa89288e37178c3d15e2aecd8c5016da6aae051a"
+ ],
+ "JAK_L3_youcheater": [
+  "sharedassets2.resource",
+  355666112,
+  214496,
+  2,
+  44100,
+  7.705,
+  "23ccff034a88225459aa3f2974017eb2db8743e2d06de1da6452e4ed89271a4f"
+ ],
+ "JAK_L4_badmusic": [
+  "sharedassets2.resource",
+  424400864,
+  455008,
+  2,
+  44100,
+  14.761,
+  "5f144044932f211f4e28d4590d9cfaba6b34e47a2f0e5e67a873889576c80f96"
+ ],
+ "JAK_L4_funnyanimal": [
+  "sharedassets2.resource",
+  663053952,
+  358336,
+  2,
+  44100,
+  13.091,
+  "68bc79db5202297084f6ec1c7a0d4d5b2472b698e9474f0e30cc40f86ca8106c"
+ ],
+ "JAK_ending": [
+  "sharedassets2.resource",
+  153885440,
+  377440,
+  2,
+  44100,
+  14.659,
+  "2b950c6b5d161dcdf8627e1f0ba60f6848afb65c03a12bc60fc88ca2235620a3"
+ ],
+ "JAK_introduction": [
+  "sharedassets2.resource",
+  283795328,
+  2360512,
+  2,
+  44100,
+  92.279,
+  "200708a0677490fd22a5c3996c42e8724c8fc29c501b29be7f69ad19427e170c"
+ ],
+ "SYS_NotYetAccessDenied": [
+  "sharedassets2.resource",
+  294243456,
+  428224,
+  2,
+  44100,
+  8.629,
+  "47e7b57a98eeab6ec20fa32ebdba680ca2ff9bb716dac719838c9387ed2f91cb"
+ ],
+ "WRD_gameplay_hint_1_power": [
+  "sharedassets2.resource",
+  602912896,
+  296960,
+  2,
+  44100,
+  7.673,
+  "e4f500b3184debba19d8f42ef133e973f9f058155f91fca61ccadff91a171e3f"
+ ],
+ "WRD_gameplay_zeta_entrance": [
+  "sharedassets2.resource",
+  254935264,
+  239424,
+  2,
+  44100,
+  5.74,
+  "0e52cc9070ebbcdeb69eb627cdee03a1ab95baf23dbd1ca015b6bf73252b6f71"
+ ],
+ "WRD_gameplay_zeta_throat_shock": [
+  "sharedassets2.resource",
+  119649152,
+  134304,
+  2,
+  44100,
+  3.577,
+  "50ba6e528490252c4a1dfe6e0c2f5e80ed6456e21b1aed5a5dd2c67471b9fdbc"
+ ],
+ "WRD_gen_adjustment": [
+  "sharedassets2.resource",
+  761047456,
+  474912,
+  2,
+  44100,
+  11.394,
+  "5e83f6d09d067e0a73c219b5068a98f217dffafdb75873f93888961d5d5dcc74"
+ ],
+ "WRD_gen_colonyAnalogue": [
+  "sharedassets2.resource",
+  634527904,
+  275360,
+  2,
+  44100,
+  6.548,
+  "469f41f69c2f1351575917af71b3775334025622da9260007e8f4ef81f809a16"
+ ],
+ "WRD_gen_colonyAnomaly": [
+  "sharedassets2.resource",
+  468526080,
+  472704,
+  2,
+  44100,
+  11.221,
+  "ae16f62314515686cf8a72813f6641628db6805d007f198e728e50cc3100de4e"
+ ],
+ "WRD_gen_colonyBatch": [
+  "sharedassets2.resource",
+  430510752,
+  374464,
+  2,
+  44100,
+  8.769,
+  "84f17f33d65662e7cb2fb9e80922c160be7a76fcdebdffd8fa34374d92058cff"
+ ],
+ "WRD_gen_colonyBio": [
+  "sharedassets2.resource",
+  244923008,
+  287680,
+  2,
+  44100,
+  7.067,
+  "02dcdc4b65fdb3db84b08558a0b0dad492a816c3145462336555cc7a080ca069"
+ ],
+ "WRD_gen_colonyCameras": [
+  "sharedassets2.resource",
+  720223360,
+  332992,
+  2,
+  44100,
+  8.192,
+  "ef250c4b09c80de32ed723d6606f6c632f963793812eef8b1a0c029573690c99"
+ ],
+ "WRD_gen_colonyCorode": [
+  "sharedassets2.resource",
+  202663328,
+  282336,
+  2,
+  44100,
+  7.154,
+  "bf8152d706f29a65b8f50ee2cf535be6a6e63e456ca7fd40546f6911250ab11b"
+ ],
+ "WRD_gen_colonySimbod": [
+  "sharedassets2.resource",
+  48831552,
+  368384,
+  2,
+  44100,
+  9.0,
+  "266201b304519f2acfb96f3f470b89b5ef2c82360192f6f89b7bc135cd581c19"
+ ],
+ "WRD_gen_colonyWarhouse": [
+  "sharedassets2.resource",
+  326265120,
+  288288,
+  2,
+  44100,
+  6.837,
+  "9e66e2f2035fff5c225b70a800083a48645dce669a0e87c8a95da94f6aeeb6c2"
+ ],
+ "WRD_gen_diveAmmo": [
+  "sharedassets2.resource",
+  496546976,
+  280000,
+  2,
+  44100,
+  6.923,
+  "0ccec9487f1c7a3d780347b253f94c3bf3d8fade4b1e17686b3b844b9399859b"
+ ],
+ "WRD_gen_diveFacegeo": [
+  "sharedassets2.resource",
+  564256032,
+  473984,
+  2,
+  44100,
+  11.683,
+  "7deff455f539889a1d3d83a5e6dd571aae1a4f786d1879f243f58391261c3aea"
+ ],
+ "WRD_gen_diveFlooding": [
+  "sharedassets2.resource",
+  452110848,
+  295584,
+  2,
+  44100,
+  7.096,
+  "ec4f083f1ba950a710096a9840911ace1a9b6a40c0d41f65201a2c2ead784786"
+ ],
+ "WRD_gen_diveHandhold": [
+  "sharedassets2.resource",
+  286198976,
+  223264,
+  2,
+  44100,
+  5.019,
+  "fe4e70cd27f281a71b464d1a6172985455660212adc57100cffaca9a310b4579"
+ ],
+ "WRD_gen_diveRation": [
+  "sharedassets2.resource",
+  376737056,
+  277568,
+  2,
+  44100,
+  6.548,
+  "edb94e8c2423718f9f4e0cb94322f930b4bbed6d642fa61555fba278ab250d73"
+ ],
+ "WRD_gen_enforce12mobu": [
+  "sharedassets2.resource",
+  553590592,
+  380576,
+  2,
+  44100,
+  8.827,
+  "d677789045121a93f9d84cc53f7b204ea2b1c3752a4f0a4bdf223a14bff0b0d2"
+ ],
+ "WRD_gen_enforceClamp": [
+  "sharedassets2.resource",
+  344338752,
+  450592,
+  2,
+  44100,
+  10.702,
+  "c2c49972936159046c145eb8f74d4142be45ff2f5425630b56ccda86b6a9c8c8"
+ ],
+ "WRD_gen_enforceNovember": [
+  "sharedassets2.resource",
+  278245216,
+  427360,
+  2,
+  44100,
+  10.442,
+  "5db3aca10c83246f5811877bf824e031ce4e54ce706415fde89c1a88a6f93c4b"
+ ],
+ "WRD_gen_enforceSpecdiv": [
+  "sharedassets2.resource",
+  298362432,
+  257440,
+  2,
+  44100,
+  6.721,
+  "2519ac9f7bd50a8a03c6e821636e9e83f80ef71ca87721e775aff5697f2881ac"
+ ],
+ "WRD_gen_enforceTripod": [
+  "sharedassets2.resource",
+  300596384,
+  351744,
+  2,
+  44100,
+  8.769,
+  "1e4adfc65904a36ad6fafb48a541de0adbad769138122220bbb800ac31d7a09b"
+ ],
+ "WRD_gen_habitation": [
+  "sharedassets2.resource",
+  161761088,
+  287264,
+  2,
+  44100,
+  6.692,
+  "07c36d13e5a851f3faaabc2af34375144a8065c8e49a59ad04a0a5805f0464d4"
+ ],
+ "WRD_gen_hours": [
+  "sharedassets2.resource",
+  322691616,
+  347808,
+  2,
+  44100,
+  8.596,
+  "6a16cd420ed0f3ad5ce55b413cbfcd050d41b95d65ebaf3d6bb2fdb6b7735bf0"
+ ],
+ "WRD_gen_medicalBlockage": [
+  "sharedassets2.resource",
+  36115200,
+  252320,
+  2,
+  44100,
+  6.087,
+  "437be3a4b18d95c5d8bf81ebdf29abfb740f89f1644e0fe21904df5d164d540c"
+ ],
+ "WRD_gen_medicalFlatline": [
+  "sharedassets2.resource",
+  88180832,
+  247936,
+  2,
+  44100,
+  5.769,
+  "dae7953a188f55823b81ed3aa7628ea259b33c56aa86cbd0f09f8b3181319f6e"
+ ],
+ "WRD_gen_medicalMelotonin": [
+  "sharedassets2.resource",
+  417621248,
+  310592,
+  2,
+  44100,
+  7.125,
+  "41c0634e486c073897970c2102edea7192e433ac21209e812488e16f9a0d4149"
+ ],
+ "WRD_gen_medicalSeizure": [
+  "sharedassets2.resource",
+  529642560,
+  235776,
+  2,
+  44100,
+  5.712,
+  "05302b611f110519d8e8b65a50cd4b667ef52a2da2c2f21c5c42294efae6d859"
+ ],
+ "WRD_gen_medicalTankswap": [
+  "sharedassets2.resource",
+  583152960,
+  280960,
+  2,
+  44100,
+  6.548,
+  "3c4327d04ce173cacdd02edccc0692ea6eaef6c4c279fcf4057a8c90fb15db4f"
+ ],
+ "WRD_gen_rations": [
+  "sharedassets2.resource",
+  349739104,
+  264128,
+  2,
+  44100,
+  6.49,
+  "552b40f739fc69d0e42a24619616fadeefba2849c43f2c18c80ca0d3fccb7e26"
+ ],
+ "WRD_gen_report": [
+  "sharedassets2.resource",
+  29653216,
+  347744,
+  2,
+  44100,
+  8.481,
+  "a80ca25debb292ac56d1f79d8de2c4b1469a3224392e08fdf74be21fbae328d3"
+ ],
+ "WRD_gen_sentencing": [
+  "sharedassets2.resource",
+  141210528,
+  433184,
+  2,
+  44100,
+  10.962,
+  "934752e9a3bff1b5dbbc49b5b03ecebcbb835c0c25422f6183913c36bd801ee9"
+ ],
+ "WRD_hint_2_elevator": [
+  "sharedassets2.resource",
+  715454944,
+  423840,
+  2,
+  44100,
+  11.308,
+  "00249c0a2024200b05add78070dfb8c854be3d832d0e7e717119d7a6dd59c43a"
+ ],
+ "WRD_startup": [
+  "sharedassets2.resource",
+  45838528,
+  687104,
+  2,
+  44100,
+  17.596,
+  "624761456c58891b9055a1805d672d6f18df215e963e4042508f6417a4c6a250"
+ ],
+ "WRD_tone_generic": [
+  "sharedassets2.resource",
+  48152672,
+  61984,
+  2,
+  44100,
+  2.769,
+  "674dad76ab0d1d2a0f38a9715297dab0d5833b9ba3b20c60707a687678d72035"
+ ],
+ "ann_alert": [
+  "sharedassets2.resource",
+  14719776,
+  115584,
+  2,
+  44100,
+  2.328,
+  "e40f981d332d4ad11d8af8c30093dc0e4da62438aaea6f12da6d7267a4b40afa"
+ ],
+ "ann_caution": [
+  "sharedassets2.resource",
+  175696480,
+  91776,
+  2,
+  44100,
+  1.847,
+  "420ac0bdaca583c5939606994f1bf5de61eedc32541b6350cac849b87ff5c2bf"
+ ],
+ "ann_caution_corrupt": [
+  "sharedassets2.resource",
+  714835456,
+  101056,
+  2,
+  44100,
+  2.035,
+  "26998799791e5377d2d11552687ae9eef2101d0bf4cb9983a6b530fdce64dbf4"
+ ],
+ "ann_emergency": [
+  "sharedassets2.resource",
+  469872704,
+  274944,
+  2,
+  44100,
+  5.539,
+  "693860bfe3e5b9f69192bd16e2114d0c6b6a8844fd9e8bb7c0fbffb6e5ace9b4"
+ ],
+ "ann_ladder_alert": [
+  "sharedassets2.resource",
+  543684960,
+  182432,
+  2,
+  44100,
+  3.007,
+  "59777e36aee7d673802d949baa420d88c275cfde89bbeca0957e6b4f7db4a1ef"
+ ],
+ "ann_ladder_caution": [
+  "sharedassets2.resource",
+  568822176,
+  163648,
+  2,
+  44100,
+  2.361,
+  "f18c98946f90f587644da2c11ae0c1bc0fc386746edd82ee028a70ceb4a71340"
+ ],
+ "ann_ladder_emergency": [
+  "sharedassets2.resource",
+  59509248,
+  360352,
+  2,
+  44100,
+  5.672,
+  "f1de3ed95110715ca4898d2452b96e08dbcbdda0a43d005e06ee6bc5cf33edbc"
+ ],
+ "ann_ladder_notice": [
+  "sharedassets2.resource",
+  131373152,
+  196512,
+  2,
+  44100,
+  3.0,
+  "d87025c4145f5343970213efdb38313f9c8336e8b36dca279795c42aae9d1b32"
+ ],
+ "ann_ladder_reminder": [
+  "sharedassets2.resource",
+  513426144,
+  190784,
+  2,
+  44100,
+  2.957,
+  "52cbf7c9191f47aded5527b6e1014782a965b381bd1e5edb2f56f7ce40143ef0"
+ ],
+ "ann_ladder_void": [
+  "sharedassets2.resource",
+  73229696,
+  174144,
+  2,
+  44100,
+  3.007,
+  "dd50a47695528aa9e88309f44c4bef89be9d62d4bd0546c4d055b256bc343221"
+ ],
+ "ann_notice": [
+  "sharedassets2.resource",
+  335810368,
+  148992,
+  2,
+  44100,
+  3.001,
+  "b2e515165b2019b59043cb9edf395aa6af3a4ff2ce8fd8847bc78d31e8e8ec35"
+ ],
+ "ann_reminder": [
+  "sharedassets2.resource",
+  19902304,
+  146848,
+  2,
+  44100,
+  2.958,
+  "3ff02af65977d78a57035b51b53e1707baf96db079c39d824a22002a1947e266"
+ ],
+ "cynthia_recording10_returnReport": [
+  "resources.resource",
+  15652000,
+  837600,
+  2,
+  44100,
+  29.279,
+  "158983404d1e9932ec58509a674f83cf5faebee4b3eeb945e561569d76def7c8"
+ ],
+ "cynthia_recording11_backtoLambda": [
+  "resources.resource",
+  11133792,
+  746656,
+  2,
+  44100,
+  27.788,
+  "fe15796216374d638d0a27bc250d01cc4dbc99f2f63611c4db5995823db7d21f"
+ ],
+ "cynthia_recording12_suitIssues": [
+  "resources.resource",
+  6023648,
+  836832,
+  2,
+  44100,
+  30.019,
+  "dc782c7cf9eac0576b335e285de2fefcc3c8cb8a7c7c066aa51300887e9e301c"
+ ],
+ "cynthia_recording13_bugStalking": [
+  "resources.resource",
+  2680000,
+  817664,
+  2,
+  44100,
+  30.337,
+  "a427de6a48f114ff7f75bed49563d5694f0b497b77e49015e40f1dbbe691cb43"
+ ],
+ "cynthia_recording14_bloodbugAttack": [
+  "resources.resource",
+  14552192,
+  556832,
+  2,
+  44100,
+  21.077,
+  "3f37460222eca7c53cfc2d33230c0b9276ff055e8fbaee82966eb4e5c994eb52"
+ ],
+ "cynthia_recording15_afterAttackReport": [
+  "resources.resource",
+  734912,
+  1040832,
+  2,
+  44100,
+  39.928,
+  "1d4cea390dd768365032e5d536b00f08810b9062f40b17b255fe15b0c2fd45bb"
+ ],
+ "cynthia_recording16_noMoreAccidents": [
+  "resources.resource",
+  138880,
+  497248,
+  2,
+  44100,
+  18.51,
+  "93581c948406cfdfe5edb27f77f7da1ab314a974a9313835c1a0380d7ef6ed3c"
+ ],
+ "cynthia_recording17_foundGrub": [
+  "resources.resource",
+  10287040,
+  841504,
+  2,
+  44100,
+  30.88,
+  "5326c0dbf3641881ba8ffa952f651e6d8f3f710c1af686bcc7c1d78df8274813"
+ ],
+ "cynthia_recording18_goingDeeper": [
+  "resources.resource",
+  12116416,
+  793312,
+  2,
+  44100,
+  30.529,
+  "f2056d44d6f0f1a9567c8048e897a377e33177c41b65c647ff877ebed2e0868e"
+ ],
+ "cynthia_recording19_meetMother": [
+  "resources.resource",
+  6860480,
+  1332800,
+  2,
+  44100,
+  50.462,
+  "bdfab3e93dbb893c39540e190f95a81141d5bf4ee665f3796c074a6dfc668eda"
+ ],
+ "cynthia_recording1_intro": [
+  "resources.resource",
+  13162080,
+  548256,
+  2,
+  44100,
+  43.883,
+  "e8c8fcc0fb30de5c472da0fe44c0e5e0267004c0e74a5f28205753cf8bdd7f07"
+ ],
+ "cynthia_recording2_inLambda": [
+  "resources.resource",
+  4464672,
+  1456704,
+  2,
+  44100,
+  55.808,
+  "08a956b5da76c0c3a6af594cbb13dcaa0015d943edbb3db031221637392b5819"
+ ],
+ "cynthia_recording3_folliageReport": [
+  "resources.resource",
+  3558432,
+  906240,
+  2,
+  44100,
+  33.447,
+  "f2cdc7cd8a0e11410a8d22a43a6eba4f06ef1680990813541bf25a1980b42386"
+ ],
+ "cynthia_recording4_animalReport": [
+  "resources.resource",
+  1805632,
+  874368,
+  2,
+  44100,
+  31.399,
+  "0377e18c326d270b7a4906428e66706712ce6c0f4152d1dd66fe3397fba1a337"
+ ],
+ "cynthia_recording5_roaches": [
+  "resources.resource",
+  13744864,
+  807328,
+  2,
+  44100,
+  29.25,
+  "18697cd75f581aa84a473265006c13031d08d04bec3a357fa0a581124553cbb4"
+ ],
+ "cynthia_recording6_grubReport": [
+  "resources.resource",
+  9347392,
+  761824,
+  2,
+  44100,
+  28.264,
+  "33479673790ca2deca6455db84e4fa6da7c6f4c2d75b20faf50c2568fa84dded"
+ ],
+ "cynthia_recording7_allergies": [
+  "resources.resource",
+  16658944,
+  995680,
+  2,
+  44100,
+  36.481,
+  "bd554c117e7dfcb3527c033caab6ab9a16c54ec284cd13f3dbcf7e03b94646a2"
+ ],
+ "cynthia_recording8_CutlerHurt": [
+  "resources.resource",
+  8279456,
+  880384,
+  2,
+  44100,
+  31.466,
+  "a30d30373fc8847d3e453fa7e343151b070b46225ec1b6cba5bea6c1e37f05f7"
+ ],
+ "cynthia_recording9_bugsinSuit": [
+  "resources.resource",
+  15139232,
+  419872,
+  2,
+  44100,
+  16.462,
+  "e4f4f4851d76f5f7f6cdc28b2c31d5604b6238c80fbe2a7357d64e1bd586bce8"
+ ]
+}

@@ -147,8 +147,8 @@ export function restore(data: any) {
     fonts: data.fonts,
   };
 }
-export async function download(name: string, bytes: Uint8Array) {
-  return invoke<boolean>("download", { name, body: encode(bytes) });
+export async function download(name: string, bytes: Uint8Array, project?:string, plugin?:string) {
+  return invoke<boolean>("download", { name, body: encode(bytes), project, plugin });
 }
 export function translationJSON(p: Project) {
   const map = new Map<string, string>();
@@ -167,7 +167,6 @@ export function translationJSON(p: Project) {
       throw Error("Traduções conflitantes para " + l.source.slice(0, 80));
     map.set(l.source, l.target!);
   }
-  if (!map.size && !Object.keys(p.images || {}).length) throw Error("Traduza pelo menos uma linha fora da revisão.");
   return JSON.stringify(Object.fromEntries(map), null, 2);
 }
 export function fontJSON(p: Project) {

@@ -67,7 +67,7 @@ export function GameButtons({
       setPending(true);
       const name = localStorage["plugin." + p.id] || "Ascenso";
       const next = () =>
-        invoke<string>("game", { action: "apply", body, name, fonts, images });
+        invoke<string>("game", { action: "apply", project:quiet?undefined:p.id, body, name, fonts, images });
       writes = writes.then(next, next);
       const installed = await writes;
       if (alive.current) {

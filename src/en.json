@@ -1,4 +1,6 @@
 {
+  "Volume da prévia": "Preview volume",
+  "Feche o jogo para aplicar a dublagem.": "Close the game to apply voice-over changes.",
   "Para entrar na equipe, abra o backup do GitHub.": "To join the team, open the GitHub backup.",
   "Nome do plugin": "Plugin name",
   "Possivelmente não utilizado": "Possibly unused",
@@ -456,5 +458,14 @@
   "Baixar original": "Download original",
   "Importar PNG": "Import PNG",
   "Restaurar original": "Restore original",
-  "Feche o jogo para aplicar as imagens.": "Close the game to apply images."
+  "Feche o jogo para aplicar as imagens.": "Close the game to apply images.",
+  "Dublagem": "Voice-over",
+  "Dubladas": "Dubbed",
+  "Importar WAV": "Import WAV",
+  "Sem texto vinculado": "No linked text",
+  "Nenhum clipe encontrado.": "No matching clips.",
+  "Buscar fala, tradução ou clipe": "Search dialogue, translations or clips",
+  "Substituir ou remover a gravação local desta fala?": "Replace or remove the local recording for this line?",
+  "As gravações ficam neste computador, fora do backup e da sincronização. Aplicar e Exportar mod incluem todas as gravações locais do projeto.": "Recordings stay on this computer and are excluded from backups and sync. Apply and Export mod include all local recordings for this project.",
+  "Use WAV PCM de 16 bits, mono ou estéreo. Mantenha a duração próxima da original. Feche o jogo e clique em Aplicar para testar.": "Use 16-bit PCM WAV, mono or stereo. Match the original duration as closely as possible. Close the game and click Apply to test."
 }

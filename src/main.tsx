@@ -1,3 +1,6 @@
+import { TextUndo } from "./textUndo";
+import { voiceKey, listVoices } from "./Voices";
+import { Mic } from "lucide-react";
 import { Team } from "./Team";
 import { Users } from "lucide-react";
 import { publishProgress } from "./progress";
@@ -235,10 +238,10 @@ function App() {
       `${t("Caminho")}: ${row.key}`,
       `${t("Categoria")}: ${t(group(row))}`,
       "",
-      `${t("Original")}:`,
+      `${t("Original")} · ${row.source.length} ${t("caracteres")}:`,
       row.source,
       "",
-      `${t("Tradução")} (${p.language}):`,
+      `${t("Tradução")} (${p.language}) · ${row.target?.length || 0} ${t("caracteres")}:`,
       row.target ?? "",
     ].join("\n");
   }
@@ -317,7 +320,11 @@ function App() {
     }
     store({ ...p, ...data, updated: Math.max(Date.now(), p.updated + 1) });
   }
-  function edit(data: Partial<Line>) {
+  const [typing] = useState(() => new TextUndo());
+  const editKey = JSON.stringify([p.id, row?.key]);
+  function edit(data: Partial<Line>, field?: HTMLTextAreaElement, kind?: string, replay=false) {
+    if (row && data.target !== undefined && !replay)
+      typing.record(editKey, row.target || "", data.target, field, kind);
     if (row && (data.target !== undefined || data.note !== undefined))
       pin(row.key);
     if (row)
@@ -385,6 +392,18 @@ function App() {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busy) show("");
       if(e.isComposing||e.defaultPrevented||busy||(modal&&modal!=="Modo foco"))return;
+      const field=e.target;
+      const key=e.key.toLowerCase();
+      if (row && field instanceof HTMLTextAreaElement && field.hasAttribute("data-translation")
+          && (e.ctrlKey || e.metaKey) && !e.altKey && (key==="z" || key==="y")) {
+        e.preventDefault();
+        const next=typing.step(editKey,field,key==="y" || e.shiftKey);
+        if (next) {
+          edit({target:next.text},undefined,undefined,true);
+          queueMicrotask(()=>field.setSelectionRange(next.start,next.end));
+        }
+        return;
+      }
       const c=chord(e);
       if(!Object.values(keys).includes(c))return;
       e.preventDefault();
@@ -399,7 +418,11 @@ function App() {
       }
     };
     window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("beforeinput",typing.capture,true);
+    return () => {
+      window.removeEventListener("keydown", handler);
+      window.removeEventListener("beforeinput",typing.capture,true);
+    };
   });
   async function task(label: string, action: () => Promise<void>) {
     if (busy) return;
@@ -773,6 +796,13 @@ function App() {
   const identity=<label>{t("Nome do tradutor")}<input maxLength={60} placeholder={p.remote?.account||owner||t("Seu nome")} value={translator} onChange={e=>{rename(e.target.value);localStorage.translator=e.target.value}}/><small>{t("Visível no projeto compartilhado. Sem nome, usamos sua conta vinculada.")}</small></label>;
   const jump=(l:Line)=>{show("");openSimilar(l)};
   const notice = error || cloudError || message;
+  const [voiceCount,countVoices]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    countVoices(0);
+    if(modal==="Exportar mod")listVoices(p.id).then(x=>{if(active)countVoices(x.length)}).catch(e=>setError(String(e)));
+    return ()=>{active=false};
+  },[modal,p.id]);
   const readyLines = useMemo(()=>modal==="Exportar mod"?active.filter((l) => has(l) && !l.review):[],[active,modal]);
   const percent = active.length
     ? Number(((done / active.length) * 100).toFixed(2))
@@ -1113,7 +1143,10 @@ function App() {
                 </div>
                 <div className="editor" key={row.key}>
                   <div className="flex items-center justify-between">
-                    <h4>{t("Original")}</h4>
+                    <div className="flex flex-wrap items-center gap-x-3">
+                      <h4>{t("Original")}</h4>
+                      <small>{row.source.length} {t("caracteres")}</small>
+                    </div>
                     <OriginalActions
                       lineLog={lineLog}
                       source={row.source}
@@ -1141,16 +1174,17 @@ function App() {
                       {row.target?.length || 0} {t("caracteres")}
                     </small>
                   </div>
-                  <div className="fix"><button className="historyLink" onClick={()=>tools(0)}><History/>{t("Histórico")}</button><button className="historyLink" onClick={()=>tools(4)}>{t("Prévia de fontes")}</button></div>
+                  <div className="fix"><button className="historyLink" onClick={()=>tools(0)}><History/>{t("Histórico")}</button><button className="historyLink" onClick={()=>tools(4)}>{t("Prévia de fontes")}</button>{voiceKey(row)&&<button className="historyLink" onClick={()=>tools(10)}><Mic/>{t("Dublagem")}</button>}</div>
                   <CodeNotice row={row} />
                   <textarea
+                    data-translation=""
                     ref={input}
                     spellCheck={false}
                     className="target"
                     rows={4}
                     placeholder={t("Digite sua tradução…")}
                     value={row.target || ""}
-                    onChange={(e) => edit({ target: e.target.value })}
+                    onChange={(e) => edit({ target: e.target.value },e.currentTarget,(e.nativeEvent as InputEvent).inputType)}
                   />
                   <Spelling spell={spell} text={row.target||""} save={target=>edit({target})}/>
                   <label className="flex gap-2 items-center">
@@ -1234,7 +1268,7 @@ function App() {
           language={languageName(p.language)}
           saved={failedCount ? "Alterações sem salvar" : saved}
           close={() => show("")}
-          save={(target) => edit({ target })}
+          save={(target,field,kind) => edit({ target },field,kind)}
         />
       ) : (
         (modal || busy || !ready) && (
@@ -1961,6 +1995,7 @@ function App() {
                         )}
                       </small>
                     )}
+                    {voiceCount>0 && <p>{t("Dubladas")} · {voiceCount}</p>}
                     <ExportChecks p={p} lines={readyLines} jump={jump}/>
                     <p>
                       {readyLines.length} {t("traduções prontas ·")}{" "}
@@ -1971,7 +2006,7 @@ function App() {
                     </p>
                     <button
                       className="primary"
-                      disabled={!readyLines.length || !validPlugin(pluginName)}
+                      disabled={(!readyLines.length && !voiceCount && !Object.keys(p.images||{}).length) || !validPlugin(pluginName)}
                       onClick={() =>
                         task("Gerando ZIP…", async () => {
                           if (
@@ -1980,7 +2015,7 @@ function App() {
                                 "-" +
                                 languageFile(p.language) +
                                 ".zip",
-                              mod(p, pluginName),
+                              mod(p, pluginName), p.id, pluginName,
                             )
                           ) {
                             show("");
@@ -2026,7 +2061,7 @@ function App() {
                       />
                     </label>
                     <button
-                      disabled={!readyLines.length || !releaseRepo}
+                      disabled={(!readyLines.length && !voiceCount && !Object.keys(p.images||{}).length) || !releaseRepo}
                       onClick={() =>
                         task("Consultando versões…", async () => {
                           setPreviewRelease(undefined);
@@ -2067,7 +2102,7 @@ function App() {
                                 repo: releaseRepo,
                                 expected: previewRelease,
                                 pluginName,
-                                body: encode(mod(p, pluginName)),
+                                project:p.id, body: encode(mod(p, pluginName)),
                               });
                               localStorage["release." + p.id] = releaseRepo;
                               await Promise.all([snapshot(key,table),snapshot(p.id,table)]).catch(()=>setError(t("ZIP salvo sem histórico local.")));

@@ -8,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.3")]
+[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.4")]
 public class Ascenso : BaseUnityPlugin {
     static Dictionary<string,string> translations;
     static DynamicText counters;
@@ -37,6 +37,7 @@ public class Ascenso : BaseUnityPlugin {
         LoadTranslations();
         if(capture) InvokeRepeating("Flush",5f,5f);
         var harmony = new Harmony("ascenso.whiteknuckle");
+        try { Voices.Start(directory,harmony); } catch(Exception e) { Logger.LogWarning("Voice: "+e.Message); }
         try { TranslatedImages.Start(directory,harmony); } catch(Exception e) { Logger.LogWarning("Images: "+e.Message); }
         foreach (var type in new [] { typeof(TMP_Text),typeof(Text) }) {
             harmony.Patch(AccessTools.PropertySetter(type,"text"),prefix:new HarmonyMethod(typeof(Ascenso),"Replace"));

@@ -72,7 +72,7 @@ export function Focus({
   glossary:string;
   suggestions: React.ReactNode;
   language: string;
-  save: (v: string) => void;
+  save: (v: string, field?: HTMLTextAreaElement, kind?:string) => void;
   close: () => void;
   saved: string;
 }) {
@@ -130,7 +130,10 @@ export function Focus({
       <div className="focusColumns">
         <div>
           <div className="focusBar">
-            <h4>{t("Original")}</h4>
+            <div className="flex flex-wrap items-center gap-x-3">
+              <h4>{t("Original")}</h4>
+              <small>{row.source.length} {t("caracteres")}</small>
+            </div>
             <OriginalActions lineLog={lineLog}
               sideBySide
               source={row.source}
@@ -155,11 +158,12 @@ export function Focus({
           </div>
           <textarea
             spellCheck={false}
+            data-translation=""
             ref={editor}
             aria-label={t("Tradução")}
             placeholder={t("Digite sua tradução…")}
             value={row.target || ""}
-            onChange={(e) => save(e.target.value)}
+            onChange={(e) => save(e.target.value,e.currentTarget,(e.nativeEvent as InputEvent).inputType)}
           />
           <Spelling spell={spell} text={row.target||""} save={save}/>
         </div>

@@ -122,7 +122,7 @@ fn plugin(name: &str) -> Result<Vec<u8>> {
     dll[i + n + 8..i + 88].fill(0);
     Ok(dll)
 }
-fn put(path: &Path, data: &[u8]) -> Result<()> {
+pub(super) fn put(path: &Path, data: &[u8]) -> Result<()> {
     let mut file = tempfile::NamedTempFile::new_in(path.parent().unwrap()).map_err(err)?;
     file.write_all(data).map_err(err)?;
     file.persist(path).map_err(err)?;
@@ -241,19 +241,20 @@ pub async fn game(
     body: Option<String>,
     fonts: Option<String>,
     images: Option<String>,
+    project: Option<String>,
 ) -> Result<String> {
     let active = running();
     match action.as_str() {
         "status" => Ok(if active { "running" } else { "closed" }.into()),
         "folder" => Ok(root(&app, true)?.display().to_string()),
-        "apply" => install_pack(
+        "apply" => {let selected = install_pack(
             &root(&app, false)?,
             name.as_deref().ok_or("Plugin")?,
             body.as_deref().ok_or("JSON")?,
             active,
             fonts.as_deref().unwrap_or("{}"),
             images.as_deref().unwrap_or("{}"),
-        ),
+        )?; if let Some(id)=project {voice::apply(&app,&id,&root(&app,false)?.join("BepInEx/plugins").join(&selected),active)?;} Ok(selected)},
         "play" if !active => {
             #[cfg(windows)]
             let mut cmd = Command::new("explorer.exe");

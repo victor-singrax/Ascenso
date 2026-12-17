@@ -21,7 +21,7 @@ fn next_version(tags: impl Iterator<Item = String>) -> Result<String> {
 }
 
 #[tauri::command]
-pub async fn release(repo: String, expected: Option<Value>, body: Option<String>, plugin_name: Option<String>, changes: Option<[usize;3]>) -> Result<Value> {
+pub async fn release(app:tauri::AppHandle, project:Option<String>, repo: String, expected: Option<Value>, body: Option<String>, plugin_name: Option<String>, changes: Option<[usize;3]>) -> Result<Value> {
     if repo.is_empty()
         || repo.len() > 100
         || repo.starts_with('.')
@@ -71,7 +71,7 @@ pub async fn release(repo: String, expected: Option<Value>, body: Option<String>
         return Err("Invalid plugin name".into());
     }
     let file = format!("{name}-{version}.zip");
-    fs::write(dir.path().join(&file), STANDARD.decode(data).map_err(err)?).map_err(err)?;
+    voice::package(&app,project.as_deref().ok_or("Project")?,&dir.path().join(&file),name,STANDARD.decode(data).map_err(err)?)?;
     let out = tool("gh")?
         .current_dir(dir.path())
         .args([

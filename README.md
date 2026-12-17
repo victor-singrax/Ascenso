@@ -18,13 +18,28 @@ These four clips show two crops of the same recording, kept in sync. When the ga
 2. **Play** — Launch the game from Ascenso and open the screen you want to translate.
 3. **Live** — Turn on **Live** and edit a translation. One second after you stop typing, Ascenso sends the change to the game and the plugin refreshes matching text on screen.
 
-Live works with text edits. Changing fonts or images requires a restart. When you're ready to share your translation, **Export mod** creates a standalone ZIP that players can use without Ascenso.
+Live works with text edits. Changing fonts, images or voice recordings requires a restart. When you're ready to share your translation, **Export mod** creates a standalone ZIP that players can use without Ascenso.
 
 [Setup and test plugin details](#testing-translations-in-white-knuckle) · [Export a playable mod](#exporting-a-playable-mod)
 
 [![Translation editor in Ocean with a preserved numeric placeholder](docs/editor.png)](docs/editor.png)
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
+
+## What’s new in 0.9.4
+
+### Voice-over for White Knuckle
+
+Open **Tools → Voice-over** or click the microphone on a linked translation. Search 595 clips by name or dialogue, listen to the original and download it as WAV. Import a 16-bit PCM WAV and compare both recordings using the shared preview volume slider.
+
+**Keep a separate copy of your recordings.** They stay on this computer and are excluded from project backups and automatic GitHub sync. Both **Apply** and **Export mod** include every imported recording for the project, even when its subtitle is marked for review.
+
+Voice replacement is experimental. Original playback requires matching game files. In-game replacement has not yet been verified in a running game.
+
+### Editing improvements
+
+- Undo with **Ctrl+Z** and redo with **Ctrl+Y** or **Ctrl+Shift+Z**. Autosave and switching between the editor and Focus mode preserve undo history for the session.
+- Compare original and translated character counts in both editor views, the voice-over panel and copied line logs.
 
 ## What’s new in 0.9.3
 
@@ -39,7 +54,7 @@ Live works with text edits. Changing fonts or images requires a restart. When yo
 - **[Live diagnostics](#testing-translations-in-white-knuckle)** catches text the test plugin couldn’t replace. Jump to its entry or add it to your catalog while the game is open.
 - **[Editor and export checks](#editor-shortcuts-and-checks)** bring back your last session, highlight glossary terms and flag potential problems before you share a ZIP.
 
-## Upgrading to 0.9.3
+## Upgrading to 0.9.4
 
 Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to install the updated test plugin. Click **Sync now** to generate the localized progress report in a linked repository.
 
@@ -92,9 +107,12 @@ Click any screenshot to open the full-size image. You can change the theme under
 Open **Tools** in the sidebar. History and Font preview are also available above the translation.
 
 - **History** restores a saved translation for the selected entry. Consecutive edits to the same translation share a 30-second history window. Local autosave still runs one second after you stop typing. Restores and batch edits create separate checkpoints.
+- **Undo and redo** in the translation field with Ctrl+Z and Ctrl+Shift+Z or Ctrl+Y. Both editor views share up to 100 steps per line for the last 100 edited lines in this session. A one-second pause starts a new typing group. Autosave preserves these steps.
 - **Consistency** flags differences between repeated originals, short translated terms and glossary rules. Enter one rule per line, such as `Perk = Vantagem`. Review matches in context.
 - **Spelling** checks the editor, focus mode or the entire project using offline dictionaries. Turn it on per project and choose Brazilian or European Portuguese, American or British English, Spanish, French, German or Italian. Click a word for suggestions or ignore it for that language.
 - **Find and replace** previews changes across categories and protects tags and variables. Uncheck unwanted changes before applying. Undo is available for the last batch during this session while those entries remain unchanged.
+- **Voice-over** opens the audio library. For linked lines, click the microphone in the editor. Play or download the original, then import a 16-bit PCM WAV (mono or stereo, 8–96 kHz, up to 128 MiB). Close the game and click **Apply** to test. The plugin uses replacement clips at playback and keeps the original subtitle IDs. Audio matching is experimental and checks the installed game bank before decoding.
+- **Local recordings** are stored per project in the app data folder under `voices`. They stay out of automatic GitHub sync and project backups. Keep your source recordings separately. Both local ZIP exports and published mod releases include all imported recordings, even if a subtitle is under review. Restore the original before exporting to exclude a recording.
 - **Game images** lets you search for a card such as Final Girl, download its original PNG and import an edited PNG of the same dimensions (up to 8 MiB). Compare both previews or restore the original. Close the game and click **Apply** to test. Replacements travel with the project, including GitHub sync, and ship in the exported ZIP. Packed Unity textures are experimental and may change between game versions.
 - **Font preview** reads local game font atlases. Try text sizes, widths, line breaks and colors without changing the translation. The preview approximates Unity rendering.
 - **In-game clipping** reads the latest test session. Apply the updated test plugin with the game closed, visit translated screens and refresh the report. It flags possible overflow, and cannot detect all overlaps. Exported mods omit these checks.

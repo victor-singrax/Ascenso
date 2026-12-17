@@ -1,3 +1,5 @@
+import { Voices } from "./Voices";
+import { Mic } from "lucide-react";
 import { Images } from "./Images";
 import { Images as ImagesIcon } from "lucide-react";
 import {Diff} from "./Workflow";
@@ -32,6 +34,7 @@ const tabs = [
   "Backups",
   "Atualizações",
   "Imagens do jogo",
+  "Dublagem",
 ];
 const icons = [
   Clock,
@@ -44,6 +47,7 @@ const icons = [
   Archive,
   Download,
   ImagesIcon,
+  Mic,
 ];
 type Edit = [number, string, string];
 type Item = { line: Line; before: string; after: string };
@@ -316,6 +320,7 @@ export function Review({
             <h2>{t(tabs[tab])}</h2>
             {error && <div className="gold">{error}</div>}
             {waiting && <small>{t("Verificando…")}</small>}
+            {tab === 10 && <Voices p={p} row={row}/>}
             {tab === 9 && <Images images={p.images} save={setImages}/> }
             {tab === 0 && (
               <>
