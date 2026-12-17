@@ -11,8 +11,10 @@ public sealed class DynamicText {
     readonly Dictionary<char,List<Rule>> byFirst = new Dictionary<char,List<Rule>>();
     static readonly Regex Slot = new Regex(@"\{([0-9]+|runRoaches)\}");
     const string Number = @"[-+−]?\d+(?:[.,:’'\u00a0\u202f ]\d+)*";
-    const string Clock = @"(?:D:\d+ )?H:\d+ M:\d+ S:\d+(?:[.,]\d+)?";
+    const string Clock = @"(?:(?:D:\d+ )?H:\d+ )?M:\d+ S:\d+(?:[.,]\d+)?";
+    readonly Dictionary<string,string> texts;
     public DynamicText(Dictionary<string,string> entries) {
+        texts=entries;
         foreach(var entry in entries) {
             var slots=Slot.Matches(entry.Key);
             if(slots.Count==0 || slots.Count>6 || entry.Key.Length>512) continue;
@@ -43,6 +45,50 @@ public sealed class DynamicText {
     public bool TryTranslate(string input,out string output) {
         output=input;
         if(string.IsNullOrEmpty(input)||input.Length>1024) return false;
+        if (TryRule(input,out output)) return true;
+        // Leaderboard details may include a date, a trailing newline, or only some fields.
+        if (input.StartsWith("<color=red><size=24>Score: ",StringComparison.Ordinal) &&
+            input.Contains("\n")) {
+            var lines=input.Split('\n');
+            bool changed=false;
+            if(lines.Length>=4) {
+                string summary=string.Join("\n",lines,0,4), translated;
+                if(TryRule(summary,out translated)) {
+                    output=translated+input.Substring(summary.Length);
+                    if(lines.Length>4 && lines[4].StartsWith("Date: ",StringComparison.Ordinal)) {
+                        string date;
+                        if(TryRule(lines[4]+"\n",out date))
+                            output=translated+"\n"+date.TrimEnd('\n')+input.Substring(summary.Length+1+lines[4].Length);
+                    }
+                    return true;
+                }
+            }
+            for(int i=0;i<lines.Length;i++) {
+                string line=lines[i], value;
+                if(TryRule(line+"\n",out value) || TryRule(line,out value)) {
+                    lines[i]=value.TrimEnd('\n');
+                    changed=true;
+                }
+            }
+            if(changed) { output=string.Join("\n",lines); return true; }
+        }
+        const string locked="<size=20>REDACTED</size>\n<color=grey>";
+        if(input.StartsWith(locked,StringComparison.Ordinal) && input.EndsWith("</color>",StringComparison.Ordinal)
+            && input.Length>=locked.Length+8) {
+            string hint=input.Substring(locked.Length,input.Length-locked.Length-8), label, detail;
+            if(!texts.TryGetValue("REDACTED",out label)) {
+                if(texts.TryGetValue("[REDACTED]",out label)) label=label.Trim('[',']');
+                else label="REDACTED";
+            }
+            if(!texts.TryGetValue(hint,out detail) && !TryRule(hint,out detail)) detail=hint;
+            output="<size=20>"+label+"</size>\n<color=grey>"+detail+"</color>";
+            return output!=input;
+        }
+        return false;
+    }
+    bool TryRule(string input,out string output) {
+        output=input;
+        if(input.Length==0) return false;
         char first=input[0];
         if(char.IsDigit(first)||first=='-'||first=='+'||first=='−') first='\0';
         List<Rule> rules;

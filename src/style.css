@@ -787,3 +787,9 @@ nav button small {
   flex: none;
   font-variant-numeric: tabular-nums;
 }
+.similar {margin:8px 0;color:var(--accent);font-size:13px;min-width:0}
+.similar summary {cursor:pointer}
+.similar>div {max-height:180px;overflow:auto;margin-top:6px}
+.similar button {display:flex;flex-direction:column;align-items:start;width:100%;height:auto;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:8px;margin-bottom:4px;color:var(--text)}
+.similar button>* {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggestNext {display:flex;max-width:100%;width:100%;gap:10px;justify-content:start;margin-top:10px;font-size:13px}.suggestNext strong{color:var(--accent);white-space:nowrap}.suggestNext span{min-width:0}

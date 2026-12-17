@@ -21,7 +21,7 @@ fn next_version(tags: impl Iterator<Item = String>) -> Result<String> {
 }
 
 #[tauri::command]
-pub async fn release(repo: String, expected: Option<Value>, body: Option<String>) -> Result<Value> {
+pub async fn release(repo: String, expected: Option<Value>, body: Option<String>, plugin_name: Option<String>) -> Result<Value> {
     if repo.is_empty()
         || repo.len() > 100
         || repo.starts_with('.')
@@ -66,7 +66,11 @@ pub async fn release(repo: String, expected: Option<Value>, body: Option<String>
         return Err("A conta, o destino ou a versão mudou. Confira a versão novamente.".into());
     }
     let dir = tempfile::tempdir().map_err(err)?;
-    let file = format!("Ascenso-{version}.zip");
+    let name = plugin_name.as_deref().unwrap_or("Ascenso");
+    if name.len()>80 || !name.starts_with(char::is_alphanumeric) || name.contains(['/', '\\', ':', '\0', '#', '\n', '\r']) {
+        return Err("Invalid plugin name".into());
+    }
+    let file = format!("{name}-{version}.zip");
     fs::write(dir.path().join(&file), STANDARD.decode(data).map_err(err)?).map_err(err)?;
     let out = tool("gh")?
         .current_dir(dir.path())
@@ -78,7 +82,7 @@ pub async fn release(repo: String, expected: Option<Value>, body: Option<String>
             "--repo",
             &full,
             "--title",
-            &format!("Ascenso {version}"),
+            &format!("{name} {version}"),
             "--notes",
             "White Knuckle • Requires BepInEx 5. Extract the ZIP into the game folder.",
         ])

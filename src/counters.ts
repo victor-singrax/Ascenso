@@ -1,5 +1,11 @@
 import type { Line } from "./model";
 const examples = new Map([
+  ["<color=grey>BANK 50 ROACHES</color>\n<color=grey>30/60</color>",
+   "<color=grey>BANK {0} ROACHES</color>\n<color=grey>{1}/{2}</color>"],
+  ["2 DEATHS - 1/2 SCORE", "{0} DEATHS - {1}/{2} SCORE"],
+  ["Shimmer Color\n<color=grey>Standard (1/9)", "Shimmer Color\n<color=grey>Standard ({0}/{1})"],
+  ["<color=red><size=24>Score: 6969</size></color>\n<color=yellow>Distance: 100.62m</color>\nRun Playtime: 69:69:69:69\nSpeed: 69m/s",
+   "<color=red><size=24>Score: {0}</size></color>\n<color=yellow>Distance: {1}m</color>\nRun Playtime: {2}\nSpeed: {3}m/s"],
   ["Page 1/3", "Page {0}/{1}"],
   ["Material: 0/5", "Material: {0}/{1}"],
   ["Cost:3 Bank:0", "Cost:{0} Bank:{1}"],
@@ -52,7 +58,8 @@ export function convert(l: Line): Line {
         next.target = l.target.trimEnd().replace(/0$/, "{0}") + units(s);
       if (units(s) === " Meters") next.review = true;
     } else {
-      const digits = /\d{2}:\d{2}|\d+/g;
+      // Match sample values only outside formatting tags (e.g. size=24).
+      const digits = /\d+(?:[.,:]\d+)*(?![0-9]|[^<>\n]*>)/g;
       const tokens = s.match(digits) ?? [];
       let i = 0;
       if (JSON.stringify(tokens) === JSON.stringify(l.target.match(digits)))

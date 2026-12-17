@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SaveQueue} from '../src/saveQueue.ts';
+test('debounce per project and flush pending edits',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const queue=new SaveQueue(), writes=[];
+  const edit=(key,v)=>queue.schedule(key,async()=>{writes.push(v)});
+  edit('A',1);
+  edit('B',2);
+  t.mock.timers.tick(900);
+  edit('A',3);
+  t.mock.timers.tick(999);
+  await Promise.resolve();
+  assert.deepEqual(writes,[2]);
+  t.mock.timers.tick(1);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(writes,[2,3]);
+  edit('A',4);
+  await queue.flush();
+  assert.deepEqual(writes,[2,3,4]);
+  t.mock.timers.tick(2000);
+  await queue.flush();
+  assert.deepEqual(writes,[2,3,4]);
+});

@@ -20,7 +20,11 @@ I built Ascenso because I wanted an easier way to translate White Knuckle into B
 
 ## Editing long lines
 
-Choose **Focus mode** to place the original on the left and your translation on the right. Changes save as you type. Press **Esc** to return. For formatted lines, copy the original first and translate only the words. Keep tags such as `<size=24>` and `</size>` and placeholders such as `{0}` intact. The editor flags missing or extra codes and changes to tag order.
+Choose **Focus mode** to place the original on the left and your translation on the right. Local autosave waits one second after you stop typing. Press **Esc** to return. For formatted lines, copy the original first and translate only the words. Keep tags such as `<size=24>` and `</size>` and placeholders such as `{0}` intact. The editor flags missing or extra codes and changes to tag order.
+
+## Similar entries
+
+Ascenso suggests entries with at least 70% text similarity, ignoring formatting tags and placeholders. Open a suggestion to translate it separately. Each entry keeps its own translation and review status.
 
 ## Live counters
 
@@ -55,11 +59,11 @@ Each repository stores a compressed snapshot at `ascenso.json.gz`. The current c
 
 ## Exporting a playable mod
 
-Choose **Export mod** to build a ZIP containing the Ascenso plugin and ready translations. Install BepInEx 5 for White Knuckle and extract the mod ZIP into the game folder. On Linux, verify that BepInEx loads under Proton. Use one translation pack at a time. WKTranslator is not required.
+Choose **Export mod** and enter a plugin name to build a ZIP containing the plugin and ready translations. If you rename an installed plugin, remove its old folder before installing the new one. Install BepInEx 5 for White Knuckle and extract the mod ZIP into the game folder. On Linux, verify that BepInEx loads under Proton. Use one translation pack at a time. WKTranslator is not required.
 
-The experimental plugin handles exact strings and numeric templates in Unity UI and TextMeshPro. It does not add fonts or translate images. Test menus, special characters and subtitles in game before distributing a pack.
+The experimental plugin handles exact strings and numeric templates in Unity UI and TextMeshPro. For compatible static TextMeshPro fonts, it builds missing Portuguese accents in memory from the original letters. Rho and Rho Glow reuse the unaccented symbols. Some small fonts may show faint marks. Images remain unchanged. Test menus, special characters and subtitles in game before distributing a pack.
 
-To collect missing text, start the game with the plugin installed, close it, then set `Capture = true` in `BepInEx/config/ascenso.whiteknuckle.cfg`. Play again and import `BepInEx/plugins/Ascenso/capture.jsonl` through **Texts**. Review captures for personal information and disable capture when finished.
+To collect missing text, start the game with the plugin installed, close it, then set `Capture = true` in `BepInEx/config/ascenso.whiteknuckle.cfg`. Play again and import `BepInEx/plugins/<plugin name>/capture.jsonl` through **Texts**. Review captures for personal information and disable capture when finished.
 
 To publish a mod, choose an existing repository with at least one commit under **GitHub Releases**. Check its visibility and the suggested version before publishing. A separate public distribution repository lets you keep your working project private. The first suggested version is `v1.0.0`. Subsequent releases increment the patch number of the highest stable three-part version found in tags and releases.
 

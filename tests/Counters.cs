@@ -29,6 +29,19 @@ class CounterTest {
         Expect(map,"Material: 8/12","De 12, tenho 8");
         Expect(map,"4 Items","4 itens");
         Expect(map,"BANK: 91","BANCO: 91");
+        const string color="Shimmer Color\n<color=grey>Blue And Pink ({0}/{1})";
+        const string locked="<size=20>REDACTED</size>\n<color=grey>";
+        const string score="<color=red><size=24>Score: {0}</size></color>\n<color=yellow>Distance: {1}m</color>\nRun Playtime: {2}\nSpeed: {3}m/s";
+        map=new DynamicText(new Dictionary<string,string>{
+            {color,"Cor ({0}/{1})"}, {"[REDACTED]","[CENSURADO]"}, {"LOCKED","BLOQUEADO"},
+            {locked+"Progress: {0}/{1} Used</color>","Progresso: {0}/{1}"},
+            {score,"Resumo: {0} {1} {2} {3}"},{"Date: {0}\n","Data: {0}\n"}
+        });
+        Expect(map,color.Replace("{0}","8").Replace("{1}","9"),"Cor (8/9)");
+        Expect(map,locked+"LOCKED</color>","<size=20>CENSURADO</size>\n<color=grey>BLOQUEADO</color>");
+        Expect(map,locked+"Progress: 3/10 Used</color>","Progresso: 3/10");
+        Expect(map,score.Replace("{0}","1,234").Replace("{1}","57.2").Replace("{2}","M:2 S:9.7").Replace("{3}","3.7")+"\nDate: 12/16/2026\n",
+            "Resumo: 1,234 57.2 M:2 S:9.7 3.7\nData: 12/16/2026\n");
         if(args.Length>0) {
           var all=new Dictionary<string,string>();
           foreach(var line in File.ReadAllLines(args[0])) {
@@ -37,7 +50,7 @@ class CounterTest {
           }
           var batch=new DynamicText(all);
           foreach(var s in all.Keys) {
-             string input=s.Replace("{0}","53").Replace("{1}","209").Replace("{runRoaches}","87");
+             string input=s.Replace("{0}","53").Replace("{1}","209").Replace("{2}","17").Replace("{3}","81").Replace("{runRoaches}","87");
              Expect(batch,input,"PT "+input);
           }
         }

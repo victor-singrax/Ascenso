@@ -17,9 +17,10 @@ The desktop binary is in `src-tauri/target/release`. Copy it into a clean distri
 Vite embeds the included Ascenso.dll. To rebuild it from Ascenso.cs, set CORE to your BepInEx 5.4.23.4 core directory and MANAGED to your local White Knuckle_Data/Managed folder. With the Mono C# compiler installed, run the following in Bash.
 
 ```sh
-mcs -target:library -out:Ascenso.dll Ascenso.cs DynamicText.cs \
+mcs -target:library -out:Ascenso.dll Ascenso.cs DynamicText.cs Accents.cs \
   -r:"$CORE/BepInEx.dll" -r:"$CORE/0Harmony.dll" \
   -r:"$MANAGED/UnityEngine.CoreModule.dll" -r:"$MANAGED/UnityEngine.UI.dll" \
+  -r:"$MANAGED/UnityEngine.TextCoreFontEngineModule.dll" -r:"$MANAGED/UnityEngine.TextRenderingModule.dll" \
   -r:"$MANAGED/Unity.TextMeshPro.dll" -r:"$MANAGED/Newtonsoft.Json.dll" \
   -r:"$MANAGED/netstandard.dll" -r:"$MANAGED/UnityEngine.dll"
 

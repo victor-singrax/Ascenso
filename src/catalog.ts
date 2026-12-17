@@ -1,3 +1,4 @@
+import { area } from "./areas";
 import rules from "../catalog.json";
 import type { Line } from "./model";
 
@@ -40,7 +41,15 @@ export function playerLine(line: Line) {
   visibility.set(line, allowed);
   return allowed;
 }
+const origins = new WeakMap<Line, string>();
 export function origin(line: Line) {
+  const cached = origins.get(line);
+  if (cached) return cached;
+  const name = area(sourceGroup(line), line.source);
+  origins.set(line, name);
+  return name;
+}
+function sourceGroup(line: Line) {
   if (line.key.startsWith("ui/literal/") || line.group === "Código · conferir")
     return (
       literalGroups[
@@ -54,11 +63,13 @@ export function origin(line: Line) {
   return Object.hasOwn(labels, line.group) ? labels[line.group] : line.group;
 }
 const ui = [
+  "Créditos",
   "Menu e progresso",
   "Configurações",
   "Controles",
   "Pausa e partida",
-  "Interface e tutoriais",
+  "Interface",
+  "Tutoriais",
   "Controles e interface",
   "Avisos",
   "Interface • avisos",
@@ -117,7 +128,8 @@ const priority = [
   "Configurações",
   "Controles",
   "Pausa e partida",
-  "Interface e tutoriais",
+  "Interface",
+  "Tutoriais",
   "Objetivos",
   "Dicas",
   "Avisos",
