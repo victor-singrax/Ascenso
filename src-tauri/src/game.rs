@@ -1,0 +1,252 @@
+use super::*;
+use std::path::Path;
+const EXE: &str = "White Knuckle.exe";
+fn valid(dir: &Path) -> bool {
+    dir.join(EXE).is_file() && dir.join("White Knuckle_Data").is_dir()
+}
+fn root(app: &tauri::AppHandle, pick: bool) -> Result<PathBuf> {
+    let config = app
+        .path()
+        .app_data_dir()
+        .map_err(err)?
+        .join("game-path.txt");
+    if !pick {
+        if let Ok(s) = fs::read_to_string(&config) {
+            let d = PathBuf::from(s);
+            if valid(&d) {
+                return Ok(d);
+            }
+        }
+        for (var, rel) in [
+            ("HOME", ".local/share/Steam"),
+            ("HOME", ".steam/steam"),
+            ("HOME", ".var/app/com.valvesoftware.Steam/data/Steam"),
+            ("ProgramFiles(x86)", "Steam"),
+            ("ProgramFiles", "Steam"),
+        ] {
+            if let Some(base) = std::env::var_os(var) {
+                let d = PathBuf::from(base)
+                    .join(rel)
+                    .join("steamapps/common/White Knuckle");
+                if valid(&d) {
+                    return Ok(d);
+                }
+            }
+        }
+    }
+    let mut d = rfd::FileDialog::new()
+        .set_title("White Knuckle")
+        .pick_folder()
+        .ok_or("Cancelado")?;
+    if d.ends_with("White Knuckle_Data") {
+        d.pop();
+    }
+    if !valid(&d) {
+        return Err("Selecione a pasta de White Knuckle.".into());
+    }
+    fs::write(config, d.to_string_lossy().as_bytes()).map_err(err)?;
+    Ok(d)
+}
+#[cfg(target_os = "linux")]
+fn running() -> bool {
+    fs::read_dir("/proc")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .any(|entry| {
+            if !entry
+                .file_name()
+                .to_string_lossy()
+                .bytes()
+                .all(|c| c.is_ascii_digit())
+            {
+                return false;
+            }
+            let p = entry.path();
+            if fs::read_to_string(p.join("comm"))
+                .unwrap_or_default()
+                .trim()
+                .eq_ignore_ascii_case("White Knuckle.e")
+            {
+                return true;
+            }
+            let cmd = fs::read(p.join("cmdline")).unwrap_or_default();
+            let arg = cmd.split(|&c| c == 0).next().unwrap_or_default();
+            String::from_utf8_lossy(arg)
+                .rsplit(['/', '\\'])
+                .next()
+                .is_some_and(|n| n.eq_ignore_ascii_case(EXE))
+        })
+}
+#[cfg(windows)]
+fn running() -> bool {
+    use std::os::windows::process::CommandExt;
+    Command::new("tasklist.exe")
+        .args(["/FI", "IMAGENAME eq White Knuckle.exe", "/NH", "/FO", "CSV"])
+        .creation_flags(0x08000000)
+        .output()
+        .is_ok_and(|v| {
+            String::from_utf8_lossy(&v.stdout)
+                .to_lowercase()
+                .contains("white knuckle.exe")
+        })
+}
+fn plugin(name: &str) -> Result<Vec<u8>> {
+    if name.len() > 80
+        || !name.starts_with(char::is_alphanumeric)
+        || name.ends_with([' ', '.'])
+        || !name
+            .chars()
+            .all(|c| c.is_alphanumeric() || " _.-".contains(c))
+    {
+        return Err("Nome de plugin inválido".into());
+    }
+    let mut dll = include_bytes!("../../Ascenso.Test.dll").to_vec();
+    let marker = format!("{:_<80}", "PLUGIN_NAME");
+    let i = dll
+        .windows(80)
+        .position(|s| s == marker.as_bytes())
+        .ok_or("Invalid plugin template")?;
+    let n = name.len();
+    dll[i - 25] = 32 + n as u8;
+    dll[i - 1] = n as u8;
+    dll[i..i + n].copy_from_slice(name.as_bytes());
+    dll.copy_within(i + 80..i + 88, i + n);
+    dll[i + n + 8..i + 88].fill(0);
+    Ok(dll)
+}
+fn put(path: &Path, data: &[u8]) -> Result<()> {
+    let mut file = tempfile::NamedTempFile::new_in(path.parent().unwrap()).map_err(err)?;
+    file.write_all(data).map_err(err)?;
+    file.persist(path).map_err(err)?;
+    Ok(())
+}
+fn install(root: &Path, name: &str, body: &str, active: bool) -> Result<String> {
+    let dll = plugin(name)?;
+    let _: std::collections::HashMap<String, String> = serde_json::from_str(body).map_err(err)?;
+    let bep = root.join("BepInEx");
+    if !bep.join("core/BepInEx.dll").is_file() {
+        return Err("Instale o BepInEx 5 na pasta do jogo.".into());
+    }
+    let plugins = bep.join("plugins");
+    fs::create_dir_all(&plugins).map_err(err)?;
+    let mut selected = name.to_string();
+    let mut found = false;
+    for entry in fs::read_dir(&plugins).map_err(err)?.flatten() {
+        let path = entry.path();
+        let n = entry.file_name().to_string_lossy().into_owned();
+        if !path.is_dir() {
+            continue;
+        }
+        if let Ok(bytes) = fs::read(path.join(format!("{n}.dll"))) {
+            if bytes.windows(20).any(|s| s == b"ascenso.whiteknuckle") {
+                if found {
+                    return Err("Há mais de um plugin Ascenso instalado.".into());
+                }
+                found = true;
+                selected = n;
+            }
+        }
+    }
+    let dir = plugins.join(&selected);
+    if dir.is_symlink() || (!found && dir.exists()) {
+        return Err("A pasta do plugin já está em uso.".into());
+    }
+    let bin = dir.join(format!("{selected}.dll"));
+    let json = dir.join("translations.json");
+    let data = if selected == name {
+        dll
+    } else {
+        plugin(&selected)?
+    };
+    if fs::read(&bin).ok().as_ref() != Some(&data) {
+        if active {
+            return Err("Feche o jogo para atualizar o plugin uma vez.".into());
+        }
+        fs::create_dir_all(&dir).map_err(err)?;
+        if let Ok(old) = fs::read(&bin) {
+            put(&dir.join("plugin.bak"), &old)?;
+        }
+        put(&bin, &data)?;
+    }
+    if let Ok(old) = fs::read(&json) {
+        if old == body.as_bytes() {
+            return Ok(selected);
+        }
+        put(&dir.join("translations.json.bak"), &old)?;
+    }
+    put(&json, body.as_bytes())?;
+    Ok(selected)
+}
+#[tauri::command]
+pub async fn game(
+    app: tauri::AppHandle,
+    action: String,
+    name: Option<String>,
+    body: Option<String>,
+) -> Result<String> {
+    let active = running();
+    match action.as_str() {
+        "status" => Ok(if active { "running" } else { "closed" }.into()),
+        "folder" => Ok(root(&app, true)?.display().to_string()),
+        "apply" => install(
+            &root(&app, false)?,
+            name.as_deref().ok_or("Plugin")?,
+            body.as_deref().ok_or("JSON")?,
+            active,
+        ),
+        "play" if !active => {
+            #[cfg(windows)]
+            let mut cmd = Command::new("explorer.exe");
+            #[cfg(target_os = "linux")]
+            let mut cmd = Command::new("xdg-open");
+            cmd.arg("steam://rungameid/3195790").spawn().map_err(err)?;
+            Ok(String::new())
+        }
+        "stop" if active => {
+            let plugins = root(&app, false)?.join("BepInEx/plugins");
+            for entry in fs::read_dir(plugins).map_err(err)?.flatten() {
+                let n = entry.file_name().to_string_lossy().into_owned();
+                if !entry.path().is_symlink()
+                    && plugin(&n).is_ok_and(|dll| {
+                        fs::read(entry.path().join(format!("{n}.dll"))).ok() == Some(dll)
+                    })
+                {
+                    put(&entry.path().join("ascenso.quit"), b"quit")?;
+                    return Ok(String::new());
+                }
+            }
+            Err("Feche o jogo e aplique o mod para ativar o botão Parar.".into())
+        }
+        _ => Err("O estado do jogo mudou.".into()),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn live() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let core = root.join("BepInEx/core");
+        fs::create_dir_all(&core).unwrap();
+        fs::write(core.join("BepInEx.dll"), []).unwrap();
+        assert!(install(root, "../x", "{}", false).is_err());
+        assert!(install(root, "Local", "{}", true).is_err());
+        install(root, "Local", "{}", false).unwrap();
+        assert_eq!(
+            install(root, "Other", r#"{"Play":"Jogar"}"#, true).unwrap(),
+            "Local"
+        );
+        let dir = root.join("BepInEx/plugins/Local");
+        assert_eq!(
+            fs::read_to_string(dir.join("translations.json.bak")).unwrap(),
+            "{}"
+        );
+        assert!(install(root, "Local", "bad", true).is_err());
+        assert_eq!(
+            fs::read_to_string(dir.join("translations.json")).unwrap(),
+            r#"{"Play":"Jogar"}"#
+        );
+    }
+}

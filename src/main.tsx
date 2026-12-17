@@ -1,3 +1,4 @@
+import { GameButtons } from "./GameButtons";
 import { validPlugin } from "./pluginName";
 import { SaveQueue } from "./saveQueue";
 import { Similar } from "./SimilarPanel";
@@ -834,6 +835,7 @@ function App() {
           <span className="ml-auto text-xs truncate">
             {t(failedCount ? "Alterações sem salvar" : saved)}
           </span>
+          {ready && <GameButtons key={p.id} p={p} notify={msg} fail={setError} />}
           <button
             className="icon"
             title={t("Aparência e idioma")}
@@ -1809,6 +1811,7 @@ function App() {
                 )}
                 {modal === "Exportar mod" && (
                   <>
+                    <button onClick={async()=>{try{const path=await invoke<string>("game",{action:"folder"});show("");msg(path)}catch(e){setError(String(e))}}}>{t("Selecionar pasta do jogo")}</button>
                     <label>
                       {t("Nome do plugin")}
                       <input
@@ -1866,7 +1869,7 @@ function App() {
                     </button>
                     <p>
                       {t(
-                        "Requer BepInEx 5. Extraia na pasta do jogo. O plugin experimental substitui textos exatos em Unity UI e TextMeshPro.",
+                        "Requer BepInEx 5. Extraia na pasta do jogo. O mod exportado carrega as traduções ao iniciar, sem Live ou controle de saída.",
                       )}{" "}
                     </p>
                     <button

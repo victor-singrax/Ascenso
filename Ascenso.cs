@@ -8,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.6.3")]
+[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.7.1")]
 public class Ascenso : BaseUnityPlugin {
     static Dictionary<string,string> translations;
     static DynamicText counters;
@@ -19,24 +19,19 @@ public class Ascenso : BaseUnityPlugin {
     static HashSet<string> pending = new HashSet<string>();
     static bool capture;
     string directory;
-    float nextFlush;
+
 
     void Awake() {
         directory = Path.GetDirectoryName(Info.Location);
         capture = Config.Bind("Editor","Capture",false,"Record unknown UI strings locally for translation").Value;
-        translations = JsonConvert.DeserializeObject<Dictionary<string,string>>(
-            File.ReadAllText(Path.Combine(directory,"translations.json")));
-        foreach(var pair in translations) {
-            string key=pair.Key.Trim();
-            if(key.Length==0 || key.Length>80 || key.IndexOfAny(new[]{'\n','<','{'})>=0) continue;
-            string previous;
-            if(labels.TryGetValue(key,out previous) && !String.Equals(previous,pair.Value,StringComparison.OrdinalIgnoreCase))
-                labels[key]=null;
-            else labels[key]=pair.Value;
-            localized.Add(pair.Value);
-            localized.Add(pair.Value.ToUpperInvariant());
-        }
-        counters = new DynamicText(translations);
+#if ASCENSO_TEST
+        try {
+            File.Delete(Path.Combine(directory,LiveWatcher.QuitFile));
+            watcher=new LiveWatcher(directory);
+        } catch(Exception e) { Logger.LogWarning("Live unavailable: "+e.Message); }
+#endif
+        LoadTranslations();
+        if(capture) InvokeRepeating("Flush",5f,5f);
         var harmony = new Harmony("ascenso.whiteknuckle");
         foreach (var type in new [] { typeof(TMP_Text),typeof(Text) }) {
             harmony.Patch(AccessTools.PropertySetter(type,"text"),prefix:new HarmonyMethod(typeof(Ascenso),"Replace"));
@@ -52,7 +47,53 @@ public class Ascenso : BaseUnityPlugin {
         Logger.LogInfo(Info.Metadata.Name + ": " + translations.Count + " entries");
     }
 
-    static void Replace(ref string __0) {
+#if ASCENSO_TEST
+    LiveWatcher watcher;
+    float due;
+    int attempts;
+    static bool applying;
+    class Display { public string source, rendered; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Component,Display> originals =
+        new System.Runtime.CompilerServices.ConditionalWeakTable<Component,Display>();
+#endif
+    void LoadTranslations() {
+        var path=Path.Combine(directory,"translations.json");
+
+        var map=JsonConvert.DeserializeObject<Dictionary<string,string>>(File.ReadAllText(path));
+        if(map==null || map.ContainsValue(null)) throw new InvalidDataException("Invalid translations");
+        var next=new DynamicText(map);
+        translations=map; counters=next;
+        labels.Clear(); localized.Clear();
+
+        foreach(var pair in translations) {
+            string key=pair.Key.Trim();
+            if(key.Length==0 || key.Length>80 || key.IndexOfAny(new[]{'\n','<','{'})>=0) continue;
+            string previous;
+            if(labels.TryGetValue(key,out previous) && !String.Equals(previous,pair.Value,StringComparison.OrdinalIgnoreCase))
+                labels[key]=null;
+            else labels[key]=pair.Value;
+            localized.Add(pair.Value);
+            localized.Add(pair.Value.ToUpperInvariant());
+        }
+
+    }
+#if ASCENSO_TEST
+    static void Replace(Component __instance, ref string __0) {
+        if(applying) return;
+        var source=__0;
+        Translate(ref __0);
+        Remember(__instance,source,__0);
+    }
+    static void Remember(Component component,string source,string rendered) {
+        Display old;
+        if(originals.TryGetValue(component,out old) && old.rendered==source && rendered==source) return;
+        originals.Remove(component);
+        if(source!=rendered) originals.Add(component,new Display {source=source, rendered=rendered});
+    }
+#else
+    static void Replace(ref string __0) { Translate(ref __0); }
+#endif
+    static void Translate(ref string __0) {
         if (string.IsNullOrWhiteSpace(__0) || __0.TrimStart().StartsWith("private void Update(",StringComparison.Ordinal)) return;
         string value;
         if (translations.TryGetValue(__0,out value) || counters.TryTranslate(__0,out value)) __0=value;
@@ -66,8 +107,16 @@ public class Ascenso : BaseUnityPlugin {
         if (tmp != null) Accents.Ensure(tmp.font);
         var legacy = __instance as Text;
         string before = tmp != null ? tmp.text : legacy != null ? legacy.text : null;
-        string after = before;
-        Replace(ref after);
+        string source=before;
+#if ASCENSO_TEST
+        Display old;
+        source=originals.TryGetValue(__instance,out old) && old.rendered==before ? old.source : before;
+#endif
+        string after=source;
+        Translate(ref after);
+#if ASCENSO_TEST
+        Remember(__instance,source,after);
+#endif
         if (after!=null && localized.Contains(after) && after.Length<=80 && after.IndexOfAny(new[]{'\n','<'})<0) {
             var ui=tmp as TextMeshProUGUI;
             if(ui!=null && !ui.enableAutoSizing && ui.fontSize>0) {
@@ -82,8 +131,13 @@ public class Ascenso : BaseUnityPlugin {
             }
         }
         if (before == after) return;
-        if (tmp != null) tmp.text = after;
-        else legacy.text = after;
+#if ASCENSO_TEST
+        applying=true;
+        try { if (tmp != null) tmp.text = after; else legacy.text = after; }
+        finally { applying=false; }
+#else
+        if (tmp != null) tmp.text = after; else legacy.text = after;
+#endif
     }
 
     static void ApplyScene() {
@@ -91,11 +145,40 @@ public class Ascenso : BaseUnityPlugin {
         foreach (var text in UnityEngine.Object.FindObjectsOfType<Text>(true)) Refresh(text);
     }
 
+#if ASCENSO_TEST
     void Update() {
-        if (Time.unscaledTime < nextFlush) return;
-        nextFlush=Time.unscaledTime+5;
-        Flush();
+        if(watcher==null) return;
+        bool lost=watcher.TakeError();
+        if(lost || watcher.TakeQuit()) {
+            try {
+                string path=Path.Combine(directory,LiveWatcher.QuitFile);
+                if(File.Exists(path)) {
+                    File.Delete(path);
+                    Application.Quit();
+                    return;
+                }
+            } catch(IOException e) { Logger.LogWarning(e.Message); }
+        }
+        if(lost || watcher.TakeReload()) {
+            due=Time.realtimeSinceStartup+0.1f;
+            attempts=4;
+        }
+        if(attempts==0 || Time.realtimeSinceStartup<due) return;
+        try {
+            LoadTranslations();
+            attempts=0;
+            ApplyScene();
+        } catch(Exception e) {
+            if(attempts>0) attempts--;
+            if(attempts==0) Logger.LogWarning("Live: "+e.Message);
+            else due=Time.realtimeSinceStartup+0.25f;
+        }
     }
+    void OnDestroy() {
+        if(watcher!=null) watcher.Dispose();
+        watcher=null;
+    }
+#endif
     void OnApplicationQuit() { Flush(); }
     void Flush() {
         if (pending.Count==0) return;

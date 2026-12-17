@@ -143,7 +143,7 @@ export function restore(data: any) {
 export async function download(name: string, bytes: Uint8Array) {
   return invoke<boolean>("download", { name, body: encode(bytes) });
 }
-export function mod(p: Project, name = "Ascenso") {
+export function translationJSON(p: Project) {
   const map = new Map<string, string>();
   for (const l of p.lines.filter(
     (l) => playerLine(l) && has(l) && !l.review && !l.removed,
@@ -161,13 +161,16 @@ export function mod(p: Project, name = "Ascenso") {
     map.set(l.source, l.target!);
   }
   if (!map.size) throw Error("Traduza pelo menos uma linha fora da revisão.");
+  return JSON.stringify(Object.fromEntries(map), null, 2);
+}
+export function mod(p: Project, name = "Ascenso") {
   return zipSync({
     [`BepInEx/plugins/${name}/${name}.dll`]: namedPlugin(
       decode(dll.split(",")[1]),
       name,
     ),
     [`BepInEx/plugins/${name}/translations.json`]: strToU8(
-      JSON.stringify(Object.fromEntries(map), null, 2),
+      translationJSON(p),
     ),
   });
 }

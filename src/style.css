@@ -793,3 +793,8 @@ nav button small {
 .similar button {display:flex;flex-direction:column;align-items:start;width:100%;height:auto;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:8px;margin-bottom:4px;color:var(--text)}
 .similar button>* {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .suggestNext {display:flex;max-width:100%;width:100%;gap:10px;justify-content:start;margin-top:10px;font-size:13px}.suggestNext strong{color:var(--accent);white-space:nowrap}.suggestNext span{min-width:0}
+.gameButtons {display:flex;align-items:center;gap:5px;flex-shrink:0}
+.gameButtons button {padding-inline:10px}
+.gameButtons .gamePlay {color:var(--accent)}
+.gameButtons .gameStop {color:#e45f64}
+@media(max-width:1400px){header{flex-wrap:wrap;padding:8px 10px;gap:5px}header button{padding-inline:8px}.syncNow span,.gameButtons span{display:none}}
