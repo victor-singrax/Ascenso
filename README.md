@@ -4,11 +4,11 @@ A desktop translation editor for **White Knuckle** on Windows and Linux.
 
 I built Ascenso because I wanted an easier way to translate White Knuckle into Brazilian Portuguese. I wanted to work directly from the game I had installed, keep track of unfinished lines, and pick up where I left off after an update. You can use it for other languages too.
 
-[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
+[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
 
-![Ascenso showing an English interface and a sample Brazilian Portuguese project](docs/editor.png)
+[![Translation editor in Ocean with a preserved numeric placeholder](docs/editor.png)](docs/editor.png)
 
-*Example project with sample lines. The editor does not include a finished translation or the game.*
+*The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
 ## Upgrading to 0.9.0
 
@@ -23,6 +23,30 @@ The gear in the toolbar opens **Appearance and language**. **AMOLED** uses pure 
 3. Open **Projects → New project** and choose the language you are translating into. Use a separate project for each language. The gear in the toolbar changes the editor language and theme independently.
 4. Choose **Scan game folder** and select your local `White Knuckle` or `White Knuckle_Data` directory. The first scan needs an internet connection so uv can fetch Python 3.12 and UnityPy 1.25.4. You can also import JSON without scanning a game.
 5. Translate a line, keeping formatting tags and placeholders intact. Press **Ctrl+Enter** to move forward and **Ctrl+F** to search. Use the glossary for recurring terms and notes for context.
+
+## Features and themes
+
+Click any screenshot to open the full-size image. You can change the theme under **Appearance and language** without changing your project language.
+
+| **Catalog** · Gray | **Focus mode** · Plum |
+| --- | --- |
+| [![Catalog in Gray](docs/screenshots/02-gray.png)](docs/screenshots/02-gray.png) | [![Focus mode in Plum](docs/screenshots/04-focus.png)](docs/screenshots/04-focus.png) |
+| Browse categories and track translation progress. | Edit longer passages beside the original text. |
+
+| **Spell checker** · AMOLED | **Find and replace** · Light |
+| --- | --- |
+| [![Spell checker in AMOLED](docs/screenshots/03-spelling.png)](docs/screenshots/03-spelling.png) | [![Find and replace in Light](docs/screenshots/06-replace.png)](docs/screenshots/06-replace.png) |
+| Choose a dictionary and review suggested corrections. | Preview each change before applying a batch. |
+
+| **Font preview** · Dark | **History** · Ocean |
+| --- | --- |
+| [![Font preview in Dark](docs/screenshots/05-fonts.png)](docs/screenshots/05-fonts.png) | [![History in Ocean](docs/screenshots/08-history.png)](docs/screenshots/08-history.png) |
+| Check how accented letters look in a game font. | Compare saved translations and restore an earlier version. |
+
+| **Statistics** · Amber | **Appearance and language** · Monochrome |
+| --- | --- |
+| [![Statistics in Amber](docs/screenshots/07-stats.png)](docs/screenshots/07-stats.png) | [![Appearance and language in Monochrome](docs/screenshots/09-themes.png)](docs/screenshots/09-themes.png) |
+| Track daily progress and estimated time remaining. | Switch between eight themes and two interface languages. |
 
 ## Review tools
 
@@ -114,6 +138,8 @@ With Live off, you can still click **Apply** to refresh translations manually. T
 ## Exporting a playable mod
 
 Choose **Export mod** and enter a plugin name to build a ZIP containing the plugin and ready translations. If you rename an installed plugin, remove its old folder before installing the new one. Install BepInEx 5 for White Knuckle and extract the mod ZIP into the game folder. On Linux, verify that BepInEx loads under Proton. Use one translation pack at a time. WKTranslator is not required.
+
+[![Export mod in Dark with the plugin name and ZIP download controls](docs/screenshots/10-export.png)](docs/screenshots/10-export.png)
 
 The experimental plugin handles exact strings and numeric templates in Unity UI and TextMeshPro. For compatible static TextMeshPro fonts, it builds missing Portuguese accents in memory from the original letters. Rho and Rho Glow reuse the unaccented symbols. Some small fonts may show faint marks. Images remain unchanged. Test menus, special characters and subtitles in game before distributing a pack.
 
