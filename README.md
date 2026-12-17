@@ -1,10 +1,22 @@
 # Ascenso
 
-A desktop translation editor for **White Knuckle** on Windows and Linux.
+**Translate White Knuckle while you play.** Ascenso is a desktop translation editor for Windows and Linux that lets you see your edits in the running game.
 
-I built Ascenso because I wanted an easier way to translate White Knuckle into Brazilian Portuguese. I wanted to work directly from the game I had installed, keep track of unfinished lines, and pick up where I left off after an update. You can use it for other languages too.
+[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Try Live](#live-editing) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
 
-[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
+## Live editing
+
+> **Keep the game open. Change a line. See it update in place.**
+>
+> Say you open the menu and your translation of **SETTINGS** wraps onto two lines. Switch to Ascenso, change **CONFIGURAÇÕES** to **OPÇÕES**, and look back at the same menu. You can check the fit, try another wording and keep playing without restarting the game or rebuilding a ZIP.
+
+1. **Apply** — With BepInEx 5 installed and White Knuckle closed, click **Apply** to install the test plugin.
+2. **Play** — Launch the game from Ascenso and open the screen you want to translate.
+3. **Live** — Turn on **Live** and edit a translation. One second after you stop typing, Ascenso sends the change to the game and the plugin refreshes matching text on screen.
+
+Live works with text edits. Changing fonts requires a restart. When you're ready to share your translation, **Export mod** creates a standalone ZIP that players can use without Ascenso.
+
+[Setup and test plugin details](#testing-translations-in-white-knuckle) · [Export a playable mod](#exporting-a-playable-mod)
 
 [![Translation editor in Ocean with a preserved numeric placeholder](docs/editor.png)](docs/editor.png)
 
