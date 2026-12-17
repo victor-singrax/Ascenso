@@ -70,7 +70,7 @@ fn load(app: tauri::AppHandle) -> Result<Vec<Value>> {
     Ok(arr)
 }
 #[tauri::command]
-async fn save(app: tauri::AppHandle, project: Value, rev: u64) -> Result<u64> {
+async fn save(app: tauri::AppHandle, project: Value, rev: u64, group_history: Option<bool>) -> Result<u64> {
     tauri::async_runtime::spawn_blocking(move || {
         let mut db_conn = db(&app)?;
         let conn = db_conn
@@ -110,6 +110,7 @@ async fn save(app: tauri::AppHandle, project: Value, rev: u64) -> Result<u64> {
             id,
             &project,
             &old,
+            group_history.unwrap_or(false),
         )?;
         conn.commit().map_err(err)?;
         Ok(rev + 1)

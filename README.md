@@ -84,7 +84,7 @@ Click any screenshot to open the full-size image. You can change the theme under
 
 Open **Tools** in the sidebar. History and Font preview are also available above the translation.
 
-- **History** restores a saved translation for the selected entry. Local history starts with the first change made in this build.
+- **History** restores a saved translation for the selected entry. Consecutive edits to the same translation share a 30-second history window. Local autosave still runs one second after you stop typing. Restores and batch edits create separate checkpoints.
 - **Consistency** flags differences between repeated originals, short translated terms and glossary rules. Enter one rule per line, such as `Perk = Vantagem`. Review matches in context.
 - **Spelling** checks the editor, focus mode or the entire project using offline dictionaries. Turn it on per project and choose Brazilian or European Portuguese, American or British English, Spanish, French, German or Italian. Click a word for suggestions or ignore it for that language.
 - **Find and replace** previews changes across categories and protects tags and variables. Uncheck unwanted changes before applying. Undo is available for the last batch during this session while those entries remain unchanged.

@@ -263,7 +263,8 @@ function App() {
     msg("");
     setCloudError("");
   }
-  function store(next: Project) {
+  const lastTyping = useRef<{id:string; key:string; author:string} | null>(null);
+  function store(next: Project, typingKey?: string) {
     latest.current.projects = [
       next,
       ...latest.current.projects.filter((x) => x.id !== next.id),
@@ -273,10 +274,14 @@ function App() {
     setSaved("Salvando…");
     queue.schedule(next.id, async () => {
       try {
+        const last = lastTyping.current;
+        const groupHistory = !!typingKey && last?.id === next.id && last.key === typingKey && last.author === by;
         const rev = await invoke<number>("save", {
+          groupHistory,
           project: next,
           rev: dbRevision.get(next.id) || 0,
         });
+        lastTyping.current = typingKey ? {id:next.id,key:typingKey,author:by} : null;
         dbRevision.set(next.id, rev);
         failed.current.delete(next.id);
         if (sequence.current === n) setSaved("Salvo no dispositivo");
@@ -305,7 +310,7 @@ function App() {
     if (row)
       store({...p,updated:Math.max(Date.now(),p.updated+1),
         lines:p.lines.map(l=>l!==row?l:{...(data.target===undefined?l:attributed(l,data.target,by)),...data})
-      });
+      }, data.target !== undefined ? row.key : undefined);
   }
   function openSimilar(line: Line) {
     const i = lines.indexOf(line);
