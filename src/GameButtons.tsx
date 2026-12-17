@@ -25,6 +25,7 @@ export function GameButtons({
   useEffect(() => {
     alive.current = true;
     let timer: number;
+    let cancelled=false;
     async function poll() {
       try {
         const active =
@@ -36,11 +37,12 @@ export function GameButtons({
       } catch (e) {
         if (alive.current) fail(String(e));
       } finally {
-        if (alive.current) timer = window.setTimeout(poll, 1600);
+        if (!cancelled) timer = window.setTimeout(poll, document.hidden ? 10000 : 2500);
       }
     }
     poll();
     return () => {
+      cancelled=true;
       alive.current = false;
       clearTimeout(timer);
     };
@@ -122,6 +124,7 @@ export function GameButtons({
         <Info />
       </button>
       <button
+        data-apply="true"
         title={t("Aplicar mod de teste no jogo (Live e Parar)")}
         disabled={pending}
         onClick={() => void apply()}

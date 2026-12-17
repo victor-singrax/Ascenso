@@ -248,6 +248,7 @@ async fn account() -> Result<String> {
 #[tauri::command]
 async fn cloud(
     action: String,
+    account_name: Option<String>,
     private: bool,
     message: String,
     repo: String,
@@ -264,7 +265,12 @@ async fn cloud(
     {
         return Err("Use letras sem acentos, números, - ou _ no repositório.".into());
     }
-    if account().await? != owner {
+    let login = account().await?;
+    if owner.is_empty() || owner.len()>39 || !owner.bytes().all(|b| b.is_ascii_alphanumeric() || b==b'-') {
+        return Err("Invalid GitHub owner".into());
+    }
+    if !login.eq_ignore_ascii_case(account_name.as_deref().unwrap_or(&owner))
+        || (matches!(action.as_str(), "create" | "visibility") && !login.eq_ignore_ascii_case(&owner)) {
         return Err("Conta diferente. Reconecte o proprietário.".into());
     }
     let path = format!("repos/{owner}/{repo}");
@@ -276,8 +282,11 @@ async fn cloud(
         )?;
     }
     let meta = api(&path, "GET", None)?;
-    if meta["owner"]["login"] != owner || !meta["private"].is_boolean() {
+    if !meta["owner"]["login"].as_str().is_some_and(|s| s.eq_ignore_ascii_case(&owner)) || !meta["private"].is_boolean() {
         return Err("Escolha um repositório da sua conta.".into());
+    }
+    if meta["permissions"]["push"] != true || meta["archived"] == true {
+        return Err("GitHub: write access required / acesso de escrita necessário".into());
     }
     if action == "inspect" {
         return Ok(json!({"private":meta["private"],"id":meta["id"]}));
@@ -299,6 +308,9 @@ async fn cloud(
     if meta["private"] != private {
         return Err("A visibilidade no GitHub mudou. Confirme a visibilidade na aba GitHub antes de sincronizar.".into());
     }
+    if !login.eq_ignore_ascii_case(&owner) && !matches!(action.as_str(),"read"|"progress"|"push") {
+        return Err("Invalid collaborator operation".into());
+    }
     let file = format!("{path}/contents/ascenso.json.gz");
     if action == "progress" {
         return progress::publish(&path, &file, &sha, &body);
@@ -306,6 +318,9 @@ async fn cloud(
     if action == "read" {
         let v = api(&file, "GET", None)?;
         return Ok(json!({"body":v["content"],"sha":v["sha"]}));
+    }
+    if !login.eq_ignore_ascii_case(&owner) && sha.is_empty() {
+        return Err("Open the shared project first".into());
     }
     if body.len() > 1350000 {
         return Err("Backup maior que 1 MB compactado. Faça uma cópia local.".into());

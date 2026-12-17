@@ -29,6 +29,8 @@ export function progress(p: Project) {
   return [
     "## 🌐 " + plain(p.name) + " · " + plain(languages[p.language] || languageName(p.language)),
     "",
+    `![${t.progress}](https://img.shields.io/badge/${encodeURIComponent(t.translated.replace(/-/g,"--"))}-${total?Math.floor(100*done/total):0}%25-${done===total&&total?"2da44e":"287ac2"})`,
+    "",
     t.intro,
     "",
     meter(done,total) + "　**" + t.translated + " " + done + " / " + total + "**",
@@ -42,6 +44,6 @@ export function progress(p: Project) {
 }
 export async function publishProgress(p: Project) {
   const r = p.remote!;
-  await invoke("cloud", {action:"progress", owner:r.owner, repo:r.repo,
+  await invoke("cloud", {action:"progress", accountName:r.account||r.owner, owner:r.owner, repo:r.repo,
     private:r.private ?? true, sha:r.sha, body:progress(p), message:"Update translation progress"});
 }

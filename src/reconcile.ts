@@ -27,7 +27,7 @@ const fields = [
   "removed",
 ] as const;
 function same(a?: Line, b?: Line) {
-  return a === b || (!!a && !!b && fields.every((k) => a[k] === b[k]));
+  return a === b || (!!a && !!b && a.author === b.author && fields.every((k) => a[k] === b[k]));
 }
 export function reconcile(
   base: Project | undefined,
@@ -62,6 +62,10 @@ export function reconcile(
     const x = b.get(key),
       y = l.get(key),
       z = g.get(key);
+    if (y && z && y.target === z.target && y.author !== z.author) {
+      // Identical concurrent wording converges on the already published attribution.
+      if (fields.every(k => y[k] === z[k])) { lines.push(z); continue; }
+    }
     if (same(y, z) || (base && same(x, z))) {
       if (y) lines.push(y);
       continue;
@@ -77,7 +81,13 @@ export function reconcile(
     }
     const row = { ...y };
     for (const k of fields) {
-      const value = choose(y.source + " · " + labels[k], x?.[k], y[k], z[k]);
+      const who = k === "target" ? " · " + (y.author || "Local") + " ↔ " + (z.author || "GitHub") : "";
+      const value = choose(y.source + " · " + labels[k] + who, x?.[k], y[k], z[k]);
+      if (k === "target") {
+        const author = value === z.target ? z.author : y.author;
+        if (value && author) row.author = author;
+        else delete row.author;
+      }
       if (value === undefined) delete row[k];
       else Object.assign(row, { [k]: value });
     }

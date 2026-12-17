@@ -1,3 +1,4 @@
+import {Diff} from "./Workflow";
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -328,7 +329,7 @@ export function Review({
                 {history.slice(0, limit).map(([ts, prev], i) => (
                   <div className="entry" key={i}>
                     <small>{new Date(ts).toLocaleString()}</small>
-                    {prev || t("Sem tradução")}
+                    <Diff a={prev||""} b={row?.target||""}/>
                     <button
                       disabled={!row || prev === row.target}
                       onClick={() =>

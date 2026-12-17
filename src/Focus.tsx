@@ -1,3 +1,4 @@
+import {Marked} from "./Workflow";
 import {Spelling,type SpellState} from "./Spell";
 import { OriginalActions } from "./OriginalActions";
 import { AlertTriangle, Check, X } from "lucide-react";
@@ -55,6 +56,7 @@ export function CodeNotice({ row }: { row: Line }) {
 }
 
 export function Focus({
+  glossary,
   spell,
   suggestions,
   row,
@@ -65,6 +67,7 @@ export function Focus({
 }: {
   row: Line;
   spell:SpellState;
+  glossary:string;
   suggestions: React.ReactNode;
   language: string;
   save: (v: string) => void;
@@ -97,7 +100,7 @@ export function Focus({
     >
       <div className="focusBar">
         <h2>{t("Modo foco")}</h2>
-        <small>{t(saved)}</small>
+        <small>{t(saved)} · {row.author}</small>
         <button onClick={close}>
           <X />
           {t("Fechar")} · Esc
@@ -136,7 +139,7 @@ export function Focus({
             />
           </div>
           <div className="source" tabIndex={0}>
-            {row.source}
+            <Marked text={row.source} glossary={glossary}/>
           </div>
         </div>
         <div>

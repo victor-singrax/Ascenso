@@ -1,4 +1,5 @@
 {
+  "Para entrar na equipe, abra o backup do GitHub.": "To join the team, open the GitHub backup.",
   "Nome do plugin": "Plugin name",
   "Possivelmente não utilizado": "Possibly unused",
   "Use um nome de arquivo válido de até 80 bytes, começando com letra ou número.": "Use a valid filename up to 80 bytes, starting with a letter or number.",
@@ -415,5 +416,18 @@
   "Fonte da entrada": "Entry font",
   "No jogo": "In game",
   "Arquivos do jogo": "Game files",
-  "Medidas ausentes aparecem com ?. A prévia usa valores aproximados nesses casos.": "Missing measurements appear as ?. The preview uses estimates for them."
+  "Medidas ausentes aparecem com ?. A prévia usa valores aproximados nesses casos.": "Missing measurements appear as ?. The preview uses estimates for them.",
+  "Nome do tradutor": "Translator name",
+  "Seu nome": "Your name",
+  "Visível no projeto compartilhado. Sem nome, usamos sua conta vinculada.": "Visible in the shared project. Defaults to your linked account.",
+  "Equipe · cada pessoa entra na própria conta com permissão de escrita. Cole a URL do projeto e abra o backup com a visibilidade correta.": "Team · sign in with your own account with write access. Paste the repository URL, match its visibility and open the backup.",
+  "Última tradução": "Last translated by",
+  "Modo compacto": "Compact mode",
+  "Projeto já vinculado.": "Project already linked.",
+  "Use dono/repositório ou a URL do GitHub.": "Enter owner/repo or a GitHub URL.",
+  "Diagnóstico ao vivo": "Live diagnostics",
+  "Primeiro registro local": "First local snapshot",
+  "ZIP salvo sem histórico local.": "ZIP saved without local history.",
+  "Pesquisar": "Search",
+  "Linha anterior": "Previous line"
 }

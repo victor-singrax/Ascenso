@@ -21,7 +21,7 @@ fn next_version(tags: impl Iterator<Item = String>) -> Result<String> {
 }
 
 #[tauri::command]
-pub async fn release(repo: String, expected: Option<Value>, body: Option<String>, plugin_name: Option<String>) -> Result<Value> {
+pub async fn release(repo: String, expected: Option<Value>, body: Option<String>, plugin_name: Option<String>, changes: Option<[usize;3]>) -> Result<Value> {
     if repo.is_empty()
         || repo.len() > 100
         || repo.starts_with('.')
@@ -84,7 +84,7 @@ pub async fn release(repo: String, expected: Option<Value>, body: Option<String>
             "--title",
             &format!("{name} {version}"),
             "--notes",
-            "White Knuckle • Requires BepInEx 5. Extract the ZIP into the game folder.",
+            &format!("White Knuckle • Requires BepInEx 5. Extract the ZIP into the game folder.{}", changes.map(|[a,b,c]|format!("\n\nTranslation entries since the previous local release snapshot • {a} added · {b} updated · {c} removed")).unwrap_or_default()),
         ])
         .output()
         .map_err(err)?;

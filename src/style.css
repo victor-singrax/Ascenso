@@ -853,3 +853,17 @@ nav button small {
 .buildInfo {display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
 .buildInfo code {color:var(--accent);font-size:13px}
 .buildInfo p {margin:0;line-height:1.55}
+.compact92 .item{padding:6px 12px;gap:2px 7px;font-size:13px}
+.compact92 .editor{padding:10px 15px}
+.compact92 .source{margin:5px 0 9px;padding:9px}
+.compact92 aside button{padding-block:4px;min-height:28px}
+.by92,.key92 kbd,summary{color:var(--accent)}
+summary{cursor:pointer;font-weight:600}
+.key92{justify-content:space-between;width:100%;margin-top:5px}
+.hits92{max-height:40vh;overflow:auto}
+.hits92 button{display:grid;text-align:left;width:100%;padding:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px;justify-items:start;justify-content:stretch;height:auto}
+.hits92 small{color:var(--accent)}
+.compare92{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.compare92>div{border:1px solid var(--line);border-radius:7px;padding:9px}
+.source mark,.compare92 mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-bottom:1px dotted var(--accent)}
+.compare92>div:first-child mark{background:#ea574b38}

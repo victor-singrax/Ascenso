@@ -68,7 +68,7 @@ pub async fn resources(app: tauri::AppHandle, action: String) -> Result<String> 
         }
         return String::from_utf8(out.stdout).map_err(err);
     }
-    if action == "layout" || action == "fontUsage" {
+    if matches!(action.as_str(),"layout"|"fontUsage"|"diagnostics"|"installed") {
         if !dir.join("BepInEx/plugins").is_dir() {
             return Ok(String::new());
         }
@@ -76,18 +76,26 @@ pub async fn resources(app: tauri::AppHandle, action: String) -> Result<String> 
             .map_err(err)?
             .flatten()
         {
-            if entry
-                .file_name()
-                .to_string_lossy()
-                .starts_with("DEV_DO_NOT_SHIP_")
-                && !entry.path().is_symlink()
-            {
-                let path = entry.path().join(if action == "layout" {
+            let name=entry.file_name();
+            let name=name.to_string_lossy();
+            if entry.path().is_symlink() || !entry.path().is_dir(){continue;}
+            let dev=name.starts_with("DEV_DO_NOT_SHIP_");
+            if action=="installed" {
+                let dll=entry.path().join(format!("{name}.dll"));
+                if dll.is_symlink() || !fs::metadata(&dll).is_ok_and(|m|m.len()<2_000_000) ||
+                    !fs::read(dll).is_ok_and(|data|data.windows(20).any(|w|w==b"ascenso.whiteknuckle")) {continue;}
+            }
+            if dev || action=="installed" {
+                let path = entry.path().join(if action == "diagnostics" {
+                    "diagnostics.jsonl"
+                } else if action == "installed" {
+                    "translations.json"
+                } else if action == "layout" {
                     "layout.jsonl"
                 } else {
                     "font-usage.jsonl"
                 });
-                if path.is_file() && !path.is_symlink() {
+                if path.is_file() && !path.is_symlink() && path.metadata().is_ok_and(|m|m.len()<32_000_000) {
                     return fs::read_to_string(path).map_err(err);
                 }
             }

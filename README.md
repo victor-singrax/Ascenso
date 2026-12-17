@@ -26,9 +26,9 @@ Live works with text edits. Changing fonts requires a restart. When you're ready
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
-## Upgrading to 0.9.1
+## Upgrading to 0.9.2
 
-Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. If you already use 0.9.0, your game plugin is up to date. Click **Sync now** to generate the localized progress report in a linked repository.
+Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to install the updated test plugin. Click **Sync now** to generate the localized progress report in a linked repository.
 
 The gear in the toolbar opens **Appearance and language**. **AMOLED** uses pure black surfaces and cyan highlights. **Gray** keeps neutral panels with a full-color logo, green progress indicators and colored actions. The former Classic gray theme is now **Monochrome** and keeps its saved setting.
 
@@ -135,6 +135,14 @@ GitHub is optional. Connect through the browser, then choose a separate reposito
 
 On another computer, connect the same account, enter the repository name, select its visibility and choose **Open GitHub backup**. Auto-sync checks the linked project on open, checks linked projects every five minutes while the editor is available, and syncs on normal exit. You can also use **Sync now**. Independent edits merge automatically. If both computers edited the same field, choose which version to keep.
 
+### Working as a team
+
+1. The project owner links a repository and gives teammates write access on GitHub.
+2. Each translator sets a **Translator name** under **GitHub** or in settings, then signs in with their own account. Without a name, linked projects use the signed-in username.
+3. Paste the shared repository URL or `owner/repo`, select its visibility and choose **Open GitHub backup**. Use **Sync now** before starting work and when handing off a batch.
+
+The editor shows the last translator next to each translation. Search by name to find their lines. Notes and review flags keep the existing credit. When two people change the same translation, select the wording and credit together. Names are self-reported, visible in project backups and independent of GitHub commit authorship. Earlier translations remain unattributed until edited. Use 0.9.2 or newer on all devices.
+
 ### Translation progress on GitHub
 
 See the [Brazilian Portuguese translation of White Knuckle](https://github.com/victor-singrax/Ascenso-White-Knuckle-pt-BR#readme) for a real example of the progress report Ascenso generates, including category breakdowns and entries flagged for review.
@@ -147,7 +155,16 @@ Ascenso refreshes the section when it uploads changes. Click **Sync now** to add
 
 Each repository stores a compressed snapshot at `ascenso.json.gz`. The current compressed size limit is about 1 MB. If offline, save locally and sync before moving to another computer.
 
+## Editor shortcuts and checks
+
+Settings includes compact mode and remappable shortcuts for navigation, search, focus mode, review, copying the original and applying the test build. Ascenso restores the last category, search, filter, page, selection and list position per project on this device. Enter glossary terms as `source = translation` and hover a highlighted term to see its translation. **History** compares the previous and current text side by side.
+
+Open **Export mod** to check tags, placeholders, conflicting entries, font coverage and potential clipping. Font and width estimates depend on available game assets. In-game measurements cover visited screens. The editor compares installed translations with the last ZIP saved on this device and tracks additions, edits and removals between successful GitHub publications from this device. The first export or release establishes its own baseline.
+
 ## Testing translations in White Knuckle
+
+**Live diagnostics** lists visible text that the test plugin could not replace. Click a match to edit it or add an unknown string to the catalog. Names, dynamic values and intentional English text may appear. The test plugin records up to 2,500 distinct patterns locally in `diagnostics.jsonl`, cleared when the game starts. Review any captured names before adding them to shared projects. The editor reads this log only while the panel is open.
+
 
 Use **Apply** to test your own work and **Export mod** to share it with players. Both use the same rules for eligible translations.
 
@@ -155,6 +172,7 @@ Use **Apply** to test your own work and **Export mod** to share it with players.
 | --- | --- | --- |
 | Translations, live counters and Portuguese accents | Yes | Yes |
 | Imported font glyphs | Yes, on restart | Yes, on restart |
+| Live diagnostics for unmatched text | Yes | No |
 | Font measurements and clipping reports | Yes | No |
 | Load translations | At startup and when the file changes | Once at startup |
 | Live edits while playing | Yes | No |

@@ -13,6 +13,7 @@ export type Line = {
   source: string;
   group: string;
   target?: string;
+  author?: string;
   note?: string;
   star?: boolean;
   review?: boolean;
@@ -21,6 +22,7 @@ export type Line = {
   category?: string;
 };
 export type Remote = {
+  account?: string;
   createdByAscenso?: boolean;
   owner: string;
   repo: string;
@@ -129,7 +131,7 @@ export function restore(data: any) {
     if (
       !row ||
       ["key", "source", "group"].some((k) => typeof row[k] !== "string") ||
-      ["target", "note", "old", "category"].some(
+      ["target", "author", "note", "old", "category"].some(
         (k) => row[k] != null && typeof row[k] !== "string",
       ) ||
       seen.has(row.key)
@@ -276,6 +278,7 @@ export async function sync(
 ): Promise<Project> {
   const body = action === "read" ? "" : encode(gzipSync(backup(p)));
   const reply = await invoke<{ body?: string; sha: string }>("cloud", {
+    accountName: r.account || r.owner,
     owner: r.owner,
     private: r.private ?? true,
     repo: r.repo,
@@ -302,6 +305,7 @@ export async function sync(
   return {
     ...project,
     remote: {
+      account: r.account || r.owner,
       createdByAscenso: action === "create" || r.createdByAscenso,
       owner: r.owner,
       private: r.private ?? true,

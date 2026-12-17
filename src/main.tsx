@@ -47,7 +47,10 @@ import {
   organize,
   summarize,
 } from "./catalog";
-import { useEffect, useRef, useState } from "react";
+import {Marked, Diagnostics, ExportChecks, KeySettings, defaults92, chord, snapshot,changesText} from "./Workflow";
+import {attributed,repository,delta} from "./workflow";
+import {translationJSON} from "./model";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -112,6 +115,11 @@ function App() {
   const [projects, setProjects] = useState<Project[]>([initial]);
   const [id, setId] = useState(initial.id);
   const p = projects.find((x) => x.id === id)!;
+  const [translator,rename]=useState<string>(localStorage.translator||"");
+  const [compact,density]=useState(localStorage.compact==="true");
+  const [keys,bind]=useState<typeof defaults92>(()=>JSON.parse(localStorage.shortcuts92||"null")||defaults92);
+  const [changeLog,setLog]=useState("");
+  const by=translator.trim()||p.remote?.account||p.remote?.owner||"";
   const spell=useSpell(p)
   const [tab,setTab]=useState(0)
   const [undo,remember]=useState<Undo>()
@@ -158,10 +166,10 @@ function App() {
   const [failedCount, setFailedCount] = useState(0);
   const [cloudError, setCloudError] = useState("");
   const [mode, setMode] = useState("");
-  const catalog = p.lines.filter(playerLine);
-  const active = catalog.filter((l) => !l.removed);
+  const catalog = useMemo(()=>p.lines.filter(playerLine),[p.lines]);
+  const active = useMemo(()=>catalog.filter((l) => !l.removed),[catalog]);
   const done = active.filter(has).length;
-  const cats = summarize(active);
+  const cats = useMemo(()=>summarize(active),[active]);
   const ordered = organize(cats, prefs);
   const filtered =
     prefs.topic !== defaults.topic || prefs.state !== defaults.state;
@@ -180,7 +188,7 @@ function App() {
   const [lineFont,scopeFont]=useState(false)
   function tools(i:number){scopeFont(i===4);setTab(i);show("Ferramentas")}
   const q = query.toLowerCase().trim();
-  const lines = catalog.filter((l) => {
+  const lines = useMemo(()=>catalog.filter((l) => {
     if (section === "Arquivadas")
       return l.removed && l.source.toLowerCase().includes(q);
     if (
@@ -200,11 +208,11 @@ function App() {
       return false;
     return (
       !q ||
-      [l.source, l.target, l.key, l.note].some((t) =>
+      [l.source, l.target, l.key, l.note,l.author].some((t) =>
         t?.toLowerCase().includes(q),
       )
     );
-  });
+  }),[catalog,section,pinned,filter,q]);
   const per = 50;
   const index = lines.findIndex((l) => l.key === selected);
   const currentPage = Math.min(
@@ -218,6 +226,17 @@ function App() {
         : currentPage * per
     ];
   const pos = lines.indexOf(row);
+  const restoreScroll=useRef<number|null>(null);
+  useEffect(()=>{
+    if(!ready||!list.current)return;
+    const el=list.current;
+    if(restoreScroll.current!==null){el.scrollTop=restoreScroll.current;restoreScroll.current=null}
+    let timer=0;
+    const save=()=>{try{localStorage["session."+id]=JSON.stringify({section,query,filter,selected:row?.key,page:currentPage,pinned,top:el.scrollTop})}catch{}};
+    const scroll=()=>{clearTimeout(timer);timer=window.setTimeout(save,180)};
+    save();el.addEventListener("scroll",scroll);
+    return ()=>{clearTimeout(timer);el.removeEventListener("scroll",scroll)};
+  },[ready,id,section,query,filter,row?.key,currentPage,pinned]);
   function reset(s = "Catálogo") {
     pin("");
     choose(s);
@@ -231,6 +250,12 @@ function App() {
     setPrefs(preferences(next.id));
     localStorage.last = next.id;
     reset();
+    try{
+      const v=JSON.parse(localStorage["session."+next.id]||"null");
+      if(v&&next.lines.some(l=>l.key===v.selected)){
+        choose(v.section);search(v.query);filterBy(v.filter);pick(v.selected);setPage(v.page);pin(v.pinned);restoreScroll.current=v.top;
+      }
+    }catch{}
     show("");
     msg("");
     setCloudError("");
@@ -261,14 +286,22 @@ function App() {
     });
   }
   function update(data: Partial<Project>) {
+    if(data.lines && data.lines.length===p.lines.length){
+      const before=new Map(p.lines.map(l=>[l.key,l]));
+      data.lines=data.lines.map(l=>{
+        const old=before.get(l.key);
+        if(!old||old.target===l.target)return l;
+        return {...l,author:attributed(old,l.target||"",by).author};
+      });
+    }
     store({ ...p, ...data, updated: Math.max(Date.now(), p.updated + 1) });
   }
   function edit(data: Partial<Line>) {
     if (row && (data.target !== undefined || data.note !== undefined))
       pin(row.key);
     if (row)
-      update({
-        lines: p.lines.map((l) => (l === row ? { ...l, ...data } : l)),
+      store({...p,updated:Math.max(Date.now(),p.updated+1),
+        lines:p.lines.map(l=>l!==row?l:{...(data.target===undefined?l:attributed(l,data.target,by)),...data})
       });
   }
   function openSimilar(line: Line) {
@@ -330,13 +363,18 @@ function App() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busy) show("");
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !modal && row) {
-        e.preventDefault();
-        go(pos + 1);
-      }
-      if (e.ctrlKey && e.key === "f" && !modal) {
-        e.preventDefault();
-        document.querySelector<HTMLInputElement>("#search")?.focus();
+      if(e.isComposing||e.defaultPrevented||busy||(modal&&modal!=="Modo foco"))return;
+      const c=chord(e);
+      if(!Object.values(keys).includes(c))return;
+      e.preventDefault();
+      if(c===keys.Pesquisar){show("");document.querySelector<HTMLInputElement>("#search")?.focus()}
+      else if(c===keys.Aplicar)document.querySelector<HTMLButtonElement>("[data-apply]")?.click();
+      else if(row){
+        if(c===keys["Próxima linha"])go(pos+1);
+        if(c===keys["Linha anterior"])go(pos-1);
+        if(c===keys.Revisar)edit({review:!row.review});
+        if(c===keys["Modo foco"])show(modal?"":"Modo foco");
+        if(c===keys["Copiar original"]&&(!has(row)||confirm(t("Substituir tradução?"))))edit({target:row.source});
       }
     };
     window.addEventListener("keydown", handler);
@@ -464,18 +502,23 @@ function App() {
     catch (e) { setCloudError(t("Projeto sincronizado, mas o README não foi atualizado.") + " " + String(e)); }
   }
   async function send(action: string) {
+    const address=repository(repo,owner);
+    if(!address)throw Error(t("Use dono/repositório ou a URL do GitHub."));
+
     const remote = p.remote || {
-      repo,
-      owner,
+      ...address,
+      account:owner,
       sha: "",
       synced: 0,
       private: privacy,
     };
+    if(action!=="read"&&address.owner.toLowerCase()!==owner.toLowerCase())throw Error(t("Para entrar na equipe, abra o backup do GitHub."));
     const next = await sync(p, remote, action);
+    if(action==="read"&&projects.some(x=>x.remote?.repo===remote.repo&&x.remote?.owner===remote.owner))throw Error(t("Projeto já vinculado."));
     store(next);
     switchTo(next);
     msg("Sincronizado com " + remote.owner + "/" + remote.repo);
-    await updateProgress(next);
+    if(action!=="read"||next.remote?.owner===owner)await updateProgress(next);
   }
   const [auto, setAuto] = useState(() => localStorage.autoSync !== "off");
   const [working, setWorking] = useState(false);
@@ -536,6 +579,7 @@ function App() {
         );
       return true;
     }
+    if(!manual && !resolution && local.remote.sha===github.remote?.sha && local.updated===local.remote.synced)return true;
     const { project, conflicts, changed } = planSync(
       local,
       github,
@@ -700,18 +744,20 @@ function App() {
   );
   function openExport() {
     setPreviewRelease(undefined);
-    setPublished("");
-    setReleaseRepo(localStorage["release." + p.id] || p.remote?.repo || "");
+    setPublished("");setLog("");
+    setReleaseRepo(localStorage["release." + p.id] || (p.remote?.account && p.remote.account!==p.remote.owner?"":p.remote?.repo) || "");
     setPluginName(localStorage["plugin." + p.id] || "Ascenso");
     show("Exportar mod");
   }
+  const identity=<label>{t("Nome do tradutor")}<input maxLength={60} placeholder={p.remote?.account||owner||t("Seu nome")} value={translator} onChange={e=>{rename(e.target.value);localStorage.translator=e.target.value}}/><small>{t("Visível no projeto compartilhado. Sem nome, usamos sua conta vinculada.")}</small></label>;
+  const jump=(l:Line)=>{show("");openSimilar(l)};
   const notice = error || cloudError || message;
-  const readyLines = active.filter((l) => has(l) && !l.review);
+  const readyLines = useMemo(()=>modal==="Exportar mod"?active.filter((l) => has(l) && !l.review):[],[active,modal]);
   const percent = active.length
     ? Number(((done / active.length) * 100).toFixed(2))
     : 0;
   return (
-    <div className="shell">
+    <div className={"shell"+(compact?" compact92":"")}>
       <aside>
         <div className="brand">
           <img
@@ -746,6 +792,7 @@ function App() {
           {nav("Favoritas", active.filter((l) => l.star).length, <Star />)}
           {nav("Alteradas", active.filter((l) => l.old).length, <History />)}
           {nav("Arquivadas", catalog.length - active.length, <Folder />)}
+          <button className="reviewLink" onClick={()=>show("Diagnóstico ao vivo")}><MonitorDown/>{t("Diagnóstico ao vivo")}</button>
           <button className="reviewLink" onClick={()=>tools(available?8:1)}><Wrench/>{t("Ferramentas")}{available&&<small>{available}</small>}</button>
           <div className="catHeading">
             <h4>{t("Categorias")}</h4>
@@ -966,7 +1013,7 @@ function App() {
                   {lines.filter(has).length} {t("traduzidas")}
                 </small>
               </div>
-              <div className="overflow-auto flex-1" ref={list}>
+              <div className="overflow-auto flex-1" ref={list} key={id}>
                 {lines
                   .slice(currentPage * per, currentPage * per + per)
                   .map((l, i) => (
@@ -990,7 +1037,7 @@ function App() {
                         </small>
                       )}
                       <small className="truncate col-start-2 col-span-2">
-                        {l.target || t(group(l))}
+                        {l.author&&<b className="by92">{l.author} · </b>}{l.target || t(group(l))}
                       </small>
                     </button>
                   ))}
@@ -1053,7 +1100,8 @@ function App() {
                       }}
                     />
                   </div>
-                  <div className="source">{row.source}</div>
+                  <div className="source"><Marked text={row.source} glossary={p.glossary}/></div>
+                  {row.author&&<small className="by92">{t("Última tradução")} · {row.author}</small>}
                   <Similar row={row} lines={active} open={openSimilar} />
                   {row.old && (
                     <details>
@@ -1157,7 +1205,7 @@ function App() {
           flush={()=>queue.flush()} close={()=>show("")} update={lines=>update({lines})} copy={v=>{store(v);switchTo(v)}}
           open={line=>{show("");openSimilar(line)}}/>
       ) : modal === "Modo foco" && row && !busy ? (
-        <Focus spell={spell}
+        <Focus glossary={p.glossary} spell={spell}
           suggestions={<Similar row={row} lines={active} open={openSimilar} />}
           row={row}
           language={languageName(p.language)}
@@ -1192,8 +1240,15 @@ function App() {
                 </p>
               )}
               <fieldset disabled={!!busy}>
+                {modal==="Diagnóstico ao vivo"&&<Diagnostics lines={active} jump={jump} add={s=>{
+                  const key="manual/"+s;
+                  ingest([{source:s,key,group:"Interface"}]);pick(key)
+                }}/>}
                 {modal === "Aparência e idioma" && (
                   <>
+                    {identity}
+                    <button role="switch" aria-checked={compact} onClick={()=>{density(!compact);localStorage.compact=String(!compact)}}>{compact?"✓ ":""}{t("Modo compacto")}</button>
+                    <KeySettings keys={keys} set={v=>{bind(v);localStorage.shortcuts92=JSON.stringify(v)}}/>
                     <label>
                       {t("Idioma do aplicativo")}
                       <select
@@ -1626,6 +1681,8 @@ function App() {
                 )}
                 {modal === "GitHub" && (
                   <>
+                    {identity}
+                    <small>{t("Equipe · cada pessoa entra na própria conta com permissão de escrita. Cole a URL do projeto e abra o backup com a visibilidade correta.")}</small>
                     <p>
                       {owner
                         ? t("Conta ativa • ") + owner
@@ -1742,14 +1799,14 @@ function App() {
                         <button
                           className="primary"
                           disabled={
-                            working || !owner || p.remote.owner !== owner
+                            working || !owner || (p.remote.account||p.remote.owner) !== owner
                           }
                           onClick={manualSync}
                         >
                           {t("Sincronizar agora")}{" "}
                         </button>
                         <button
-                          disabled={p.remote.owner !== owner}
+                          disabled={(p.remote.account||p.remote.owner) !== owner}
                           onClick={() =>
                             task("Lendo cópia…", async () => {
                               const copy: Project = await sync(
@@ -1780,7 +1837,7 @@ function App() {
                         <label>
                           {t("Nome do repositório")}{" "}
                           <input
-                            value={repo}
+                            placeholder="owner/repo" value={repo}
                             onChange={(e) => setRepo(e.target.value)}
                           />
                         </label>
@@ -1880,6 +1937,7 @@ function App() {
                         )}
                       </small>
                     )}
+                    <ExportChecks p={p} lines={readyLines} jump={jump}/>
                     <p>
                       {readyLines.length} {t("traduções prontas ·")}{" "}
                       {readyLines.filter(warning).length}{" "}
@@ -1902,6 +1960,7 @@ function App() {
                             )
                           ) {
                             show("");
+                            await snapshot(p.id,JSON.parse(translationJSON(p))).catch(()=>setError(t("ZIP salvo sem histórico local.")));
                             msg("Pacote exportado.");
                           }
                         })
@@ -1948,6 +2007,8 @@ function App() {
                         task("Consultando versões…", async () => {
                           setPreviewRelease(undefined);
                           setPublished("");
+                          const last=await snapshot("release/"+p.id+"/"+releaseRepo);
+                          setLog(last?changesText(last,JSON.parse(translationJSON(p))):t("Primeiro registro local"));
                           setPreviewRelease(
                             await invoke("release", { repo: releaseRepo }),
                           );
@@ -1956,6 +2017,7 @@ function App() {
                     >
                       {t("Conferir próxima versão")}{" "}
                     </button>
+                    {previewRelease && <small>{changeLog}</small>}
                     {previewRelease && (
                       <>
                         <p>
@@ -1973,13 +2035,18 @@ function App() {
                           disabled={!validPlugin(pluginName)}
                           onClick={() =>
                             task("Publicando pacote…", async () => {
+                              const key="release/"+p.id+"/"+releaseRepo;
+                              const previous=await snapshot(key);
+                              const table=JSON.parse(translationJSON(p));
                               const url = await invoke<string>("release", {
+                                changes:previous?delta(previous,table).counts:null,
                                 repo: releaseRepo,
                                 expected: previewRelease,
                                 pluginName,
                                 body: encode(mod(p, pluginName)),
                               });
                               localStorage["release." + p.id] = releaseRepo;
+                              await Promise.all([snapshot(key,table),snapshot(p.id,table)]).catch(()=>setError(t("ZIP salvo sem histórico local.")));
                               setPublished(url);
                               setPreviewRelease(undefined);
                             })

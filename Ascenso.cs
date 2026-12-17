@@ -8,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.0")]
+[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.2")]
 public class Ascenso : BaseUnityPlugin {
     static Dictionary<string,string> translations;
     static DynamicText counters;
@@ -28,6 +28,7 @@ public class Ascenso : BaseUnityPlugin {
 #if ASCENSO_TEST
         try {
             File.Delete(Path.Combine(directory,LiveWatcher.QuitFile));
+            File.Delete(Path.Combine(directory,"diagnostics.jsonl"));
             File.Delete(Path.Combine(directory,"layout.jsonl"));
             File.Delete(Path.Combine(directory,"font-usage.jsonl"));
             watcher=new LiveWatcher(directory);
@@ -162,6 +163,7 @@ public class Ascenso : BaseUnityPlugin {
         using(var hash=System.Security.Cryptography.SHA256.Create())
             return Convert.ToBase64String(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text)));
     }
+    readonly HashSet<string> misses=new HashSet<string>();
     float measureAt;
     void Measure() {
         if(dirty.Count==0 || Time.realtimeSinceStartup<measureAt)return;
@@ -169,6 +171,7 @@ public class Ascenso : BaseUnityPlugin {
         var batch=new List<Component>(dirty);
         var rows=new List<string>();
         var usage=new List<string>();
+        var missing=new List<string>();
         for(int i=0;i<batch.Count && i<100;i++) {
             var item=batch[i];dirty.Remove(item);
             Display d;
@@ -188,7 +191,14 @@ public class Ascenso : BaseUnityPlugin {
                     if(fontUses.Add(info))usage.Add(info);
                 }
             }
-            if(d==null)continue;
+            if(d==null) {
+                string visible=tmp?tmp.text:ui.text;
+                if((tmp?tmp.enabled:ui.enabled) && misses.Count<2500 && !String.IsNullOrWhiteSpace(visible)
+                   && visible.Length<=2048 && !localized.Contains(visible) && !visible.Contains("private void ")
+                   && Array.Exists(visible.ToCharArray(),Char.IsLetter) && misses.Add(numbers.Replace(visible,"#")))
+                    missing.Add(JsonConvert.SerializeObject(visible));
+                continue;
+            }
             bool overflow;
             if(tmp) {
                 if(!tmp.enabled || tmp.text!=d.rendered)continue;
@@ -203,6 +213,7 @@ public class Ascenso : BaseUnityPlugin {
             if(!overflow || reported.Count>=1500 || !reported.Add(d.source+"\n"+d.rendered))continue;
             rows.Add(JsonConvert.SerializeObject(new {source=d.source,target=d.rendered,width=(int)rect.width,height=(int)rect.height,element=item.name}));
         }
+        if(missing.Count>0)File.AppendAllLines(Path.Combine(directory,"diagnostics.jsonl"),missing);
         if(usage.Count>0)File.AppendAllLines(Path.Combine(directory,"font-usage.jsonl"),usage);
         if(rows.Count>0)File.AppendAllLines(Path.Combine(directory,"layout.jsonl"),rows);
     }
