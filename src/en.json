@@ -156,6 +156,7 @@
   "Consultando versões…": "Checking versions…",
   "Publicando pacote…": "Publishing package…",
   "Pacote exportado.": "Package exported.",
+  "Projeto sincronizado, mas o README não foi atualizado.": "Project synced, but the README could not be updated.",
   "Sincronizado com o GitHub": "Synced with GitHub",
   "Sincronizado com ": "Synced with ",
   "Nenhum texto encontrado.": "No text found.",

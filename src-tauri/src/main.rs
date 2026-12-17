@@ -300,6 +300,9 @@ async fn cloud(
         return Err("A visibilidade no GitHub mudou. Confirme a visibilidade na aba GitHub antes de sincronizar.".into());
     }
     let file = format!("{path}/contents/ascenso.json.gz");
+    if action == "progress" {
+        return progress::publish(&path, &file, &sha, &body);
+    }
     if action == "read" {
         let v = api(&file, "GET", None)?;
         return Ok(json!({"body":v["content"],"sha":v["sha"]}));
@@ -314,6 +317,7 @@ async fn cloud(
     let v = api(&file, "PUT", Some(data))?;
     Ok(json!({"sha":v["content"]["sha"]}))
 }
+mod progress;
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![

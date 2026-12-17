@@ -1,3 +1,4 @@
+import { publishProgress } from "./progress";
 import {Review,checkUpdates,type Undo} from "./Review";
 import {Spelling,useSpell} from "./Spell";
 import {Wrench} from "lucide-react";
@@ -458,6 +459,10 @@ function App() {
       cancelled = true;
     };
   }, [modal, owner, p.remote?.repo]);
+  async function updateProgress(project: Project) {
+    try { await publishProgress(project); }
+    catch (e) { setCloudError(t("Projeto sincronizado, mas o README não foi atualizado.") + " " + String(e)); }
+  }
   async function send(action: string) {
     const remote = p.remote || {
       repo,
@@ -470,6 +475,7 @@ function App() {
     store(next);
     switchTo(next);
     msg("Sincronizado com " + remote.owner + "/" + remote.repo);
+    await updateProgress(next);
   }
   const [auto, setAuto] = useState(() => localStorage.autoSync !== "off");
   const [working, setWorking] = useState(false);
@@ -576,6 +582,7 @@ function App() {
       store(result);
     }
     await drain();
+    if (manual || changed) await updateProgress(result);
     if (manual || changed || local.remote.sha !== github.remote!.sha)
       msg(local.name + " • Sincronizado com o GitHub");
     if (

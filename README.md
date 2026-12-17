@@ -12,7 +12,7 @@ I built Ascenso because I wanted an easier way to translate **White Knuckle into
 
 [![White Knuckle on the left updates as the main menu and campaign labels are edited in Ascenso on the right](docs/live-editing.gif)](docs/live-editing.gif)
 
-Watch **White Knuckle on the left** as I edit text in **Ascenso on the right**. First, **JOGAR** changes to **PLAY**. Then I type numbers to make the live updates easy to spot on the main menu and the vertical **CAMPANHA** label. You can try different wording and check the fit without restarting the game or rebuilding a ZIP.
+These four clips show two crops of the same recording, kept in sync. When the game takes focus, it covers the editor. Watch **White Knuckle on the left** as I edit text in **Ascenso on the right**. First, **JOGAR** changes to **PLAY**. Then I type numbers to make the live updates easy to spot on the main menu and the vertical **CAMPANHA** label. You can try different wording and check the fit without restarting the game or rebuilding a ZIP.
 
 1. **Apply** — With BepInEx 5 installed and White Knuckle closed, click **Apply** to install the test plugin.
 2. **Play** — Launch the game from Ascenso and open the screen you want to translate.
@@ -134,6 +134,12 @@ GitHub is optional. Connect through the browser, then choose a separate reposito
 **Private is the default.** A public project exposes the original text, translations, notes, glossary and repository history. Check what you have permission to share before making a project public. Changing it back to private cannot recall downloaded copies. Changing visibility affects the entire repository.
 
 On another computer, connect the same account, enter the repository name, select its visibility and choose **Open GitHub backup**. Auto-sync checks the linked project on open, checks linked projects every five minutes while the editor is available, and syncs on normal exit. You can also use **Sync now**. Independent edits merge automatically. If both computers edited the same field, choose which version to keep.
+
+### Translation progress on GitHub
+
+When you link a translation repository, Ascenso adds a progress section to its README with the project name, target language, overall completion and a table for every active category. The counts match the full catalog, including entries flagged for review. Archived entries are excluded.
+
+Ascenso refreshes the section when it uploads changes. Click **Sync now** to add it to an already linked project or retry a failed README update. Write your own introduction, credits or installation notes outside the `ascenso:progress` markers. Ascenso preserves those edits and skips the README commit when the report is unchanged.
 
 Each repository stores a compressed snapshot at `ascenso.json.gz`. The current compressed size limit is about 1 MB. If offline, save locally and sync before moving to another computer.
 
