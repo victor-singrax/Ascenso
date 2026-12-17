@@ -137,6 +137,8 @@ On another computer, connect the same account, enter the repository name, select
 
 ### Translation progress on GitHub
 
+See the [Brazilian Portuguese translation of White Knuckle](https://github.com/victor-singrax/Ascenso-White-Knuckle-pt-BR#readme) for a real example of the progress report Ascenso generates, including category breakdowns and entries flagged for review.
+
 Ascenso writes the introduction and progress labels in the translation’s target language, independently of the editor language. All 26 language presets are supported. Unknown custom languages fall back to English. Custom category names stay as written.
 
 When you link a translation repository, Ascenso adds a progress section to its README with the project name, target language, overall completion and a table for every active category. The counts match the full catalog, including entries flagged for review. Archived entries are excluded.
