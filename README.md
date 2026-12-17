@@ -71,7 +71,7 @@ Use **Apply** to test your own work and **Export mod** to share it with players.
 | Accept a Stop request from Ascenso | Yes | No |
 
 1. Install BepInEx 5. Close White Knuckle before installing or updating the test plugin. If Ascenso cannot find your Steam library, choose **Export mod → Select game folder**.
-2. Click **Apply** to install the test plugin and translations directly in the game folder. Ascenso reuses an existing Ascenso plugin folder, even if the export name differs. When replacing files, it keeps the previous versions as `plugin.bak` and `translations.json.bak`.
+2. Click **Apply** to install the test plugin and translations directly in the game folder. The test folder and DLL start with `DEV_DO_NOT_SHIP_`. Apply migrates the previous Ascenso installation with the game closed. The info button beside Apply explains both builds and opens Export mod. When replacing files, it keeps the previous versions as `plugin.bak` and `translations.json.bak`.
 3. Click **Play** to launch White Knuckle through Steam. Once the game is running, the button changes to **Stop**. Save your progress first. After confirmation, the test plugin requests a normal game exit.
 4. Turn on **Live** to apply the current project immediately. After you stop typing for one second, Ascenso sends updated translations to the game. Switch projects or close the editor to turn Live off.
 

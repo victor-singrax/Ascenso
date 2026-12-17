@@ -798,3 +798,6 @@ nav button small {
 .gameButtons .gamePlay {color:var(--accent)}
 .gameButtons .gameStop {color:#e45f64}
 @media(max-width:1400px){header{flex-wrap:wrap;padding:8px 10px;gap:5px}header button{padding-inline:8px}.syncNow span,.gameButtons span{display:none}}
+.buildInfo {display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.buildInfo code {color:var(--accent);font-size:13px}
+.buildInfo p {margin:0;line-height:1.55}

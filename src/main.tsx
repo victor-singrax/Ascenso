@@ -677,6 +677,13 @@ function App() {
       <small>{count}</small>
     </button>
   );
+  function openExport() {
+    setPreviewRelease(undefined);
+    setPublished("");
+    setReleaseRepo(localStorage["release." + p.id] || p.remote?.repo || "");
+    setPluginName(localStorage["plugin." + p.id] || "Ascenso");
+    show("Exportar mod");
+  }
   const notice = error || cloudError || message;
   const readyLines = active.filter((l) => has(l) && !l.review);
   const percent = active.length
@@ -835,7 +842,7 @@ function App() {
           <span className="ml-auto text-xs truncate">
             {t(failedCount ? "Alterações sem salvar" : saved)}
           </span>
-          {ready && <GameButtons key={p.id} p={p} notify={msg} fail={setError} />}
+          {ready && <GameButtons info={() => show("Mod de teste e mod exportado")} key={p.id} p={p} notify={msg} fail={setError} />}
           <button
             className="icon"
             title={t("Aparência e idioma")}
@@ -845,15 +852,7 @@ function App() {
           </button>
           <button
             className="primary"
-            onClick={() => {
-              setPreviewRelease(undefined);
-              setPublished("");
-              setReleaseRepo(
-                localStorage["release." + p.id] || p.remote?.repo || "",
-              );
-              setPluginName(localStorage["plugin." + p.id] || "Ascenso");
-              show("Exportar mod");
-            }}
+            onClick={openExport}
           >
             <ArrowDownToLine />
             {t("Exportar mod")}{" "}
@@ -1807,6 +1806,20 @@ function App() {
                         "Com o Auto-sync ligado, o Ascenso busca e envia mudanças ao abrir o projeto e a cada 5 minutos. Ao sair, envia as pendências. Você escolhe como resolver conflitos.",
                       )}{" "}
                     </p>
+                  </>
+                )}
+                {modal === "Mod de teste e mod exportado" && (
+                  <>
+                    <section className="buildInfo">
+                      <strong>{t("Aplicar · Uso local")}</strong>
+                      <code>DEV_DO_NOT_SHIP_</code>
+                      <p>{t("Aplicar instala a versão de teste com Live e Parar. Ela detecta alterações no arquivo e atualiza os textos com o jogo aberto. Não distribua essa pasta.")}</p>
+                    </section>
+                    <section className="buildInfo">
+                      <strong>{t("Exportar · Para jogadores")}</strong>
+                      <p>{t("Compartilhe o ZIP exportado. Ele usa o nome escolhido, carrega as traduções ao iniciar e não inclui o monitor de arquivos nem o comando Parar. Os jogadores precisam do BepInEx 5, mas não do Ascenso.")}</p>
+                    </section>
+                    <button className="primary" onClick={openExport}><ArrowDownToLine />{t("Exportar mod")}</button>
                   </>
                 )}
                 {modal === "Exportar mod" && (

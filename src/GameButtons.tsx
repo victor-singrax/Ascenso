@@ -1,16 +1,18 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
-import { Play, Square, Gamepad2, LoaderCircle } from "lucide-react";
+import { Info, Play, Square, Gamepad2, LoaderCircle } from "lucide-react";
 import { translationJSON, type Project } from "./model";
 import { t, status } from "./i18n";
 
 let writes = Promise.resolve("");
 export function GameButtons({
   p,
+  info,
   notify,
   fail,
 }: {
   p: Project;
+  info: () => void;
   notify: (s: string) => void;
   fail: (s: string) => void;
 }) {
@@ -66,7 +68,7 @@ export function GameButtons({
       const installed = await writes;
       if (alive.current) {
         last.current = body;
-        localStorage["plugin." + p.id] = installed;
+
         fail("");
         if (!quiet) notify(t("Mod de teste aplicado") + " · " + installed);
       }
@@ -110,6 +112,7 @@ export function GameButtons({
   const label = t(running ? "Parar" : "Jogar");
   return (
     <div className="gameButtons">
+      <button className="icon" title={t("Mod de teste e mod exportado")} aria-label={t("Mod de teste e mod exportado")} onClick={info}><Info /></button>
       <button
         title={t("Aplicar mod de teste no jogo (Live e Parar)")}
         disabled={pending}
