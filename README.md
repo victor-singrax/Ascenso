@@ -2,15 +2,17 @@
 
 **Translate White Knuckle while you play.** Ascenso is a desktop translation editor for Windows and Linux that lets you see your edits in the running game.
 
+I built Ascenso because I wanted an easier way to translate **White Knuckle into Brazilian Portuguese (PT-BR)**. I wanted to see whether a translation fit a button or sounded right in a scene while I still had it open. White Knuckle is the focus, but there’s also an [experimental JSON workflow for other games](#experimental-json-workflow-for-other-games).
+
 [Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Try Live](#live-editing) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
 
 ## Live editing
 
 **Keep the game open. Change a line. See it update in place.**
 
-[![Ascenso Live demo showing JOGAR changing to PLAY in the running White Knuckle menu](docs/live-editing.gif)](docs/live-editing.gif)
+[![White Knuckle on the left updates as the main menu and campaign labels are edited in Ascenso on the right](docs/live-editing.gif)](docs/live-editing.gif)
 
-Watch the first menu item on the right. About a second after the edit on the left, **JOGAR** changes to **PLAY**. You can try different wording and check the fit without restarting the game or rebuilding a ZIP.
+Watch **White Knuckle on the left** as I edit text in **Ascenso on the right**. First, **JOGAR** changes to **PLAY**. Then I type numbers to make the live updates easy to spot on the main menu and the vertical **CAMPANHA** label. You can try different wording and check the fit without restarting the game or rebuilding a ZIP.
 
 1. **Apply** — With BepInEx 5 installed and White Knuckle closed, click **Apply** to install the test plugin.
 2. **Play** — Launch the game from Ascenso and open the screen you want to translate.
@@ -37,6 +39,16 @@ The gear in the toolbar opens **Appearance and language**. **AMOLED** uses pure 
 3. Open **Projects → New project** and choose the language you are translating into. Use a separate project for each language. The gear in the toolbar changes the editor language and theme independently.
 4. Choose **Scan game folder** and select your local `White Knuckle` or `White Knuckle_Data` directory. The first scan needs an internet connection so uv can fetch Python 3.12 and UnityPy 1.25.4. You can also import JSON without scanning a game.
 5. Translate a line, keeping formatting tags and placeholders intact. Press **Ctrl+Enter** to move forward and **Ctrl+F** to search. Use the glossary for recurring terms and notes for context.
+
+## Experimental JSON workflow for other games
+
+If you already have another game’s text in JSON or JSONL, you can use Ascenso to translate it.
+
+1. Open **Texts** and choose **Add JSON or JSONL capture**. Ascenso looks for text in the file, including inside nested objects and arrays.
+2. Translate and review the entries. Identical strings may share an entry, even when they appear under different keys.
+3. Choose **Export mod → Export JSON list** to save the translated entries. Lines marked for review are excluded.
+
+Keep the original file. The export is a list of translations and does not preserve the original JSON structure. You’ll need to map the translations back to the format your game expects. Game scanning, **Apply**, **Live** and the playable BepInEx package are specific to White Knuckle.
 
 ## Features and themes
 
