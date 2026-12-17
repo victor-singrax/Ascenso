@@ -6,9 +6,11 @@
 
 ## Live editing
 
-> **Keep the game open. Change a line. See it update in place.**
->
-> Say you open the menu and your translation of **SETTINGS** wraps onto two lines. Switch to Ascenso, change **CONFIGURAÇÕES** to **OPÇÕES**, and look back at the same menu. You can check the fit, try another wording and keep playing without restarting the game or rebuilding a ZIP.
+**Keep the game open. Change a line. See it update in place.**
+
+[![Ascenso Live demo showing JOGAR changing to PLAY in the running White Knuckle menu](docs/live-editing.gif)](docs/live-editing.gif)
+
+Watch the first menu item on the right. About a second after the edit on the left, **JOGAR** changes to **PLAY**. You can try different wording and check the fit without restarting the game or rebuilding a ZIP.
 
 1. **Apply** — With BepInEx 5 installed and White Knuckle closed, click **Apply** to install the test plugin.
 2. **Play** — Launch the game from Ascenso and open the screen you want to translate.
