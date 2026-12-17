@@ -1,3 +1,5 @@
+import { categoryNames } from "./reportCategories";
+import { reportLocale } from "./reportLocale";
 import { invoke } from "@tauri-apps/api/core";
 import { playerLine, summarize } from "./catalog";
 import { languageName, languages, type Project } from "./model";
@@ -13,28 +15,29 @@ function meter(done: number, total: number) {
     (Math.floor(1000 * ratio) / 10) + "%**";
 }
 export function progress(p: Project) {
-  const pt = /^pt(-|$)/i.test(p.language);
+  const t = reportLocale(p.language, p.remote?.createdByAscenso);
+  const pt = t.locale.startsWith("pt");
+  const names = categoryNames(t.locale);
   const cats = [...summarize(p.lines.filter(l => !l.removed && playerLine(l))).values()];
   const total = cats.reduce((n,c) => n+c.total,0);
   const done = cats.reduce((n,c) => n+c.done,0);
   const review = cats.reduce((n,c) => n+c.review,0);
   const complete = cats.filter(c => c.done === c.total).length;
-  const label = (c: typeof cats[number]) => plain(pt || c.custom || !Object.hasOwn(english,c.name)
-    ? c.name : english[c.name as keyof typeof english]);
-  cats.sort((a,b) => label(a).localeCompare(label(b),pt ? "pt" : "en"));
+  const label = (c: typeof cats[number]) => plain(pt || c.custom
+    ? c.name : names.get(c.name) ?? (Object.hasOwn(english,c.name) ? english[c.name as keyof typeof english] : c.name));
+  cats.sort((a,b) => label(a).localeCompare(label(b),t.locale));
   return [
     "## 🌐 " + plain(p.name) + " · " + plain(languages[p.language] || languageName(p.language)),
     "",
-    meter(done,total) + "　" + (pt ? "**"+done+" de "+total+" textos traduzidos**" : "**"+done+" of "+total+" entries translated**"),
+    t.intro,
     "",
-    pt ? `**${total-done}** pendentes　·　**${review}** para revisão　·　**${complete}/${cats.length}** categorias traduzidas`
-       : `**${total-done}** remaining　·　**${review}** flagged for review　·　**${complete}/${cats.length}** categories translated`,
+    meter(done,total) + "　**" + t.translated + " " + done + " / " + total + "**",
     "",
-    pt ? "| Categoria | Progresso | Traduzidos | Revisão |" : "| Category | Progress | Translated | Review |",
+    `${t.remaining} **${total-done}**　·　${t.review} **${review}**　·　${t.completed} **${complete}/${cats.length}**`,
+    "",
+    `| ${t.category} | ${t.progress} | ${t.translated} | ${t.review} |`,
     "| :--- | :--- | ---: | ---: |",
     ...cats.map(c => `| ${c.done===c.total ? "🟢" : c.done ? "🔵" : "⚪"} ${label(c)} | ${meter(c.done,c.total)} | ${c.done} / ${c.total} | ${c.review} |`),
-    "",
-    (pt ? "_Progresso atualizado por " : "_Progress tracked by ")+"[Ascenso](https://github.com/victor-singrax/Ascenso)._",
   ].join("\n");
 }
 export async function publishProgress(p: Project) {

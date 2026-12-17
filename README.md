@@ -26,9 +26,9 @@ Live works with text edits. Changing fonts requires a restart. When you're ready
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
-## Upgrading to 0.9.0
+## Upgrading to 0.9.1
 
-Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to enable the new font and clipping reports.
+Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. If you already use 0.9.0, your game plugin is up to date. Click **Sync now** to generate the localized progress report in a linked repository.
 
 The gear in the toolbar opens **Appearance and language**. **AMOLED** uses pure black surfaces and cyan highlights. **Gray** keeps neutral panels with a full-color logo, green progress indicators and colored actions. The former Classic gray theme is now **Monochrome** and keeps its saved setting.
 
@@ -136,6 +136,8 @@ GitHub is optional. Connect through the browser, then choose a separate reposito
 On another computer, connect the same account, enter the repository name, select its visibility and choose **Open GitHub backup**. Auto-sync checks the linked project on open, checks linked projects every five minutes while the editor is available, and syncs on normal exit. You can also use **Sync now**. Independent edits merge automatically. If both computers edited the same field, choose which version to keep.
 
 ### Translation progress on GitHub
+
+Ascenso writes the introduction and progress labels in the translation’s target language, independently of the editor language. All 26 language presets are supported. Unknown custom languages fall back to English. Custom category names stay as written.
 
 When you link a translation repository, Ascenso adds a progress section to its README with the project name, target language, overall completion and a table for every active category. The counts match the full catalog, including entries flagged for review. Archived entries are excluded.
 
