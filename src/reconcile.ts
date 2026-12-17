@@ -40,6 +40,9 @@ export function reconcile(
     if (l === g || (base && g === b)) return l;
     if (base && l === b) return g;
     const display = (v: unknown) =>
+      label.startsWith("PNG · ") && typeof v === "string"
+        ? `PNG · ${Math.ceil(v.length * 0.75 / 1024)} KiB`
+        :
       label.startsWith("Font · ") && typeof v === "string"
         ? JSON.parse(v).file
         : typeof v === "boolean"
@@ -102,6 +105,22 @@ export function reconcile(
   const project = { ...local, lines };
   for (const k of ["name", "language", "glossary"] as const)
     project[k] = choose(labels[k], base?.[k], local[k], github[k])!;
+  if (local.images || github.images || base?.images) {
+    project.images = {};
+    for (const name of new Set([
+      ...Object.keys(local.images || {}),
+      ...Object.keys(github.images || {}),
+      ...Object.keys(base?.images || {}),
+    ])) {
+      const v = choose(
+        "PNG · " + name,
+        base?.images?.[name],
+        local.images?.[name],
+        github.images?.[name],
+      );
+      if (v) project.images[name] = v;
+    }
+  }
   if (local.fonts || github.fonts || base?.fonts) {
     project.fonts = {};
     for (const name of new Set([
@@ -119,6 +138,7 @@ export function reconcile(
     }
   }
   const changed =
+    JSON.stringify(project.images || {}) !== JSON.stringify(github.images || {}) ||
     JSON.stringify(project.fonts || {}) !==
       JSON.stringify(github.fonts || {}) ||
     project.name !== github.name ||

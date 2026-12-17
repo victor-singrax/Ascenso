@@ -12,10 +12,18 @@ public sealed class DynamicText {
     static readonly Regex Slot = new Regex(@"\{([0-9]+|runRoaches)\}");
     const string Number = @"[-+−]?\d+(?:[.,:’'\u00a0\u202f ]\d+)*";
     const string Clock = @"(?:(?:D:\d+ )?H:\d+ )?M:\d+ S:\d+(?:[.,]\d+)?";
+    static readonly Regex Page = new Regex(@" \([0-9]+/[0-9]+\)\z");
+    readonly Dictionary<string,string> pageLabels = new Dictionary<string,string>();
     readonly Dictionary<string,string> texts;
     public DynamicText(Dictionary<string,string> entries) {
         texts=entries;
         foreach(var entry in entries) {
+            // Manual first-page entries can supply the label even without a standalone key.
+            if(entry.Key.EndsWith(")",StringComparison.Ordinal)) {
+                var page=Page.Match(entry.Key);
+                if(page.Success && entry.Value.EndsWith(page.Value,StringComparison.Ordinal))
+                    pageLabels[entry.Key.Substring(0,page.Index)]=entry.Value.Substring(0,entry.Value.Length-page.Length);
+            }
             var slots=Slot.Matches(entry.Key);
             if(slots.Count==0 || slots.Count>6 || entry.Key.Length>512) continue;
             var targetSlots=Slot.Matches(entry.Value);
@@ -46,6 +54,16 @@ public sealed class DynamicText {
         output=input;
         if(string.IsNullOrEmpty(input)||input.Length>1024) return false;
         if (TryRule(input,out output)) return true;
+        if(input.EndsWith(")",StringComparison.Ordinal)) {
+            var page=Page.Match(input);
+            if(page.Success && page.Index>0) {
+                string key=input.Substring(0,page.Index), translated;
+                if(texts.TryGetValue(key,out translated) || pageLabels.TryGetValue(key,out translated)) {
+                    output=translated+page.Value;
+                    return output!=input;
+                }
+            }
+        }
         // Leaderboard details may include a date, a trailing newline, or only some fields.
         if (input.StartsWith("<color=red><size=24>Score: ",StringComparison.Ordinal) &&
             input.Contains("\n")) {

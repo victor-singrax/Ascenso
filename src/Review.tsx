@@ -1,3 +1,5 @@
+import { Images } from "./Images";
+import { Images as ImagesIcon } from "lucide-react";
 import {Diff} from "./Workflow";
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -29,6 +31,7 @@ const tabs = [
   "Estatísticas",
   "Backups",
   "Atualizações",
+  "Imagens do jogo",
 ];
 const icons = [
   Clock,
@@ -40,6 +43,7 @@ const icons = [
   ChartColumn,
   Archive,
   Download,
+  ImagesIcon,
 ];
 type Edit = [number, string, string];
 type Item = { line: Line; before: string; after: string };
@@ -51,6 +55,7 @@ type Props = {
   spell: SpellState;
   close: () => void;
   open: (l: Line) => void;
+  setImages: (images: Record<string,string>) => void;
   setFonts: (fonts: Record<string, string>) => void;
   update: (ls: Line[]) => void;
   copy: (p: Project) => void;
@@ -141,6 +146,7 @@ export function Review({
   open,
   update,
   setFonts,
+  setImages,
   copy,
   flush,
   tab,
@@ -310,6 +316,7 @@ export function Review({
             <h2>{t(tabs[tab])}</h2>
             {error && <div className="gold">{error}</div>}
             {waiting && <small>{t("Verificando…")}</small>}
+            {tab === 9 && <Images images={p.images} save={setImages}/> }
             {tab === 0 && (
               <>
                 {row && (

@@ -56,6 +56,7 @@ export function CodeNotice({ row }: { row: Line }) {
 }
 
 export function Focus({
+  lineLog,
   glossary,
   spell,
   suggestions,
@@ -65,6 +66,7 @@ export function Focus({
   close,
   saved,
 }: {
+  lineLog: () => string;
   row: Line;
   spell:SpellState;
   glossary:string;
@@ -129,7 +131,7 @@ export function Focus({
         <div>
           <div className="focusBar">
             <h4>{t("Original")}</h4>
-            <OriginalActions
+            <OriginalActions lineLog={lineLog}
               sideBySide
               source={row.source}
               replace={() => {

@@ -88,7 +88,7 @@ pub fn record(
         &dir,
         time,
         if old.is_null() { project } else { old },
-        changes.len() > 1 || old["fonts"] != project["fonts"],
+        changes.len() > 1 || old["fonts"] != project["fonts"] || old["images"] != project["images"],
     )?;
     write_edits(conn, id, time, changes, group_history)
 }

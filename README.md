@@ -18,7 +18,7 @@ These four clips show two crops of the same recording, kept in sync. When the ga
 2. **Play** — Launch the game from Ascenso and open the screen you want to translate.
 3. **Live** — Turn on **Live** and edit a translation. One second after you stop typing, Ascenso sends the change to the game and the plugin refreshes matching text on screen.
 
-Live works with text edits. Changing fonts requires a restart. When you're ready to share your translation, **Export mod** creates a standalone ZIP that players can use without Ascenso.
+Live works with text edits. Changing fonts or images requires a restart. When you're ready to share your translation, **Export mod** creates a standalone ZIP that players can use without Ascenso.
 
 [Setup and test plugin details](#testing-translations-in-white-knuckle) · [Export a playable mod](#exporting-a-playable-mod)
 
@@ -88,6 +88,7 @@ Open **Tools** in the sidebar. History and Font preview are also available above
 - **Consistency** flags differences between repeated originals, short translated terms and glossary rules. Enter one rule per line, such as `Perk = Vantagem`. Review matches in context.
 - **Spelling** checks the editor, focus mode or the entire project using offline dictionaries. Turn it on per project and choose Brazilian or European Portuguese, American or British English, Spanish, French, German or Italian. Click a word for suggestions or ignore it for that language.
 - **Find and replace** previews changes across categories and protects tags and variables. Uncheck unwanted changes before applying. Undo is available for the last batch during this session while those entries remain unchanged.
+- **Game images** lets you search for a card such as Final Girl, download its original PNG and import an edited PNG of the same dimensions (up to 8 MiB). Compare both previews or restore the original. Close the game and click **Apply** to test. Replacements travel with the project, including GitHub sync, and ship in the exported ZIP. Packed Unity textures are experimental and may change between game versions.
 - **Font preview** reads local game font atlases. Try text sizes, widths, line breaks and colors without changing the translation. The preview approximates Unity rendering.
 - **In-game clipping** reads the latest test session. Apply the updated test plugin with the game closed, visit translated screens and refresh the report. It flags possible overflow, and cannot detect all overlaps. Exported mods omit these checks.
 - **Statistics** shows translated words, daily progress and an estimate based on recent activity on this computer.
@@ -201,11 +202,10 @@ Use **Apply** to test your own work and **Export mod** to share it with players.
 | Live edits while playing | Yes | No |
 | FileSystemWatcher | Included | Absent |
 | Check the translation file every 500 ms | No | No |
-| Accept a Stop request from Ascenso | Yes | No |
 
 1. Install BepInEx 5. Close White Knuckle before installing or updating the test plugin. If Ascenso cannot find your Steam library, choose **Export mod → Select game folder**.
 2. Click **Apply** to install the test plugin and translations directly in the game folder. The test folder and DLL start with `DEV_DO_NOT_SHIP_`. Apply migrates the previous Ascenso installation with the game closed. The info button beside Apply explains both builds and opens Export mod. When replacing files, it keeps the previous versions as `plugin.bak` and `translations.json.bak`.
-3. Click **Play** to launch White Knuckle through Steam. Once the game is running, the button changes to **Stop**. Save your progress first. After confirmation, the test plugin requests a normal game exit.
+3. Click **Play** to launch White Knuckle through Steam.
 4. Turn on **Live** to apply the current project immediately. After you stop typing for one second, Ascenso sends updated translations to the game. Switch projects or close the editor to turn Live off.
 
 With Live off, you can still click **Apply** to refresh translations manually. The test plugin listens for file changes through `FileSystemWatcher` and refreshes loaded UI text when it receives a notification. It does not repeatedly check the file timestamp. Game process detection runs separately in the desktop editor.

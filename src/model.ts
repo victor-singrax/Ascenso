@@ -40,6 +40,7 @@ export type Project = {
   updated: number;
   remote?: Remote;
   glossary: string;
+  images?: Record<string, string>;
   fonts?: Record<string, string>;
 };
 export const languages: Record<string, string> = {
@@ -142,6 +143,7 @@ export function restore(data: any) {
   return {
     ...newProject(data.name, data.language, counters(data.lines)),
     glossary: data.glossary,
+    images: data.images,
     fonts: data.fonts,
   };
 }
@@ -165,7 +167,7 @@ export function translationJSON(p: Project) {
       throw Error("Traduções conflitantes para " + l.source.slice(0, 80));
     map.set(l.source, l.target!);
   }
-  if (!map.size) throw Error("Traduza pelo menos uma linha fora da revisão.");
+  if (!map.size && !Object.keys(p.images || {}).length) throw Error("Traduza pelo menos uma linha fora da revisão.");
   return JSON.stringify(Object.fromEntries(map), null, 2);
 }
 export function fontJSON(p: Project) {
@@ -180,6 +182,7 @@ export function fontJSON(p: Project) {
 }
 export function mod(p: Project, name = "Ascenso") {
   return zipSync({
+    [`BepInEx/plugins/${name}/images.json`]: strToU8(JSON.stringify(p.images || {})),
     ...(Object.keys(p.fonts || {}).length
       ? { [`BepInEx/plugins/${name}/fonts.json`]: strToU8(fontJSON(p)) }
       : {}),

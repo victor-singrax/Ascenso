@@ -229,6 +229,19 @@ function App() {
         : currentPage * per
     ];
   const pos = lines.indexOf(row);
+  function lineLog() {
+    return [
+      `ID: #${String(pos + 1).padStart(4, "0")}`,
+      `${t("Caminho")}: ${row.key}`,
+      `${t("Categoria")}: ${t(group(row))}`,
+      "",
+      `${t("Original")}:`,
+      row.source,
+      "",
+      `${t("Tradução")} (${p.language}):`,
+      row.target ?? "",
+    ].join("\n");
+  }
   const restoreScroll=useRef<number|null>(null);
   useEffect(()=>{
     if(!ready||!list.current)return;
@@ -896,7 +909,7 @@ function App() {
             aria-checked={auto}
             className="auto"
             title={t(
-              "Sincronização automática dos projetos vinculados neste computador",
+              "Sincroniza o projeto atual com o GitHub ao abrir o projeto ou ativar o Auto-sync. A cada 5 minutos, se o app estiver livre e sem diálogos abertos, sincroniza todos os projetos vinculados. Ao sair, envia as alterações pendentes.",
             )}
             onClick={() => {
               localStorage.autoSync = auto ? "off" : "on";
@@ -1102,6 +1115,7 @@ function App() {
                   <div className="flex items-center justify-between">
                     <h4>{t("Original")}</h4>
                     <OriginalActions
+                      lineLog={lineLog}
                       source={row.source}
                       replace={() => {
                         if (has(row)) show("Substituir tradução?");
@@ -1210,11 +1224,11 @@ function App() {
         }}
       />
       {modal === "Ferramentas" && !busy ? (
-        <Review lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
+        <Review setImages={images=>update({images})} lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
           flush={()=>queue.flush()} close={()=>show("")} update={lines=>update({lines})} copy={v=>{store(v);switchTo(v)}}
           open={line=>{show("");openSimilar(line)}}/>
       ) : modal === "Modo foco" && row && !busy ? (
-        <Focus glossary={p.glossary} spell={spell}
+        <Focus lineLog={lineLog} glossary={p.glossary} spell={spell}
           suggestions={<Similar row={row} lines={active} open={openSimilar} />}
           row={row}
           language={languageName(p.language)}
@@ -1909,11 +1923,11 @@ function App() {
                     <section className="buildInfo">
                       <strong>{t("Aplicar · Uso local")}</strong>
                       <code>DEV_DO_NOT_SHIP_</code>
-                      <p>{t("Aplicar instala a versão de teste com Live e Parar. Ela detecta alterações no arquivo e atualiza os textos com o jogo aberto. Não distribua essa pasta.")}</p>
+                      <p>{t("Aplicar instala a versão de teste com Live. Ela detecta alterações no arquivo e atualiza os textos com o jogo aberto. Não distribua essa pasta.")}</p>
                     </section>
                     <section className="buildInfo">
                       <strong>{t("Exportar · Para jogadores")}</strong>
-                      <p>{t("Compartilhe o ZIP exportado. Ele usa o nome escolhido, carrega as traduções ao iniciar e não inclui o monitor de arquivos nem o comando Parar. Os jogadores precisam do BepInEx 5, mas não do Ascenso.")}</p>
+                      <p>{t("Compartilhe o ZIP exportado. Ele usa o nome escolhido, carrega as traduções ao iniciar e não inclui o monitor de arquivos. Os jogadores precisam do BepInEx 5, mas não do Ascenso.")}</p>
                     </section>
                     <button className="primary" onClick={openExport}><ArrowDownToLine />{t("Exportar mod")}</button>
                   </>

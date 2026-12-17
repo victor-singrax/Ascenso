@@ -12,6 +12,9 @@ class CounterTest {
     }
     static void Main(string[] args) {
         var entries=new Dictionary<string,string>{
+          {"Hands (1/3)","Mãos (1/3)"},
+          {"Hammer","Martelo"},
+          {"Voices","Vozes"},{"VOICES","VOZES"},
           {"Runs: {0}","Tentativas: {0}"},
           {"Time: {0}","Tempo: {0}"},
           {"Speed: {0} m/s","Velocidade: {0} m/s"},
@@ -20,6 +23,13 @@ class CounterTest {
           {"BANK: {runRoaches}","BANCO: {runRoaches}"}
         };
         var map=new DynamicText(entries);
+        Expect(map,"Hands (2/3)","Mãos (2/3)");
+        Expect(map,"Hands (3/3)","Mãos (3/3)");
+        Expect(map,"Voices (1/2)","Vozes (1/2)");
+        Expect(map,"VOICES (2/2)","VOZES (2/2)");
+        Expect(map,"Hammer (12/14)","Martelo (12/14)");
+        Expect(map,"Hands (2/3) extra","Hands (2/3) extra");
+        Expect(map,"Other (2/3)","Other (2/3)");
         foreach(var v in new[]{"0","1","127","1,234","12.345"})Expect(map,"Runs: "+v,"Tentativas: "+v);
         Expect(map,"Runs: 15 extra","Runs: 15 extra");
         Expect(map,"Runs: none","Runs: none");

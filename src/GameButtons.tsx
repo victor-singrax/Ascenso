@@ -62,15 +62,16 @@ export function GameButtons({
     try {
       const body = translationJSON(p);
       const fonts = fontJSON(p);
-      if (quiet && body + fonts === last.current) return true;
+      const images = JSON.stringify(p.images || {});
+      if (quiet && body + fonts + images === last.current) return true;
       setPending(true);
       const name = localStorage["plugin." + p.id] || "Ascenso";
       const next = () =>
-        invoke<string>("game", { action: "apply", body, name, fonts });
+        invoke<string>("game", { action: "apply", body, name, fonts, images });
       writes = writes.then(next, next);
       const installed = await writes;
       if (alive.current) {
-        last.current = body + fonts;
+        last.current = body + fonts + images;
 
         fail("");
         if (!quiet) notify(t("Mod de teste aplicado") + " · " + installed);
@@ -90,7 +91,7 @@ export function GameButtons({
     if (!live) return;
     const timer = setTimeout(() => void apply(true), 1000);
     return () => clearTimeout(timer);
-  }, [live, p.lines, p.fonts]);
+  }, [live, p.lines, p.fonts, p.images]);
   async function toggleGame() {
     const action = running ? "stop" : "play";
     if (
@@ -125,7 +126,7 @@ export function GameButtons({
       </button>
       <button
         data-apply="true"
-        title={t("Aplicar mod de teste no jogo (Live e Parar)")}
+        title={t("Aplicar mod de teste no jogo (Live)")}
         disabled={pending}
         onClick={() => void apply()}
       >

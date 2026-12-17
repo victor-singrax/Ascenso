@@ -346,6 +346,8 @@ fn main() {
             cloud,
             game::game,
             tools::resources,
+            tools::search_wiki,
+            tools::original_png,
             tools::font_file,
             spell::spell,
             history::journal,

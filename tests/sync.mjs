@@ -93,3 +93,11 @@ test("commit progress excludes archived and hidden lines", () => {
   );
   assert.equal(message, "Project updated · Progress: 50% (1/2)");
 });
+test("PNG overrides merge by asset and support removal", () => {
+  const base = {...project(), images:{A:"abc"}};
+  const local = {...project(), images:{A:"abc",B:"xyz"}};
+  const github = {...project(), images:{}};
+  const result = reconcile(base,local,github);
+  assert.deepEqual(result.project.images,{B:"xyz"});
+  assert.equal(result.changed,true);
+});

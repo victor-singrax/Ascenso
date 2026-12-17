@@ -1,0 +1,470 @@
+[
+  {
+    "key": "Mods/Cosmetics/Hands/climber-bloodied/card-background.png",
+    "name": "Hands · Bloodied",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-experienced/card-background.png",
+    "name": "Hands · Experienced Climber",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-glove-holiday/card-background.png",
+    "name": "Hands · Holiday Gloves",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-glove-leather/card-background.png",
+    "name": "Hands · Leather Gloves",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-glove-maintenance-new/card-background.png",
+    "name": "Hands · Maintenance Gloves",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-glove-maintenance-worn/card-background.png",
+    "name": "Hands · Maintenance Gloves Worn",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-inverted/card-background.png",
+    "name": "Hands · Inverted Climber",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-outline/card-background.png",
+    "name": "Hands · Outline",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-Prosthetic/card-background.png",
+    "name": "Hands · Prosthetic",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-q-finalgirl/card-background.png",
+    "name": "Hands · Final Girl",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-Rad-Suit/card-background.png",
+    "name": "Hands · Rad Suit",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-Runner/card-background.png",
+    "name": "Hands · Runner's Gloves",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-space-celestial/card-background.png",
+    "name": "Hands · Celestial",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-space-sunspot/card-background.png",
+    "name": "Hands · Sunspot",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-streaked/card-background.png",
+    "name": "Hands · Climber Streaked",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-tattoo-skeleton/card-background.png",
+    "name": "Hands · Skeletal Tattoo",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/climber-wraps-basic/card-background.png",
+    "name": "Hands · Wraps",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-DDMA/card-background.png",
+    "name": "Hands · DDMA",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-denizen/card-background.png",
+    "name": "Hands · Denizen",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-infested/card-background.png",
+    "name": "Hands · Infested",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-marionette/card-background.png",
+    "name": "Hands · Marionette",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-roach/card-background.png",
+    "name": "Hands · Roach",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-scribble/card-background.png",
+    "name": "Hands · Scribble",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-stone/card-background.png",
+    "name": "Hands · Blood and Stone",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "Mods/Cosmetics/Hands/exotic-xray/card-background.png",
+    "name": "Hands · X-Ray",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:642:Cosmetics_DefaultHandCard",
+    "name": "Hands · Climber",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:389:Cosmetics_Item_Crowbar_Background",
+    "name": "Hammer · Crowbar",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:503:Cosmetics_Item_Hammer_Mallet_Background",
+    "name": "Hammer · Hammer Mallet",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:520:Cosmetics_Item_Hammer_Ornamental_Background",
+    "name": "Hammer · Hammer Ornamental",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:535:Cosmetics_Item_Hammer_Roach_Background",
+    "name": "Hammer · Hammer Roach",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:537:Cosmetics_Item_LeadPipe",
+    "name": "Hammer · LeadPipe",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:566:Cosmetics_Item_Hammer",
+    "name": "Hammer · Hammer",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:574:Cosmetics_Item_Pipewrench",
+    "name": "Hammer · Pipewrench",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:605:Cosmetics_Item_Crowbar_Retro_Background",
+    "name": "Hammer · Crowbar Retro",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:658:Cosmetics_Item_Hammer_Alternate_Background",
+    "name": "Hammer · Hammer Alternate",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:497:Cosmetics_Voice_Climber_B",
+    "name": "Voices · Climber B",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:570:Cosmetics_Voice_Climber_A",
+    "name": "Voices · Climber A",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:672:Cosmetics_Voice_Roach",
+    "name": "Voices · Roach",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "resources.assets:385:T_BackSpace_Key_Dark",
+    "name": "T BackSpace Key Dark",
+    "width": 128,
+    "height": 128
+  },
+  {
+    "key": "resources.assets:397:T_P5_Share",
+    "name": "T P5 Share",
+    "width": 128,
+    "height": 128
+  },
+  {
+    "key": "resources.assets:691:OS_Classified_LambdaLabs",
+    "name": "OS Classified LambdaLabs",
+    "width": 256,
+    "height": 200
+  },
+  {
+    "key": "resources.assets:713:T_Enter_Tall_Key_Dark",
+    "name": "T Enter Tall Key Dark",
+    "width": 128,
+    "height": 128
+  },
+  {
+    "key": "sharedassets2.assets:1115:UPG_ExtraVendor",
+    "name": "UPG ExtraVendor",
+    "width": 96,
+    "height": 64
+  },
+  {
+    "key": "sharedassets2.assets:1203:Capsule-Campaign-16",
+    "name": "Capsule-Campaign-16",
+    "width": 600,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:1253:Challenge_Coin_Bronze",
+    "name": "Challenge Coin Bronze",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:1310:poster-64x64-02-futureproducts",
+    "name": "poster-64x64-02-futureproducts",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "key": "sharedassets2.assets:1313:decalsheet-02-inverse",
+    "name": "decalsheet-02-inverse",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "key": "sharedassets2.assets:1354:poster-64x64-01-hanginthere",
+    "name": "poster-64x64-01-hanginthere",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "key": "sharedassets2.assets:1365:Score_Title",
+    "name": "Score Title",
+    "width": 1024,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:1510:decalsheet-01",
+    "name": "decalsheet-01",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "key": "sharedassets2.assets:1631:DarkMachineGamesSuperscript",
+    "name": "DarkMachineGamesSuperscript",
+    "width": 512,
+    "height": 64
+  },
+  {
+    "key": "sharedassets2.assets:1680:OS_Save_MS_15",
+    "name": "OS Save MS 15",
+    "width": 400,
+    "height": 300
+  },
+  {
+    "key": "sharedassets2.assets:1831:GlobalUpgrades",
+    "name": "GlobalUpgrades",
+    "width": 2048,
+    "height": 256
+  },
+  {
+    "key": "sharedassets2.assets:1858:generatorschematic",
+    "name": "generatorschematic",
+    "width": 256,
+    "height": 220
+  },
+  {
+    "key": "sharedassets2.assets:1860:Title_NestUpdate",
+    "name": "Title NestUpdate",
+    "width": 1732,
+    "height": 984
+  },
+  {
+    "key": "sharedassets2.assets:1997:Perk_Ad_Relax",
+    "name": "Perk Ad Relax",
+    "width": 128,
+    "height": 128
+  },
+  {
+    "key": "sharedassets2.assets:2003:Capsule-Endless-ImNotGivingYouTheNameHereYouDataminer",
+    "name": "Capsule-Endless-ImNotGivingYouTheNameHereYouDataminer",
+    "width": 300,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:2012:poster-64x64-04-scientist2",
+    "name": "poster-64x64-04-scientist2",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "key": "sharedassets2.assets:2105:Perk_Card_Unstable_SlowAndSteady",
+    "name": "Perk Card Unstable SlowAndSteady",
+    "width": 64,
+    "height": 128
+  },
+  {
+    "key": "sharedassets2.assets:2127:OS_Save_MS_31",
+    "name": "OS Save MS 31",
+    "width": 400,
+    "height": 300
+  },
+  {
+    "key": "sharedassets2.assets:2135:OS_Image_Recovery_09_Dream",
+    "name": "OS Image Recovery 09 Dream",
+    "width": 200,
+    "height": 200
+  },
+  {
+    "key": "sharedassets2.assets:2299:UI_PlayBanner",
+    "name": "UI PlayBanner",
+    "width": 1024,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:2318:Cosmetics_SampleCard",
+    "name": "Cosmetics SampleCard",
+    "width": 512,
+    "height": 256
+  },
+  {
+    "key": "sharedassets2.assets:2355:OS_Save_MS_05",
+    "name": "OS Save MS 05",
+    "width": 400,
+    "height": 300
+  },
+  {
+    "key": "sharedassets2.assets:2367:Challenge_Coin_Platinum",
+    "name": "Challenge Coin Platinum",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:2389:poster-64x64-03-dm",
+    "name": "poster-64x64-03-dm",
+    "width": 64,
+    "height": 64
+  },
+  {
+    "key": "sharedassets2.assets:2502:App_Perk_Background_01",
+    "name": "App Perk 01",
+    "width": 400,
+    "height": 300
+  },
+  {
+    "key": "sharedassets2.assets:2581:DEN_Face_03_Base",
+    "name": "DEN Face 03 Base",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:2611:White Knuckle Logo",
+    "name": "White Knuckle Logo",
+    "width": 2048,
+    "height": 1024
+  },
+  {
+    "key": "sharedassets2.assets:2726:ShaftAccessCode",
+    "name": "ShaftAccessCode",
+    "width": 160,
+    "height": 80
+  },
+  {
+    "key": "sharedassets2.assets:2735:fak",
+    "name": "fak",
+    "width": 2048,
+    "height": 1152
+  },
+  {
+    "key": "sharedassets2.assets:2775:White Knuckle Logo Horizontal No Hand",
+    "name": "White Knuckle Logo Horizontal No Hand",
+    "width": 2048,
+    "height": 778
+  },
+  {
+    "key": "sharedassets2.assets:2868:Item_Hands_ComponentTest",
+    "name": "Item Hands ComponentTest",
+    "width": 128,
+    "height": 128
+  },
+  {
+    "key": "sharedassets2.assets:3036:Challenge_Coin_Gold",
+    "name": "Challenge Coin Gold",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "key": "sharedassets2.assets:3054:Update_Popup_Core",
+    "name": "Update Popup Core",
+    "width": 1866,
+    "height": 932
+  },
+  {
+    "key": "sharedassets2.assets:3080:discord-logo-white",
+    "name": "discord-logo-white",
+    "width": 1024,
+    "height": 195
+  },
+  {
+    "key": "sharedassets2.assets:3177:PatreonSupport",
+    "name": "PatreonSupport",
+    "width": 630,
+    "height": 275
+  },
+  {
+    "key": "sharedassets2.assets:3193:Event_Parasite_Logo",
+    "name": "Event Parasite Logo",
+    "width": 1024,
+    "height": 543
+  }
+]

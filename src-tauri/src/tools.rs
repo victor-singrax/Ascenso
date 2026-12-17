@@ -186,3 +186,57 @@ pub async fn font_file(
     .await
     .map_err(err)?
 }
+
+fn wiki_url(source: &str) -> Result<String> {
+    let query = source.split_whitespace().collect::<Vec<_>>().join(" ");
+    if query.is_empty() {
+        return Err("Empty search".into());
+    }
+    let mut url = tauri::Url::parse("https://whiteknuckle.miraheze.org/wiki/Special:Search")
+        .map_err(err)?;
+    url.query_pairs_mut().append_pair("search", &query);
+    Ok(url.to_string())
+}
+
+#[tauri::command]
+pub async fn search_wiki(source: String) -> Result<()> {
+    let url = wiki_url(&source)?;
+    let mut child = Command::new(if cfg!(windows) { "explorer.exe" } else { "xdg-open" })
+        .arg(url)
+        .spawn()
+        .map_err(err)?;
+    std::thread::spawn(move || { let _ = child.wait(); });
+    Ok(())
+}
+
+#[test]
+fn wiki_search_encodes_text() {
+    assert_eq!(wiki_url(" Hands (1/3)\n& #? ").unwrap(),
+        "https://whiteknuckle.miraheze.org/wiki/Special:Search?search=Hands+%281%2F3%29+%26+%23%3F");
+    assert!(wiki_url(" ").is_err());
+}
+
+#[tauri::command]
+pub async fn original_png(app: tauri::AppHandle, key: String) -> Result<String> {
+    let catalog: Vec<Value> = serde_json::from_str(include_str!("../../src/images.json")).map_err(err)?;
+    if !catalog.iter().any(|entry| entry["key"] == key) {
+        return Err("Unknown game image".into());
+    }
+    let root = game::root(&app, false)?.join("White Knuckle_Data");
+    if key.starts_with("Mods/") {
+        let file = root.join(&key).canonicalize().map_err(err)?;
+        if !file.starts_with(root.canonicalize().map_err(err)?) {
+            return Err("Invalid game image".into());
+        }
+        return Ok(STANDARD.encode(fs::read(file).map_err(err)?));
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let out = tool("uv")?
+            .args(["run", "--no-project", "--python", "3.12", "--with", "UnityPy==1.25.4", "python", "-I", "-c", include_str!("../../image_io.py")])
+            .arg(root).arg(key).output().map_err(err)?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).into_owned());
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    }).await.map_err(err)?
+}

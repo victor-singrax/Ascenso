@@ -1,11 +1,12 @@
 import {
   ArrowDownToLine,
   ArrowRightToLine,
-  Check,
   Copy,
-  AlertTriangle,
+  ClipboardList,
+  BookSearch,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { t } from "./i18n";
 
 async function copyText(source: string, button: HTMLButtonElement) {
@@ -30,10 +31,12 @@ async function copyText(source: string, button: HTMLButtonElement) {
   }
 }
 export function OriginalActions({
+  lineLog,
   source,
   replace,
   sideBySide = false,
 }: {
+  lineLog: () => string;
   source: string;
   replace: () => void;
   sideBySide?: boolean;
@@ -41,6 +44,8 @@ export function OriginalActions({
   const [feedback, setFeedback] = useState("");
   const timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  const wiki = t("Pesquisar na wiki de White Knuckle");
+  const query = source.replace(/<br\s*\/?>/gi, " ").replace(/<\/?[a-z][^<>]*>/gi, "").trim();
   const copy = t("Copiar original"),
     useOriginal = t("Substituir pelo original");
   return (
@@ -56,28 +61,42 @@ export function OriginalActions({
       >
         {sideBySide ? <ArrowRightToLine /> : <ArrowDownToLine />}
       </button>
+      {[copy, t("Copiar linha como log")].map((label, index) => (
+        <button
+          key={label}
+          className="icon"
+          title={label}
+          aria-label={label}
+          onClick={async (e) => {
+            try {
+              await copyText(index ? lineLog() : source, e.currentTarget);
+              setFeedback("Copiado!");
+            } catch {
+              setFeedback("Falha ao copiar");
+            }
+            window.clearTimeout(timer.current);
+            timer.current = window.setTimeout(() => setFeedback(""), 2200);
+          }}
+        >
+          {index ? <ClipboardList /> : <Copy />}
+        </button>
+      ))}
       <button
         className="icon"
-        title={copy}
-        aria-label={copy}
-        onClick={async (e) => {
+        title={wiki}
+        aria-label={wiki}
+        disabled={!query}
+        onClick={async () => {
           try {
-            await copyText(source, e.currentTarget);
-            setFeedback("Copiado!");
+            await invoke("search_wiki", { source: query });
           } catch {
-            setFeedback("Falha ao copiar");
+            setFeedback("Erro ao abrir a wiki");
+            window.clearTimeout(timer.current);
+            timer.current = window.setTimeout(() => setFeedback(""), 3000);
           }
-          window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => setFeedback(""), 2200);
         }}
       >
-        {feedback === "Copiado!" ? (
-          <Check />
-        ) : feedback ? (
-          <AlertTriangle />
-        ) : (
-          <Copy />
-        )}
+        <BookSearch />
       </button>
     </div>
   );

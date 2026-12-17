@@ -37,6 +37,7 @@ public class Ascenso : BaseUnityPlugin {
         LoadTranslations();
         if(capture) InvokeRepeating("Flush",5f,5f);
         var harmony = new Harmony("ascenso.whiteknuckle");
+        try { TranslatedImages.Start(directory,harmony); } catch(Exception e) { Logger.LogWarning("Images: "+e.Message); }
         foreach (var type in new [] { typeof(TMP_Text),typeof(Text) }) {
             harmony.Patch(AccessTools.PropertySetter(type,"text"),prefix:new HarmonyMethod(typeof(Ascenso),"Replace"));
         }
@@ -259,5 +260,55 @@ public class Ascenso : BaseUnityPlugin {
                 foreach (var s in pending) file.WriteLine(JsonConvert.SerializeObject(s));
             pending.Clear();
         } catch (IOException ex) { Logger.LogWarning(ex.Message); }
+    }
+}
+
+// Only replace in-memory game assets. No writes to the game's original PNGs.
+static class TranslatedImages {
+    static readonly Dictionary<string,byte[]> cards = new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string,byte[]> textures = new Dictionary<string,byte[]>();
+    static readonly HashSet<int> applied = new HashSet<int>();
+    static int Int32BE(byte[] b,int i) {
+        return (b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3];
+    }
+    internal static void Start(string directory,Harmony harmony) {
+        string path=Path.Combine(directory,"images.json");
+        if(!File.Exists(path)) return;
+        var pack=JsonConvert.DeserializeObject<Dictionary<string,byte[]>>(File.ReadAllText(path));
+        foreach(var pair in pack) {
+            var bytes=pair.Value;
+            if(bytes==null || bytes.Length<33 || BitConverter.ToString(bytes,0,8)!="89-50-4E-47-0D-0A-1A-0A") continue;
+            var parts=pair.Key.Split(new[]{':'},3);
+            if(parts.Length==3 && parts[0].EndsWith(".assets")) textures[parts[2]]=bytes;
+            else if(pair.Key.StartsWith("Mods/Cosmetics/Hands/") && pair.Key.EndsWith("/card-background.png"))
+                cards[pair.Key]=bytes;
+        }
+        if(textures.Count>0) {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene,mode) => Refresh();
+            Refresh();
+        }
+        if(cards.Count>0) {
+            var read=AccessTools.Method("ShipmatesIO:ReadAllBytes",new[]{typeof(string)});
+            if(read!=null && read.ReturnType==typeof(byte[]))
+                harmony.Patch(read,postfix:new HarmonyMethod(typeof(TranslatedImages),"Card"));
+        }
+    }
+    static void Card(string __0,ref byte[] __result) {
+        if(__0==null || !__0.EndsWith("card-background.png",StringComparison.OrdinalIgnoreCase)) return;
+        string path=__0.Replace('\\','/');
+        int start=path.LastIndexOf("Mods/Cosmetics/Hands/",StringComparison.OrdinalIgnoreCase);
+        byte[] png;
+        if(start>=0 && cards.TryGetValue(path.Substring(start),out png)) __result=png;
+    }
+    static void Refresh() {
+        foreach(var tex in Resources.FindObjectsOfTypeAll<Texture2D>()) {
+            byte[] png;
+            if(!textures.TryGetValue(tex.name,out png) || tex.width!=Int32BE(png,16) ||
+               tex.height!=Int32BE(png,20) || applied.Contains(tex.GetInstanceID())) continue;
+            try {
+                if(ImageConversion.LoadImage(tex,png)) applied.Add(tex.GetInstanceID());
+                else Debug.LogWarning("PNG unsupported: "+tex.name);
+            } catch(Exception e) { Debug.LogWarning(tex.name+": "+e.Message); }
+        }
     }
 }
