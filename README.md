@@ -4,7 +4,7 @@
 
 I built Ascenso because I wanted an easier way to translate **White Knuckle into Brazilian Portuguese (PT-BR)**. I wanted to see whether a translation fit a button or sounded right in a scene while I still had it open. White Knuckle is the focus, but there’s also an [experimental JSON workflow for other games](#experimental-json-workflow-for-other-games).
 
-[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Try Live](#live-editing) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
+[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Try Live](#live-editing) · [Team](#working-as-a-team) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
 
 ## Live editing
 
@@ -25,6 +25,12 @@ Live works with text edits. Changing fonts requires a restart. When you're ready
 [![Translation editor in Ocean with a preserved numeric placeholder](docs/editor.png)](docs/editor.png)
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
+
+## What’s new in 0.9.2
+
+- **[Team](#working-as-a-team)** shows who last translated each line. Select a name to review that person’s work, then sync changes through a shared GitHub repository.
+- **[Live diagnostics](#testing-translations-in-white-knuckle)** catches text the test plugin couldn’t replace. Jump to its entry or add it to your catalog while the game is open.
+- **[Editor and export checks](#editor-shortcuts-and-checks)** bring back your last session, highlight glossary terms and flag potential problems before you share a ZIP.
 
 ## Upgrading to 0.9.2
 
@@ -137,6 +143,10 @@ On another computer, connect the same account, enter the repository name, select
 
 ### Working as a team
 
+[![Team panel with translator names, line counts, review flags and shares of translated lines](docs/screenshots/11-team.png)](docs/screenshots/11-team.png)
+
+*Sample project with two translators. Older translations without a recorded name appear under Unattributed.*
+
 Open **Team** above **Glossary** in the sidebar. Select a translator to see their entries, or select **Unattributed** for older translations without a name. The table shows each person’s line count, entries marked for review and share of translated lines. It groups identical display names together and excludes archived entries. It reflects local project credits, so sync to see recent contributions from teammates.
 
 1. The project owner links a repository and gives teammates write access on GitHub.
@@ -151,7 +161,7 @@ See the [Brazilian Portuguese translation of White Knuckle](https://github.com/v
 
 Ascenso writes the introduction and progress labels in the translation’s target language, independently of the editor language. All 26 language presets are supported. Unknown custom languages fall back to English. Custom category names stay as written.
 
-When you link a translation repository, Ascenso adds a progress section to its README with the project name, target language, overall completion and a table for every active category. The counts match the full catalog, including entries flagged for review. Archived entries are excluded.
+When you link a translation repository, Ascenso adds a progress section to its README with a percentage badge, the project name, target language, overall completion and a table for every active category. The counts match the full catalog, including entries flagged for review. Archived entries are excluded.
 
 Ascenso refreshes the section when it uploads changes. Click **Sync now** to add it to an already linked project or retry a failed README update. Write your own introduction, credits or installation notes outside the `ascenso:progress` markers. Ascenso preserves those edits and skips the README commit when the report is unchanged.
 
@@ -159,7 +169,18 @@ Each repository stores a compressed snapshot at `ascenso.json.gz`. The current c
 
 ## Editor shortcuts and checks
 
-Settings includes compact mode and remappable shortcuts for navigation, search, focus mode, review, copying the original and applying the test build. Ascenso restores the last category, search, filter, page, selection and list position per project on this device. Enter glossary terms as `source = translation` and hover a highlighted term to see its translation. **History** compares the previous and current text side by side.
+Open **Appearance and language** to turn on compact mode or change a shortcut. Select an action under **Keyboard shortcuts** and press the new combination.
+
+| Action | Default shortcut |
+| --- | --- |
+| Next or previous line | `Ctrl+Enter` or `Ctrl+Shift+Enter` |
+| Search | `Ctrl+F` |
+| Toggle review | `Ctrl+Shift+R` |
+| Toggle focus mode | `Ctrl+Shift+M` |
+| Copy the original into the translation | `Ctrl+Shift+O` |
+| Apply the test mod | `Ctrl+Shift+A` |
+
+Ascenso restores the last category, search, filter, page, selection and list position per project on this device. Enter glossary terms as `source = translation` and hover a highlighted term to see its translation. **History** compares the previous and current text side by side.
 
 Open **Export mod** to check tags, placeholders, conflicting entries, font coverage and potential clipping. Font and width estimates depend on available game assets. In-game measurements cover visited screens. The editor compares installed translations with the last ZIP saved on this device and tracks additions, edits and removals between successful GitHub publications from this device. The first export or release establishes its own baseline.
 
