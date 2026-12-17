@@ -429,5 +429,18 @@
   "Primeiro registro local": "First local snapshot",
   "ZIP salvo sem histórico local.": "ZIP saved without local history.",
   "Pesquisar": "Search",
-  "Linha anterior": "Previous line"
+  "Linha anterior": "Previous line",
+  "Equipe": "Team",
+  "Projeto local": "Local project",
+  "Como trabalhar em equipe": "How to work together",
+  "O dono do repositório convida cada pessoa pelo GitHub com acesso de escrita.": "The repository owner invites each teammate on GitHub with write access.",
+  "Cada pessoa escolhe um nome distinto e entra com a própria conta no Ascenso.": "Choose a distinct name and sign in to Ascenso with your own GitHub account.",
+  "Em GitHub, cole a URL do repositório, selecione a visibilidade correta e abra o backup.": "Under GitHub, paste the repository URL, match its visibility and open the backup.",
+  "Participantes": "Contributors",
+  "Traduções": "Translations",
+  "Cada linha conta para quem editou a tradução por último. A porcentagem é sobre as linhas traduzidas. Selecione um nome para ver os textos.": "Each translated line counts toward its last translator’s share of all translations. Select a name to see their entries.",
+  "Tradutor": "Translator",
+  "Linhas": "Lines",
+  "Sem autoria": "Unattributed",
+  "Os nomes aparecem aqui quando as primeiras traduções forem salvas ou sincronizadas.": "Contributors appear here once translations are saved or synced."
 }

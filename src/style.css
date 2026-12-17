@@ -867,3 +867,15 @@ summary{cursor:pointer;font-weight:600}
 .compare92>div{border:1px solid var(--line);border-radius:7px;padding:9px}
 .source mark,.compare92 mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-bottom:1px dotted var(--accent)}
 .compare92>div:first-child mark{background:#ea574b38}
+.box.teamBox{width:min(660px,94vw)}
+.teamRepo,.teamTotals{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.teamRepo{background:var(--bg);padding:14px;border-radius:10px}
+.teamRepo>div{flex:1;min-width:120px}
+.teamTotals{margin-top:8px;padding-top:14px;border-top:1px solid var(--line);justify-content:space-between}
+.teamList{max-height:35vh;overflow:auto}
+.teamList .teamRow{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 12% 16% 13% 16px;gap:8px;align-items:center;text-align:right;padding:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.teamList button:hover{background:var(--hover)}
+.teamRow>:first-child{text-align:left}
+.teamRow .track{display:block;height:4px;margin:6px 0 0;background:var(--line)}
+.teamRow .track span{display:block;background:var(--accent);height:100%}
+.teamRow svg{color:var(--accent)}

@@ -137,8 +137,10 @@ On another computer, connect the same account, enter the repository name, select
 
 ### Working as a team
 
+Open **Team** above **Glossary** in the sidebar. Select a translator to see their entries, or select **Unattributed** for older translations without a name. The table shows each person’s line count, entries marked for review and share of translated lines. It groups identical display names together and excludes archived entries. It reflects local project credits, so sync to see recent contributions from teammates.
+
 1. The project owner links a repository and gives teammates write access on GitHub.
-2. Each translator sets a **Translator name** under **GitHub** or in settings, then signs in with their own account. Without a name, linked projects use the signed-in username.
+2. Each translator sets a **Translator name** under **Team**, **GitHub** or in settings, then signs in with their own account. Without a name, linked projects use the signed-in username.
 3. Paste the shared repository URL or `owner/repo`, select its visibility and choose **Open GitHub backup**. Use **Sync now** before starting work and when handing off a batch.
 
 The editor shows the last translator next to each translation. Search by name to find their lines. Notes and review flags keep the existing credit. When two people change the same translation, select the wording and credit together. Names are self-reported, visible in project backups and independent of GitHub commit authorship. Earlier translations remain unattributed until edited. Use 0.9.2 or newer on all devices.

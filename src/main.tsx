@@ -1,3 +1,5 @@
+import { Team } from "./Team";
+import { Users } from "lucide-react";
 import { publishProgress } from "./progress";
 import {Review,checkUpdates,type Undo} from "./Review";
 import {Spelling,useSpell} from "./Spell";
@@ -193,6 +195,7 @@ function App() {
       return l.removed && l.source.toLowerCase().includes(q);
     if (
       l.removed ||
+      (section.startsWith("@") && l.key!==pinned && (!has(l) || (l.author?.trim()||"")!==section.slice(1))) ||
       (section === "Favoritas" && !l.star) ||
       (section === "Alteradas" && !l.old) ||
       (section.startsWith("/") && group(l) !== section.slice(1))
@@ -855,6 +858,7 @@ function App() {
           )}
         </nav>
         <footer>
+          <button onClick={()=>show("Equipe")}><Users/>{t("Equipe")}</button>
           <button onClick={() => show("Glossário")}>
             <BookOpen />
             {t("Glossário")}{" "}
@@ -943,7 +947,7 @@ function App() {
           </div>
         )}
         <div className="tools">
-          <h1 className="truncate">{t(section.replace(/^\//, ""))}</h1>
+          <h1 className="truncate">{section.startsWith("@") ? t("Equipe")+" · "+(section.slice(1)||t("Sem autoria")) : t(section.replace(/^\//, ""))}</h1>
           <small className="pill">{lines.length}</small>
           {section === "/Solar Knight" && (
             <small>{t("Possivelmente não utilizado")}</small>
@@ -1216,7 +1220,7 @@ function App() {
       ) : (
         (modal || busy || !ready) && (
           <div className="overlay">
-            <div className="box" role="dialog">
+            <div className={modal==="Equipe"?"box teamBox":"box"} role="dialog">
               <div className="flex justify-between items-center">
                 <h2>{t(modal || busy || "Abrindo banco de dados")}</h2>
                 {!busy && ready && (
@@ -1240,6 +1244,7 @@ function App() {
                 </p>
               )}
               <fieldset disabled={!!busy}>
+                {modal==="Equipe"&&<Team project={p} lines={active} identity={identity} cloud={openCloud} sync={manualSync} working={working} open={name=>{reset("@"+name);show("");if(list.current)list.current.scrollTop=0}}/>}
                 {modal==="Diagnóstico ao vivo"&&<Diagnostics lines={active} jump={jump} add={s=>{
                   const key="manual/"+s;
                   ingest([{source:s,key,group:"Interface"}]);pick(key)

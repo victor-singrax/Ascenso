@@ -86,3 +86,27 @@ export function differences(a: string, b: string) {
     s.slice(s.length - end).join(""),
   ]);
 }
+
+export function teamStats(lines: Line[]) {
+  const people = new Map<
+    string,
+    { name: string; count: number; review: number }
+  >();
+  let total = 0;
+  for (const line of lines) {
+    if (line.removed || !line.target?.trim()) continue;
+    const name = line.author?.trim() || "";
+    const person = people.get(name) ?? { name, count: 0, review: 0 };
+    person.count++;
+    if (line.review) person.review++;
+    people.set(name, person);
+    total++;
+  }
+  const rows = [...people.values()].sort(
+    (a, b) =>
+      Number(!a.name) - Number(!b.name) ||
+      b.count - a.count ||
+      a.name.localeCompare(b.name),
+  );
+  return { rows, total, participants: people.size - Number(people.has("")) };
+}

@@ -73,3 +73,26 @@ test("local export comparison and term lookup", () => {
   ]);
   assert.equal(terms("Perk = Vantagem").get("perk"), "Vantagem");
 });
+
+import { teamStats } from "../src/workflow.ts";
+test("team totals include uncredited translations without inventing participants", () => {
+  const result = teamStats([
+    line,
+    { ...line, review: true },
+    { ...line, author: "Bob" },
+    { ...line, author: undefined },
+    { ...line, target: " " },
+    { ...line, removed: true },
+  ]);
+  assert.equal(result.total, 4);
+  assert.equal(result.participants, 2);
+  assert.deepEqual(
+    result.rows.map((r) => [r.name, r.count, r.review]),
+    [
+      ["Ana", 2, 1],
+      ["Bob", 1, 0],
+      ["", 1, 0],
+    ],
+  );
+  assert.equal(teamStats([]).participants, 0);
+});
