@@ -1,3 +1,6 @@
+import {Review,checkUpdates,type Undo} from "./Review";
+import {Spelling,useSpell} from "./Spell";
+import {Wrench} from "lucide-react";
 import { GameButtons } from "./GameButtons";
 import { validPlugin } from "./pluginName";
 import { SaveQueue } from "./saveQueue";
@@ -11,7 +14,9 @@ import { Settings } from "lucide-react";
 const themes = [
   ["dark", "Escuro"],
   ["light", "Claro"],
-  ["gray", "Cinza clássico"],
+  ["graphite", "Cinza"],
+  ["amoled", "AMOLED"],
+  ["gray", "Monocromático"],
   ["blue", "Oceano"],
   ["purple", "Ameixa"],
   ["amber", "Âmbar"],
@@ -106,6 +111,13 @@ function App() {
   const [projects, setProjects] = useState<Project[]>([initial]);
   const [id, setId] = useState(initial.id);
   const p = projects.find((x) => x.id === id)!;
+  const spell=useSpell(p)
+  const [tab,setTab]=useState(0)
+  const [undo,remember]=useState<Undo>()
+  const [available,availableVersion]=useState("")
+  useEffect(()=>{
+    if(localStorage.updateCheck!=="off")checkUpdates().then(v=>{if(v.available)availableVersion(v.latest)}).catch(()=>{})
+  },[])
   const [ready, setReady] = useState(false);
   const [theme, setTheme] = useState(localStorage.theme || "dark");
   const [locale, changeLocale] = useState(initialLocale);
@@ -164,6 +176,8 @@ function App() {
       reset();
     show("");
   }
+  const [lineFont,scopeFont]=useState(false)
+  function tools(i:number){scopeFont(i===4);setTab(i);show("Ferramentas")}
   const q = query.toLowerCase().trim();
   const lines = catalog.filter((l) => {
     if (section === "Arquivadas")
@@ -725,6 +739,7 @@ function App() {
           {nav("Favoritas", active.filter((l) => l.star).length, <Star />)}
           {nav("Alteradas", active.filter((l) => l.old).length, <History />)}
           {nav("Arquivadas", catalog.length - active.length, <Folder />)}
+          <button className="reviewLink" onClick={()=>tools(available?8:1)}><Wrench/>{t("Ferramentas")}{available&&<small>{available}</small>}</button>
           <div className="catHeading">
             <h4>{t("Categorias")}</h4>
             <button
@@ -1048,15 +1063,18 @@ function App() {
                       {row.target?.length || 0} {t("caracteres")}
                     </small>
                   </div>
+                  <div className="fix"><button className="historyLink" onClick={()=>tools(0)}><History/>{t("Histórico")}</button><button className="historyLink" onClick={()=>tools(4)}>{t("Prévia de fontes")}</button></div>
                   <CodeNotice row={row} />
                   <textarea
                     ref={input}
+                    spellCheck={false}
                     className="target"
                     rows={4}
                     placeholder={t("Digite sua tradução…")}
                     value={row.target || ""}
                     onChange={(e) => edit({ target: e.target.value })}
                   />
+                  <Spelling spell={spell} text={row.target||""} save={target=>edit({target})}/>
                   <label className="flex gap-2 items-center">
                     <input
                       type="checkbox"
@@ -1127,8 +1145,12 @@ function App() {
           if (f) task("Importando…", () => read(f));
         }}
       />
-      {modal === "Modo foco" && row && !busy ? (
-        <Focus
+      {modal === "Ferramentas" && !busy ? (
+        <Review lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
+          flush={()=>queue.flush()} close={()=>show("")} update={lines=>update({lines})} copy={v=>{store(v);switchTo(v)}}
+          open={line=>{show("");openSimilar(line)}}/>
+      ) : modal === "Modo foco" && row && !busy ? (
+        <Focus spell={spell}
           suggestions={<Similar row={row} lines={active} open={openSimilar} />}
           row={row}
           language={languageName(p.language)}
@@ -1556,7 +1578,7 @@ function App() {
                 {modal === "Glossário" && (
                   <textarea
                     rows={12}
-                    placeholder={t("Registre os termos e suas traduções…")}
+                    placeholder={t("Use uma regra por linha, como Perk = Vantagem.")}
                     value={p.glossary}
                     onChange={(e) => update({ glossary: e.target.value })}
                   />

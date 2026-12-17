@@ -9,8 +9,70 @@ internal static class Accents {
     static readonly HashSet<TMP_FontAsset> seen = new HashSet<TMP_FontAsset>();
     const string letters = "ÁÀÂÃÉÊÍÓÔÕÚÜÇáàâãéêíóôõúüç";
     const string bases   = "AAAAEEIOOOUUCaaaaeeiooouuc";
+    internal static string FontPath;
+    sealed class Pack {
+        public int side;
+        public string[] pages;
+        public float[][] glyphs;
+    }
+    static Dictionary<string,Pack> packs;
+    static void ReplaceGlyphs(TMP_FontAsset f) {
+        if(packs==null) {
+            packs=new Dictionary<string,Pack>();
+            if(System.IO.File.Exists(FontPath))
+                packs=Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string,Pack>>(System.IO.File.ReadAllText(FontPath)) ?? packs;
+        }
+        Pack data;
+        if(!packs.TryGetValue(f.name,out data))return;
+        var pages=f.atlasTextures;
+        int n=pages.Length, side=data.side;
+        if(side<128 || side>2048 || pages[0].width!=side || pages[0].height!=side || data.pages.Length>12 || data.glyphs.Length>4096)
+            throw new Exception("Incompatible font atlas");
+        Array.Resize(ref pages,n+data.pages.Length);
+        for(int i=0;i<data.pages.Length;i++){
+            var bytes=new byte[side*side];
+            using(var stream=new System.IO.MemoryStream(Convert.FromBase64String(data.pages[i])))
+            using(var gz=new System.IO.Compression.GZipStream(stream,System.IO.Compression.CompressionMode.Decompress)){
+                int pos=0;
+                while(pos<bytes.Length){
+                    int read=gz.Read(bytes,pos,bytes.Length-pos);
+                    if(read<=0)throw new Exception("Incomplete font atlas");
+                    pos+=read;
+                }
+            }
+            var tex=new Texture2D(side,side,TextureFormat.Alpha8,false);
+            tex.name=f.name+" mod "+i;tex.filterMode=pages[0].filterMode;
+            tex.LoadRawTextureData(bytes);tex.Apply(false,true);pages[n+i]=tex;
+        }
+        f.atlasTextures=pages;
+        var replaced=new HashSet<uint>();
+        var added=new List<TMP_Character>();
+        foreach(var a in data.glyphs){
+            if(a.Length!=9 || a[0]<32 || a[0]>65535 || a[1]<0 || a[1]>=data.pages.Length || a[2]<0 || a[3]<0 || a[4]<1 || a[5]<1 || a[2]+a[4]>side || a[3]+a[5]>side)continue;
+            uint code=(uint)a[0];
+            if(!replaced.Add(code))continue;
+            var m=new GlyphMetrics(a[4],a[5],a[6],a[7],a[8]);
+            var glyph=new Glyph(0x200000u+code,m,new GlyphRect((int)a[2],(int)a[3],(int)a[4],(int)a[5]),1,n+(int)a[1]);
+            f.glyphTable.Add(glyph);
+            var c=new TMP_Character(code,f,glyph);
+            added.Add(c);
+            f.characterLookupTable[code]=c;
+        }
+        if(f.name.StartsWith("Rho"))for(int i=0;i<letters.Length;i++){
+            TMP_Character b;
+            if(!f.characterLookupTable.TryGetValue(bases[i],out b) && !f.characterLookupTable.TryGetValue(char.ToUpperInvariant(bases[i]),out b))continue;
+            var c=new TMP_Character(letters[i],f,b.glyph);
+            replaced.Add(letters[i]);added.Add(c);f.characterLookupTable[letters[i]]=c;
+        }
+        f.characterTable.RemoveAll(c=>replaced.Contains(c.unicode));
+        f.characterTable.AddRange(added);
+        Debug.Log("[Ascenso] "+f.name+" "+added.Count+" custom glyphs");
+    }
     public static void Ensure(TMP_FontAsset f) {
         if (!f || !seen.Add(f)) return;
+        try { Extend(f); ReplaceGlyphs(f); } catch(Exception e){Debug.LogWarning("[Ascenso] "+e.Message);}
+    }
+    static void Extend(TMP_FontAsset f){
         try {
             if (f.atlasPopulationMode != AtlasPopulationMode.Static || !f.HasCharacter('A') || !f.HasCharacter('O')) return;
             // Rho is a fictional alphabet. Reuse symbols without adding accent marks.

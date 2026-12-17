@@ -6,7 +6,7 @@ Use Node.js 22.18 or newer, a stable Rust toolchain and the native [Tauri 2 prer
 npm ci
 npm run build
 cargo build --locked --release --manifest-path src-tauri/Cargo.toml
-node --test tests/sync.mjs tests/format.mjs tests/counters.mjs
+node --test tests/*.mjs
 cargo test --locked --release --manifest-path src-tauri/Cargo.toml
 ```
 
@@ -40,3 +40,18 @@ Test the compiled counter matcher with Mono from the project root.
 mcs -r:Ascenso.dll -out:CounterTest.exe tests/Counters.cs
 mono CounterTest.exe
 ```
+
+### Review tools
+
+Run `npm ci` before compiling Rust. The executable embeds the dictionary data and the font reader. Include the eight dictionary licenses in each distribution. Run this from the project root with the distribution directory in `app`.
+
+```sh
+mkdir -p "$app/licenses"
+for f in node_modules/dictionary-*/license; do
+  cp "$f" "$app/licenses/$(basename "$(dirname "$f")").txt"
+done
+```
+
+The optional GitHub release check uses system curl. Font preview uses the same uv and UnityPy setup as extraction.
+
+The executable embeds font_io.py with the preview reader. Font conversion runs in a separate uv environment with FontTools, contourpy, SciPy and UnityPy. The first use needs internet access for any missing packages.

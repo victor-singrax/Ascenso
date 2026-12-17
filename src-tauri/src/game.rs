@@ -4,7 +4,7 @@ const EXE: &str = "White Knuckle.exe";
 fn valid(dir: &Path) -> bool {
     dir.join(EXE).is_file() && dir.join("White Knuckle_Data").is_dir()
 }
-fn root(app: &tauri::AppHandle, pick: bool) -> Result<PathBuf> {
+pub(super) fn root(app: &tauri::AppHandle, pick: bool) -> Result<PathBuf> {
     let config = app
         .path()
         .app_data_dir()
@@ -129,7 +129,12 @@ fn put(path: &Path, data: &[u8]) -> Result<()> {
     Ok(())
 }
 const DEV: &str = "DEV_DO_NOT_SHIP_";
+#[cfg(test)]
 fn install(root: &Path, name: &str, body: &str, active: bool) -> Result<String> {
+    install_fonts(root, name, body, active, "{}")
+}
+fn install_fonts(root: &Path, name: &str, body: &str, active: bool, fonts: &str) -> Result<String> {
+    let _: std::collections::HashMap<String, Value> = serde_json::from_str(fonts).map_err(err)?;
     plugin(name)?;
     let _: std::collections::HashMap<String, String> = serde_json::from_str(body).map_err(err)?;
     let bep = root.join("BepInEx");
@@ -193,6 +198,21 @@ fn install(root: &Path, name: &str, body: &str, active: bool) -> Result<String> 
         }
         put(&bin, &data)?;
     }
+    let path = dir.join("fonts.json");
+    if path.is_symlink() {
+        return Err("Invalid fonts.json".into());
+    }
+    let previous = if path.exists() {
+        fs::read_to_string(&path).map_err(err)?
+    } else {
+        "{}".to_string()
+    };
+    if previous != fonts {
+        if active {
+            return Err("Feche o jogo para aplicar as fontes.".into());
+        }
+        put(&path, fonts.as_bytes())?;
+    }
     if let Ok(old) = fs::read(&json) {
         if old == body.as_bytes() {
             return Ok(selected);
@@ -208,16 +228,18 @@ pub async fn game(
     action: String,
     name: Option<String>,
     body: Option<String>,
+    fonts: Option<String>,
 ) -> Result<String> {
     let active = running();
     match action.as_str() {
         "status" => Ok(if active { "running" } else { "closed" }.into()),
         "folder" => Ok(root(&app, true)?.display().to_string()),
-        "apply" => install(
+        "apply" => install_fonts(
             &root(&app, false)?,
             name.as_deref().ok_or("Plugin")?,
             body.as_deref().ok_or("JSON")?,
             active,
+            fonts.as_deref().unwrap_or("{}"),
         ),
         "play" if !active => {
             #[cfg(windows)]
@@ -248,6 +270,22 @@ pub async fn game(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn project_fonts() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let core = root.join("BepInEx/core");
+        fs::create_dir_all(&core).unwrap();
+        fs::write(core.join("BepInEx.dll"), []).unwrap();
+        let pack = r#"{"Ticketing SDF":{"pages":[]}}"#;
+        let name = install_fonts(root, "Test", "{}", false, pack).unwrap();
+        let path = root.join("BepInEx/plugins").join(name).join("fonts.json");
+        assert!(install(root, "Test", "{}", true).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), pack);
+        install_fonts(root, "Test", r#"{"Play":"Jogar"}"#, true, pack).unwrap();
+        install(root, "Test", "{}", false).unwrap();
+        assert_eq!(fs::read_to_string(path).unwrap(), "{}");
+    }
     #[test]
     fn live() {
         let tmp = tempfile::tempdir().unwrap();

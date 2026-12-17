@@ -8,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.7.1")]
+[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.0")]
 public class Ascenso : BaseUnityPlugin {
     static Dictionary<string,string> translations;
     static DynamicText counters;
@@ -23,10 +23,13 @@ public class Ascenso : BaseUnityPlugin {
 
     void Awake() {
         directory = Path.GetDirectoryName(Info.Location);
+        Accents.FontPath=Path.Combine(directory,"fonts.json");
         capture = Config.Bind("Editor","Capture",false,"Record unknown UI strings locally for translation").Value;
 #if ASCENSO_TEST
         try {
             File.Delete(Path.Combine(directory,LiveWatcher.QuitFile));
+            File.Delete(Path.Combine(directory,"layout.jsonl"));
+            File.Delete(Path.Combine(directory,"font-usage.jsonl"));
             watcher=new LiveWatcher(directory);
         } catch(Exception e) { Logger.LogWarning("Live unavailable: "+e.Message); }
 #endif
@@ -85,10 +88,14 @@ public class Ascenso : BaseUnityPlugin {
         Remember(__instance,source,__0);
     }
     static void Remember(Component component,string source,string rendered) {
+        if(dirty.Count<3000) dirty.Add(component);
         Display old;
         if(originals.TryGetValue(component,out old) && old.rendered==source && rendered==source) return;
         originals.Remove(component);
-        if(source!=rendered) originals.Add(component,new Display {source=source, rendered=rendered});
+        if(source!=rendered) {
+            originals.Add(component,new Display {source=source, rendered=rendered});
+
+        }
     }
 #else
     static void Replace(ref string __0) { Translate(ref __0); }
@@ -146,7 +153,61 @@ public class Ascenso : BaseUnityPlugin {
     }
 
 #if ASCENSO_TEST
+    // Delay measurement until Unity has finished layout and auto-sizing.
+    static readonly HashSet<Component> dirty=new HashSet<Component>();
+    readonly HashSet<string> reported=new HashSet<string>();
+    readonly HashSet<string> fontUses=new HashSet<string>();
+    static readonly System.Text.RegularExpressions.Regex numbers=new System.Text.RegularExpressions.Regex(@"[+−-]?[0-9]+(?:[.,:][0-9]+)*");
+    static string Digest(string text) {
+        using(var hash=System.Security.Cryptography.SHA256.Create())
+            return Convert.ToBase64String(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text)));
+    }
+    float measureAt;
+    void Measure() {
+        if(dirty.Count==0 || Time.realtimeSinceStartup<measureAt)return;
+        measureAt=Time.realtimeSinceStartup+0.75f;
+        var batch=new List<Component>(dirty);
+        var rows=new List<string>();
+        var usage=new List<string>();
+        for(int i=0;i<batch.Count && i<100;i++) {
+            var item=batch[i];dirty.Remove(item);
+            Display d;
+            if(!item || !item.gameObject.activeInHierarchy)continue;
+            originals.TryGetValue(item,out d);
+            var tmp=item as TMP_Text;
+            var ui=item as Text;
+            if(!tmp && !ui)continue;
+            var rect=(tmp?tmp.rectTransform:ui.rectTransform).rect;
+            if(rect.width<=0 || rect.height<=0)continue;
+            if(tmp && tmp.enabled && tmp.font && fontUses.Count<10000) {
+                string source=d!=null && tmp.text==d.rendered?d.source:tmp.text;
+                if(!String.IsNullOrWhiteSpace(source) && source.Length<=16384 && Array.Exists(source.ToCharArray(),Char.IsLetter)){
+                    string text=source.Replace("\r\n","\n").Trim();
+                    string shape=numbers.Replace(text,"#");
+                    var info=JsonConvert.SerializeObject(new {hash=Digest(text),pattern=Digest(shape),name=tmp.font.name,size=Math.Round(tmp.fontSize,2),width=(int)Math.Round(rect.width),height=(int)Math.Round(rect.height)});
+                    if(fontUses.Add(info))usage.Add(info);
+                }
+            }
+            if(d==null)continue;
+            bool overflow;
+            if(tmp) {
+                if(!tmp.enabled || tmp.text!=d.rendered)continue;
+                overflow=tmp.isTextOverflowing || tmp.isTextTruncated ||
+                    (!tmp.enableWordWrapping && tmp.preferredWidth>rect.width+2) ||
+                    tmp.preferredHeight>rect.height+2;
+            } else {
+                if(!ui.enabled || ui.text!=d.rendered)continue;
+                overflow=ui.preferredHeight>rect.height+2 ||
+                    (ui.horizontalOverflow==HorizontalWrapMode.Overflow && ui.preferredWidth>rect.width+2);
+            }
+            if(!overflow || reported.Count>=1500 || !reported.Add(d.source+"\n"+d.rendered))continue;
+            rows.Add(JsonConvert.SerializeObject(new {source=d.source,target=d.rendered,width=(int)rect.width,height=(int)rect.height,element=item.name}));
+        }
+        if(usage.Count>0)File.AppendAllLines(Path.Combine(directory,"font-usage.jsonl"),usage);
+        if(rows.Count>0)File.AppendAllLines(Path.Combine(directory,"layout.jsonl"),rows);
+    }
     void Update() {
+        try { Measure(); } catch(Exception e) {dirty.Clear(); Logger.LogWarning(e.Message);}
         if(watcher==null) return;
         bool lost=watcher.TakeError();
         if(lost || watcher.TakeQuit()) {
