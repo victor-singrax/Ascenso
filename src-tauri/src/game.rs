@@ -92,7 +92,14 @@ fn running() -> bool {
         })
 }
 fn plugin(name: &str) -> Result<Vec<u8>> {
-    if name.len() > 80
+    // Keep full file names even when the BepInEx display name needs shortening.
+    let mut display = name;
+    if name.starts_with("DEV_DO_NOT_SHIP_") && name.len() <= 80 + DEV.len() {
+        while display.len() > 80 {
+            display = &display[..display.char_indices().last().unwrap().0];
+        }
+    }
+    if display.len() > 80
         || !name.starts_with(char::is_alphanumeric)
         || name.ends_with([' ', '.'])
         || !name
@@ -107,10 +114,10 @@ fn plugin(name: &str) -> Result<Vec<u8>> {
         .windows(80)
         .position(|s| s == marker.as_bytes())
         .ok_or("Invalid plugin template")?;
-    let n = name.len();
+    let n = display.len();
     dll[i - 25] = 32 + n as u8;
     dll[i - 1] = n as u8;
-    dll[i..i + n].copy_from_slice(name.as_bytes());
+    dll[i..i + n].copy_from_slice(display.as_bytes());
     dll.copy_within(i + 80..i + 88, i + n);
     dll[i + n + 8..i + 88].fill(0);
     Ok(dll)
@@ -121,8 +128,9 @@ fn put(path: &Path, data: &[u8]) -> Result<()> {
     file.persist(path).map_err(err)?;
     Ok(())
 }
+const DEV: &str = "DEV_DO_NOT_SHIP_";
 fn install(root: &Path, name: &str, body: &str, active: bool) -> Result<String> {
-    let dll = plugin(name)?;
+    plugin(name)?;
     let _: std::collections::HashMap<String, String> = serde_json::from_str(body).map_err(err)?;
     let bep = root.join("BepInEx");
     if !bep.join("core/BepInEx.dll").is_file() {
@@ -148,17 +156,33 @@ fn install(root: &Path, name: &str, body: &str, active: bool) -> Result<String> 
             }
         }
     }
-    let dir = plugins.join(&selected);
-    if dir.is_symlink() || (!found && dir.exists()) {
+    let old = plugins.join(&selected);
+    let base = selected.strip_prefix(DEV).unwrap_or(&selected);
+    let selected_dev = format!("{DEV}{base}");
+    let dir = plugins.join(&selected_dev);
+    let migrate = found && old != dir;
+    if old.is_symlink() || dir.is_symlink() || ((!found || migrate) && dir.exists()) {
         return Err("A pasta do plugin já está em uso.".into());
     }
-    let bin = dir.join(format!("{selected}.dll"));
+    let bin = dir.join(format!("{selected_dev}.dll"));
     let json = dir.join("translations.json");
-    let data = if selected == name {
-        dll
-    } else {
-        plugin(&selected)?
-    };
+    let data = plugin(&selected_dev)?;
+    if migrate {
+        if active {
+            return Err("Feche o jogo para atualizar o plugin uma vez.".into());
+        }
+        let from = old.join(format!("{selected}.dll"));
+        let to = old.join(format!("{selected_dev}.dll"));
+        if to.exists() || from.is_symlink() || to.is_symlink() {
+            return Err("A pasta do plugin já está em uso.".into());
+        }
+        fs::rename(&from, &to).map_err(err)?;
+        if let Err(e) = fs::rename(&old, &dir) {
+            fs::rename(&to, &from).map_err(err)?;
+            return Err(err(e));
+        }
+    }
+    let selected = selected_dev;
     if fs::read(&bin).ok().as_ref() != Some(&data) {
         if active {
             return Err("Feche o jogo para atualizar o plugin uma vez.".into());
@@ -233,12 +257,29 @@ mod tests {
         fs::write(core.join("BepInEx.dll"), []).unwrap();
         assert!(install(root, "../x", "{}", false).is_err());
         assert!(install(root, "Local", "{}", true).is_err());
+        let old = root.join("BepInEx/plugins/Local");
+        fs::create_dir_all(&old).unwrap();
+        fs::write(old.join("Local.dll"), plugin("Local").unwrap()).unwrap();
+        fs::write(old.join("capture.jsonl"), "keep").unwrap();
+        assert!(install(root, "Local", "{}", true).is_err());
+        assert!(old.join("Local.dll").exists());
         install(root, "Local", "{}", false).unwrap();
+        assert!(!old.exists());
+        let new = root.join("BepInEx/plugins/DEV_DO_NOT_SHIP_Local");
+        assert_eq!(
+            fs::read_to_string(new.join("capture.jsonl")).unwrap(),
+            "keep"
+        );
+        assert_eq!(
+            fs::read(new.join("DEV_DO_NOT_SHIP_Local.dll")).unwrap(),
+            plugin("DEV_DO_NOT_SHIP_Local").unwrap()
+        );
+        assert!(!new.join("Local.dll").exists());
         assert_eq!(
             install(root, "Other", r#"{"Play":"Jogar"}"#, true).unwrap(),
-            "Local"
+            "DEV_DO_NOT_SHIP_Local"
         );
-        let dir = root.join("BepInEx/plugins/Local");
+        let dir = root.join("BepInEx/plugins/DEV_DO_NOT_SHIP_Local");
         assert_eq!(
             fs::read_to_string(dir.join("translations.json.bak")).unwrap(),
             "{}"

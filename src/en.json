@@ -331,5 +331,10 @@
   "Selecione a pasta de White Knuckle.": "Select the White Knuckle folder.",
   "Há mais de um plugin Ascenso instalado.": "Multiple Ascenso plugins are installed.",
   "A pasta do plugin já está em uso.": "The plugin folder is already in use.",
-  "O estado do jogo mudou.": "Game status changed."
+  "O estado do jogo mudou.": "Game status changed.",
+  "Mod de teste e mod exportado": "Test and exported mods",
+  "Aplicar · Uso local": "Apply · Local testing",
+  "Aplicar instala a versão de teste com Live e Parar. Ela detecta alterações no arquivo e atualiza os textos com o jogo aberto. Não distribua essa pasta.": "Apply installs the test build with Live and Stop. It detects file changes and refreshes text while the game is running. Do not distribute this folder.",
+  "Exportar · Para jogadores": "Export · For players",
+  "Compartilhe o ZIP exportado. Ele usa o nome escolhido, carrega as traduções ao iniciar e não inclui o monitor de arquivos nem o comando Parar. Os jogadores precisam do BepInEx 5, mas não do Ascenso.": "Share the exported ZIP. It uses your chosen name and loads translations at startup without a file watcher or Stop command. Players need BepInEx 5 but do not need Ascenso."
 }
