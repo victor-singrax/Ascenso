@@ -21,6 +21,7 @@ export type Line = {
   category?: string;
 };
 export type Remote = {
+  createdByAscenso?: boolean;
   owner: string;
   repo: string;
   sha: string;
@@ -301,6 +302,7 @@ export async function sync(
   return {
     ...project,
     remote: {
+      createdByAscenso: action === "create" || r.createdByAscenso,
       owner: r.owner,
       private: r.private ?? true,
       repo: r.repo,

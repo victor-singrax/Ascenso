@@ -1,6 +1,6 @@
 {
   "productName": "Ascenso",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "identifier": "app.ascenso.editor",
   "build": { "frontendDist": "../dist" },
   "app": {
