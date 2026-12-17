@@ -1,0 +1,187 @@
+.reviewPane {
+  width: min(1000px, 94vw);
+  height: min(760px, 90vh);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 70px #0004;
+}
+.reviewHead,
+.reviewBody,
+.spellControls,
+.miss,
+.fix,
+.pair,
+.day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reviewHead {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.reviewHead span {
+  color: var(--dim);
+  margin-right: auto;
+}
+.reviewBody {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  gap: 0;
+}
+.reviewNav {
+  width: 224px;
+  flex: none;
+  padding: 14px 10px;
+  background: var(--bg);
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+.reviewNav button,
+.reviewContent .entry {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+}
+.reviewNav button {
+  margin-bottom: 5px;
+  background: transparent;
+  border-color: transparent;
+  font-size: 14px;
+}
+.reviewNav button:is(:hover, [aria-pressed="true"]),
+.miss button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--line);
+}
+.reviewContent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 24px;
+}
+.reviewContent > * {
+  flex-shrink: 0;
+}
+.reviewContent .entry,
+.stats > div {
+  padding: 14px;
+  display: grid;
+  gap: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  min-width: 0;
+}
+.reviewContent button.entry:hover {
+  border-color: var(--accent);
+}
+.reviewContent .entry b,
+.stats strong {
+  color: var(--accent);
+}
+.reviewContent small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.reviewContent input[type="checkbox"] {
+  width: auto;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stats strong {
+  font-size: 23px;
+}
+.day meter {
+  flex: 1;
+  height: 17px;
+}
+.day span {
+  width: 104px;
+}
+.day b {
+  min-width: 44px;
+}
+.pair > * {
+  flex: 1;
+  min-width: 0;
+}
+.pair input {
+  width: 100%;
+}
+.canvasWrap {
+  background: #101826;
+  padding: 15px;
+  border-radius: 10px;
+  overflow: auto;
+  max-height: 375px;
+}
+.canvasWrap canvas {
+  display: block;
+  max-width: none;
+}
+.spellControls,
+.fix,
+.miss {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.spellBox {
+  margin: 7px 0;
+}
+.spellControls select,
+.spellControls button,
+.miss button,
+.fix button,
+.historyLink {
+  font-size: 12px;
+  padding: 5px 9px;
+  height: auto;
+  min-height: 30px;
+}
+.spellControls select {
+  width: auto;
+  max-width: 190px;
+}
+.miss,
+.fix {
+  margin-top: 6px;
+}
+.miss {
+  max-height: 84px;
+  overflow: auto;
+}
+.miss button {
+  text-decoration: underline wavy #e68354;
+  text-underline-offset: 3px;
+}
+.reviewLink {
+  width: 100%;
+  justify-content: flex-start;
+}
+.reviewLink small {
+  margin-left: auto;
+  color: var(--accent);
+}
+.reviewContent .fix label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+}

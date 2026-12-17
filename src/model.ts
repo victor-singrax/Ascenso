@@ -37,6 +37,7 @@ export type Project = {
   updated: number;
   remote?: Remote;
   glossary: string;
+  fonts?: Record<string, string>;
 };
 export const languages: Record<string, string> = {
   "pt-BR": "Português • Brasil",
@@ -138,6 +139,7 @@ export function restore(data: any) {
   return {
     ...newProject(data.name, data.language, counters(data.lines)),
     glossary: data.glossary,
+    fonts: data.fonts,
   };
 }
 export async function download(name: string, bytes: Uint8Array) {
@@ -163,15 +165,26 @@ export function translationJSON(p: Project) {
   if (!map.size) throw Error("Traduza pelo menos uma linha fora da revisão.");
   return JSON.stringify(Object.fromEntries(map), null, 2);
 }
+export function fontJSON(p: Project) {
+  return JSON.stringify(
+    Object.fromEntries(
+      Object.entries(p.fonts || {}).map(([key, value]) => {
+        const { pages, glyphs, side } = JSON.parse(value);
+        return [key, { pages, glyphs, side }];
+      }),
+    ),
+  );
+}
 export function mod(p: Project, name = "Ascenso") {
   return zipSync({
+    ...(Object.keys(p.fonts || {}).length
+      ? { [`BepInEx/plugins/${name}/fonts.json`]: strToU8(fontJSON(p)) }
+      : {}),
     [`BepInEx/plugins/${name}/${name}.dll`]: namedPlugin(
       decode(dll.split(",")[1]),
       name,
     ),
-    [`BepInEx/plugins/${name}/translations.json`]: strToU8(
-      translationJSON(p),
-    ),
+    [`BepInEx/plugins/${name}/translations.json`]: strToU8(translationJSON(p)),
   });
 }
 export function merge(p: Project, incoming: Line[], rescan: boolean) {

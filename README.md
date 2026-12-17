@@ -10,6 +10,12 @@ I built Ascenso because I wanted an easier way to translate White Knuckle into B
 
 *Example project with sample lines. The editor does not include a finished translation or the game.*
 
+## Upgrading to 0.9.0
+
+Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to enable the new font and clipping reports.
+
+The gear in the toolbar opens **Appearance and language**. **AMOLED** uses pure black surfaces and cyan highlights. **Gray** keeps neutral panels with a full-color logo, green progress indicators and colored actions. The former Classic gray theme is now **Monochrome** and keeps its saved setting.
+
 ## Getting started
 
 1. Download the **Windows** or **Linux** ZIP from Releases and extract the entire folder. Keep the companion tools next to the executable.
@@ -17,6 +23,30 @@ I built Ascenso because I wanted an easier way to translate White Knuckle into B
 3. Open **Projects → New project** and choose the language you are translating into. Use a separate project for each language. The gear in the toolbar changes the editor language and theme independently.
 4. Choose **Scan game folder** and select your local `White Knuckle` or `White Knuckle_Data` directory. The first scan needs an internet connection so uv can fetch Python 3.12 and UnityPy 1.25.4. You can also import JSON without scanning a game.
 5. Translate a line, keeping formatting tags and placeholders intact. Press **Ctrl+Enter** to move forward and **Ctrl+F** to search. Use the glossary for recurring terms and notes for context.
+
+## Review tools
+
+Open **Tools** in the sidebar. History and Font preview are also available above the translation.
+
+- **History** restores a saved translation for the selected entry. Local history starts with the first change made in this build.
+- **Consistency** flags differences between repeated originals, short translated terms and glossary rules. Enter one rule per line, such as `Perk = Vantagem`. Review matches in context.
+- **Spelling** checks the editor, focus mode or the entire project using offline dictionaries. Turn it on per project and choose Brazilian or European Portuguese, American or British English, Spanish, French, German or Italian. Click a word for suggestions or ignore it for that language.
+- **Find and replace** previews changes across categories and protects tags and variables. Uncheck unwanted changes before applying. Undo is available for the last batch during this session while those entries remain unchanged.
+- **Font preview** reads local game font atlases. Try text sizes, widths, line breaks and colors without changing the translation. The preview approximates Unity rendering.
+- **In-game clipping** reads the latest test session. Apply the updated test plugin with the game closed, visit translated screens and refresh the report. It flags possible overflow, and cannot detect all overlaps. Exported mods omit these checks.
+- **Statistics** shows translated words, daily progress and an estimate based on recent activity on this computer.
+- **Backups** keeps up to 20 compressed snapshots per project in the app data folder, before multi-entry changes and at 30-minute intervals when saving edits. Restore creates a separate project without a GitHub link.
+- **Updates** checks the official GitHub release on startup unless disabled. Open the release to download and install it manually.
+
+## Custom fonts
+
+The **Font preview** button above a translation shows only matching game fonts for that original string. Choose between observed variants when a label appears on several screens. Unknown measurements appear as question marks. For dynamic text, apply the current test plugin with the game closed, visit the relevant screen and click **Check again**. The test plugin records local text hashes, TMP font names and box measurements for the latest session. Runtime measurements appear first. The exported plugin omits this diagnostic. The full collection remains under **Tools → Font preview**.
+
+Open **Tools → Font preview** and select the exact game variant you want to change. **Download game font** saves the embedded source when available. A filename ending in `-rebuilt.ttf` marks an editable approximation traced from the game atlas. Spacing, outlines and kerning may differ from the original. Keep your edited source separately.
+
+Use **Import TTF or OTF** to compile a replacement for that variant. Compare it with the original or remove it at any time. Missing characters keep the game's existing fallback. Rho continues to use unaccented symbols. The importer accepts files up to 32 MiB. Large fonts are subset to Latin characters, preview characters and text already in your translations. Reimport after adding new scripts or characters. Very large character sets may exceed atlas capacity.
+
+**Apply** with the game closed after changing fonts. Text updates can still run live. The plugin loads compiled glyphs from `fonts.json` in its own directory and leaves game files untouched. Export includes the compiled data only for projects with custom fonts. When manually updating to a ZIP without custom fonts, remove an older `fonts.json` from that mod folder. Project backups and GitHub project sync include the compiled font data and preview. Check font redistribution permissions before sharing. Large projects may exceed the GitHub sync size limit.
 
 ## Editing long lines
 
@@ -64,6 +94,8 @@ Use **Apply** to test your own work and **Export mod** to share it with players.
 | Feature | Apply to game | Export ZIP or publish on GitHub |
 | --- | --- | --- |
 | Translations, live counters and Portuguese accents | Yes | Yes |
+| Imported font glyphs | Yes, on restart | Yes, on restart |
+| Font measurements and clipping reports | Yes | No |
 | Load translations | At startup and when the file changes | Once at startup |
 | Live edits while playing | Yes | No |
 | FileSystemWatcher | Included | Absent |

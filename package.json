@@ -6,19 +6,27 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
-    "react": "^19",
-    "react-dom": "^19",
     "@tauri-apps/api": "^2",
-    "lucide-react": "latest",
+    "dictionary-de": "^3.0.0",
+    "dictionary-en": "^4.0.0",
+    "dictionary-en-gb": "^3.0.0",
+    "dictionary-es": "^4.0.0",
+    "dictionary-fr": "^3.0.0",
+    "dictionary-it": "^2.0.0",
+    "dictionary-pt": "^4.0.0",
+    "dictionary-pt-pt": "^2.0.0",
     "fflate": "^0.8.2",
-    "flag-icons": "^7"
+    "flag-icons": "^7",
+    "lucide-react": "latest",
+    "react": "^19",
+    "react-dom": "^19"
   },
   "devDependencies": {
-    "typescript": "^5.9",
+    "@tailwindcss/vite": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "vite": "^7",
-    "@tailwindcss/vite": "^4",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "typescript": "^5.9",
+    "vite": "^7"
   }
 }

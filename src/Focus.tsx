@@ -1,3 +1,4 @@
+import {Spelling,type SpellState} from "./Spell";
 import { OriginalActions } from "./OriginalActions";
 import { AlertTriangle, Check, X } from "lucide-react";
 import { useEffect, useRef } from "react";
@@ -54,6 +55,7 @@ export function CodeNotice({ row }: { row: Line }) {
 }
 
 export function Focus({
+  spell,
   suggestions,
   row,
   language,
@@ -62,6 +64,7 @@ export function Focus({
   saved,
 }: {
   row: Line;
+  spell:SpellState;
   suggestions: React.ReactNode;
   language: string;
   save: (v: string) => void;
@@ -146,12 +149,14 @@ export function Focus({
             </small>
           </div>
           <textarea
+            spellCheck={false}
             ref={editor}
             aria-label={t("Tradução")}
             placeholder={t("Digite sua tradução…")}
             value={row.target || ""}
             onChange={(e) => save(e.target.value)}
           />
+          <Spelling spell={spell} text={row.target||""} save={save}/>
         </div>
       </div>
     </dialog>

@@ -1,0 +1,180 @@
+use super::*;
+#[tauri::command]
+pub async fn resources(app: tauri::AppHandle, action: String) -> Result<String> {
+    if action == "version" {
+        return Ok(env!("CARGO_PKG_VERSION").to_string());
+    }
+    if action == "latest" {
+        let mut cmd = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x08000000);
+        }
+        let out = cmd
+            .args([
+                "-q",
+                "-fsS",
+                "--max-time",
+                "10",
+                "https://api.github.com/repos/victor-singrax/Ascenso/releases/latest",
+            ])
+            .output()
+            .map_err(err)?;
+        if !out.status.success() {
+            return Err("GitHub unavailable".into());
+        }
+        let v: Value = serde_json::from_slice(&out.stdout).map_err(err)?;
+        return v["tag_name"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or("Invalid version".into());
+    }
+    if action == "release" {
+        let mut cmd = Command::new(if cfg!(windows) {
+            "explorer.exe"
+        } else {
+            "xdg-open"
+        });
+        cmd.arg("https://github.com/victor-singrax/Ascenso/releases/latest")
+            .spawn()
+            .map_err(err)?;
+        return Ok(String::new());
+    }
+    let dir = game::root(&app, false)?;
+    if action == "fonts" {
+        let out = tool("uv")?
+            .args([
+                "run",
+                "--no-project",
+                "--python",
+                "3.12",
+                "--with",
+                "UnityPy==1.25.4",
+                "python",
+                "-I",
+                "-c",
+                include_str!("../../font_preview.py"),
+            ])
+            .arg(dir.join("White Knuckle_Data"))
+            .output()
+            .map_err(err)?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr)
+                .lines()
+                .last()
+                .unwrap_or("UnityPy")
+                .to_string());
+        }
+        return String::from_utf8(out.stdout).map_err(err);
+    }
+    if action == "layout" || action == "fontUsage" {
+        if !dir.join("BepInEx/plugins").is_dir() {
+            return Ok(String::new());
+        }
+        for entry in fs::read_dir(dir.join("BepInEx/plugins"))
+            .map_err(err)?
+            .flatten()
+        {
+            if entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with("DEV_DO_NOT_SHIP_")
+                && !entry.path().is_symlink()
+            {
+                let path = entry.path().join(if action == "layout" {
+                    "layout.jsonl"
+                } else {
+                    "font-usage.jsonl"
+                });
+                if path.is_file() && !path.is_symlink() {
+                    return fs::read_to_string(path).map_err(err);
+                }
+            }
+        }
+        return Ok(String::new());
+    }
+    Err("Unknown action".into())
+}
+
+#[tauri::command]
+pub async fn font_file(
+    app: tauri::AppHandle,
+    name: String,
+    cap: u32,
+    pad: u32,
+    side: u32,
+    letters: Option<String>,
+) -> Result<String> {
+    let importing = letters.is_some();
+    let path = if importing {
+        let Some(f) = rfd::AsyncFileDialog::new()
+            .add_filter("TTF / OTF", &["ttf", "otf"])
+            .pick_file()
+            .await
+        else {
+            return Ok(String::new());
+        };
+        if fs::metadata(f.path()).map_err(err)?.len() > 32 * 1024 * 1024 {
+            return Err("Max. 32 MiB".into());
+        }
+        f.path().to_owned()
+    } else {
+        game::root(&app, false)?.join("White Knuckle_Data")
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let script = include_str!("../../font_preview.py").replace(
+            "exec(FONT_IO)",
+            &format!("exec({})", json!(include_str!("../../font_io.py"))),
+        );
+        let mut cmd = tool("uv")?;
+        cmd.args([
+            "run",
+            "--no-project",
+            "--python",
+            "3.12",
+            "--with",
+            "UnityPy==1.25.4",
+            "--with",
+            "fonttools==4.69.1",
+            "--with",
+            "contourpy==1.4.0",
+            "--with",
+            "scipy==1.18.1",
+            "python",
+            "-I",
+            "-c",
+            &script,
+        ])
+        .arg(path)
+        .arg(if importing { "import" } else { "export" })
+        .arg(name)
+        .arg(cap.to_string())
+        .arg(pad.to_string())
+        .arg(side.to_string())
+        .env("PYTHONIOENCODING", "utf-8")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .stdin(Stdio::piped());
+        let mut child = cmd.spawn().map_err(err)?;
+        if let Some(text) = letters {
+            child
+                .stdin
+                .take()
+                .unwrap()
+                .write_all(text.as_bytes())
+                .map_err(err)?;
+        }
+        let out = child.wait_with_output().map_err(err)?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr)
+                .lines()
+                .last()
+                .unwrap_or("Font error")
+                .into());
+        }
+        String::from_utf8(out.stdout).map_err(err)
+    })
+    .await
+    .map_err(err)?
+}

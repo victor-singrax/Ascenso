@@ -40,13 +40,15 @@ export function reconcile(
     if (l === g || (base && g === b)) return l;
     if (base && l === b) return g;
     const display = (v: unknown) =>
-      typeof v === "boolean"
-        ? v
-          ? "Sim"
-          : "Não"
-        : typeof v === "object"
-          ? JSON.stringify(v)
-          : String(v ?? "—");
+      label.startsWith("Font · ") && typeof v === "string"
+        ? JSON.parse(v).file
+        : typeof v === "boolean"
+          ? v
+            ? "Sim"
+            : "Não"
+          : typeof v === "object"
+            ? JSON.stringify(v)
+            : String(v ?? "—");
     const index =
       conflicts.push({ label, local: display(l), github: display(g) }) - 1;
     return choices[index] === "github" ? g : l;
@@ -90,7 +92,25 @@ export function reconcile(
   const project = { ...local, lines };
   for (const k of ["name", "language", "glossary"] as const)
     project[k] = choose(labels[k], base?.[k], local[k], github[k])!;
+  if (local.fonts || github.fonts || base?.fonts) {
+    project.fonts = {};
+    for (const name of new Set([
+      ...Object.keys(local.fonts || {}),
+      ...Object.keys(github.fonts || {}),
+      ...Object.keys(base?.fonts || {}),
+    ])) {
+      const v = choose(
+        "Font · " + name,
+        base?.fonts?.[name],
+        local.fonts?.[name],
+        github.fonts?.[name],
+      );
+      if (v) project.fonts[name] = v;
+    }
+  }
   const changed =
+    JSON.stringify(project.fonts || {}) !==
+      JSON.stringify(github.fonts || {}) ||
     project.name !== github.name ||
     project.language !== github.language ||
     project.glossary !== github.glossary ||

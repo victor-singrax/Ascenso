@@ -1,6 +1,9 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
-mod releases;
 mod game;
+mod history;
+mod releases;
+mod spell;
+mod tools;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
@@ -43,7 +46,7 @@ fn db(app: &tauri::AppHandle) -> Result<Connection> {
     fs::create_dir_all(&path).map_err(err)?;
     let c = Connection::open(path.join("ascenso.sqlite")).map_err(err)?;
     c.execute_batch(
-        "CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,rev INTEGER,body TEXT);",
+        "CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,rev INTEGER,body TEXT); CREATE TABLE IF NOT EXISTS edits(project TEXT,k TEXT,stamp INTEGER,prev TEXT,next TEXT); CREATE INDEX IF NOT EXISTS edit_keys ON edits(project,k);",
     )
     .map_err(err)?;
     Ok(c)
@@ -67,25 +70,52 @@ fn load(app: tauri::AppHandle) -> Result<Vec<Value>> {
     Ok(arr)
 }
 #[tauri::command]
-fn save(app: tauri::AppHandle, project: Value, rev: u64) -> Result<u64> {
-    let conn = db(&app)?;
-    let id = project["id"].as_str().ok_or("Sem ID")?;
-    let count = if rev == 0 {
-        conn.execute(
-            "INSERT OR IGNORE INTO projects VALUES(?1,1,?2)",
-            params![id, project.to_string()],
-        )
-    } else {
-        conn.execute(
-            "UPDATE projects SET rev=rev+1,body=?2 WHERE id=?1 AND rev=?3",
-            params![id, project.to_string(), rev],
-        )
-    }
-    .map_err(err)?;
-    if count == 0 {
-        return Err("Outra janela alterou este projeto. Baixe uma cópia e reabra.".into());
-    }
-    Ok(rev + 1)
+async fn save(app: tauri::AppHandle, project: Value, rev: u64) -> Result<u64> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut db_conn = db(&app)?;
+        let conn = db_conn
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(err)?;
+        let id = project["id"].as_str().ok_or("Sem ID")?;
+        let old: Value = if rev == 0 {
+            Value::Null
+        } else {
+            use rusqlite::OptionalExtension;
+            let previous = conn
+                .query_row("SELECT body FROM projects WHERE id=?1", [id], |r| {
+                    r.get::<_, String>(0)
+                })
+                .optional()
+                .map_err(err)?;
+            serde_json::from_str(previous.as_deref().unwrap_or("null")).map_err(err)?
+        };
+        let count = if rev == 0 {
+            conn.execute(
+                "INSERT OR IGNORE INTO projects VALUES(?1,1,?2)",
+                params![id, project.to_string()],
+            )
+        } else {
+            conn.execute(
+                "UPDATE projects SET rev=rev+1,body=?2 WHERE id=?1 AND rev=?3",
+                params![id, project.to_string(), rev],
+            )
+        }
+        .map_err(err)?;
+        if count == 0 {
+            return Err("Outra janela alterou este projeto. Baixe uma cópia e reabra.".into());
+        }
+        history::record(
+            &conn,
+            &app.path().app_data_dir().map_err(err)?,
+            id,
+            &project,
+            &old,
+        )?;
+        conn.commit().map_err(err)?;
+        Ok(rev + 1)
+    })
+    .await
+    .map_err(err)?
 }
 #[tauri::command]
 async fn extract() -> Result<String> {
@@ -295,6 +325,10 @@ fn main() {
             account,
             cloud,
             game::game,
+            tools::resources,
+            tools::font_file,
+            spell::spell,
+            history::journal,
             releases::release
         ])
         .run(tauri::generate_context!())

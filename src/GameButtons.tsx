@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import { Info, Play, Square, Gamepad2, LoaderCircle } from "lucide-react";
-import { translationJSON, type Project } from "./model";
+import { fontJSON, translationJSON, type Project } from "./model";
 import { t, status } from "./i18n";
 
 let writes = Promise.resolve("");
@@ -59,15 +59,16 @@ export function GameButtons({
   async function apply(quiet = false) {
     try {
       const body = translationJSON(p);
-      if (quiet && body === last.current) return true;
+      const fonts = fontJSON(p);
+      if (quiet && body + fonts === last.current) return true;
       setPending(true);
       const name = localStorage["plugin." + p.id] || "Ascenso";
       const next = () =>
-        invoke<string>("game", { action: "apply", body, name });
+        invoke<string>("game", { action: "apply", body, name, fonts });
       writes = writes.then(next, next);
       const installed = await writes;
       if (alive.current) {
-        last.current = body;
+        last.current = body + fonts;
 
         fail("");
         if (!quiet) notify(t("Mod de teste aplicado") + " · " + installed);
@@ -87,7 +88,7 @@ export function GameButtons({
     if (!live) return;
     const timer = setTimeout(() => void apply(true), 1000);
     return () => clearTimeout(timer);
-  }, [live, p.lines]);
+  }, [live, p.lines, p.fonts]);
   async function toggleGame() {
     const action = running ? "stop" : "play";
     if (
@@ -112,7 +113,14 @@ export function GameButtons({
   const label = t(running ? "Parar" : "Jogar");
   return (
     <div className="gameButtons">
-      <button className="icon" title={t("Mod de teste e mod exportado")} aria-label={t("Mod de teste e mod exportado")} onClick={info}><Info /></button>
+      <button
+        className="icon"
+        title={t("Mod de teste e mod exportado")}
+        aria-label={t("Mod de teste e mod exportado")}
+        onClick={info}
+      >
+        <Info />
+      </button>
       <button
         title={t("Aplicar mod de teste no jogo (Live e Parar)")}
         disabled={pending}
