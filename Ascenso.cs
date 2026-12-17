@@ -8,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.2")]
+[BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.3")]
 public class Ascenso : BaseUnityPlugin {
     static Dictionary<string,string> translations;
     static DynamicText counters;

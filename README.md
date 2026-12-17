@@ -26,13 +26,20 @@ Live works with text edits. Changing fonts or images requires a restart. When yo
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
+## What’s new in 0.9.3
+
+- **Tools → Game images** includes 78 images. Download the original, import a translated PNG and compare both previews. Use 0.9.3 on all devices before syncing images.
+- Copy a line as a log or search for its original text on the White Knuckle Wiki from either editor view.
+- Translate paginated labels once. The plugin preserves page numbers automatically.
+- History groups consecutive edits for 30 seconds while local autosave still waits just one second.
+
 ## What’s new in 0.9.2
 
 - **[Team](#working-as-a-team)** shows who last translated each line. Select a name to review that person’s work, then sync changes through a shared GitHub repository.
 - **[Live diagnostics](#testing-translations-in-white-knuckle)** catches text the test plugin couldn’t replace. Jump to its entry or add it to your catalog while the game is open.
 - **[Editor and export checks](#editor-shortcuts-and-checks)** bring back your last session, highlight glossary terms and flag potential problems before you share a ZIP.
 
-## Upgrading to 0.9.2
+## Upgrading to 0.9.3
 
 Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to install the updated test plugin. Click **Sync now** to generate the localized progress report in a linked repository.
 
