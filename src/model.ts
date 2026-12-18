@@ -16,6 +16,9 @@ export type Line = {
   author?: string;
   note?: string;
   star?: boolean;
+  context?: string;
+  variants?: Record<string, {text:string; author:string; base:string}>;
+  comments?: Record<string, {body:string; author:string; time:number; parent?:string; resolved?:boolean}>;
   review?: boolean;
   old?: string;
   removed?: boolean;
@@ -40,6 +43,8 @@ export type Project = {
   updated: number;
   remote?: Remote;
   glossary: string;
+  baseName?: string;
+  variantNames?: string[];
   images?: Record<string, string>;
   fonts?: Record<string, string>;
 };
@@ -124,9 +129,20 @@ export function restore(data: any) {
     !validLanguage(data.language) ||
     typeof data.name !== "string" ||
     typeof data.glossary !== "string" ||
+    (data.baseName !== undefined && (typeof data.baseName !== "string" ||
+      !data.baseName.trim() || data.baseName.length > 60)) ||
+    (data.variantNames !== undefined &&
+      (!Array.isArray(data.variantNames) || data.variantNames.some((name: unknown) =>
+        typeof name !== "string" || !name.trim() || name.length > 60 || name in Object.prototype))) ||
     !Array.isArray(data.lines)
   )
     throw Error("Backup incompatível.");
+  function records(value: unknown, keys: string[]) {
+    if (value === undefined) return true;
+    return !!value && typeof value === "object" && !Array.isArray(value) &&
+      Object.values(value).every(item => item && keys.every(k => typeof item[k] === "string") &&
+        (!keys.includes("body") || (Number.isFinite(item.time) && (!item.parent || typeof item.parent === "string"))));
+  }
   const seen = new Set();
   for (const row of data.lines) {
     if (
@@ -135,6 +151,9 @@ export function restore(data: any) {
       ["target", "author", "note", "old", "category"].some(
         (k) => row[k] != null && typeof row[k] !== "string",
       ) ||
+      !records(row.comments, ["body","author"]) ||
+      !records(row.variants, ["text","base","author"]) ||
+      (row.context != null && typeof row.context !== "string") ||
       seen.has(row.key)
     )
       throw Error("Linha inválida ou repetida.");
@@ -143,6 +162,8 @@ export function restore(data: any) {
   return {
     ...newProject(data.name, data.language, counters(data.lines)),
     glossary: data.glossary,
+    baseName: data.baseName,
+    variantNames: data.variantNames,
     images: data.images,
     fonts: data.fonts,
   };
@@ -214,7 +235,7 @@ export function merge(p: Project, incoming: Line[], rescan: boolean) {
       addedKeys.add(item.key);
       continue;
     }
-    const line = { ...prev, group: item.group, removed: false };
+    const line = { ...prev, context: item.context || prev.context, group: item.group, removed: false };
     if (prev.source !== item.source) {
       changed++;
       line.old = prev.source;

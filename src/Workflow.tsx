@@ -33,13 +33,13 @@ export function Marked({ text, glossary }: { text: string; glossary: string }) {
     </>
   );
 }
-export function Diff({ a, b }: { a: string; b: string }) {
+export function Diff({ a, b, labels }: { a: string; b: string; labels?: [string,string] }) {
   return (
     <div className="compare92">
       {differences(a, b).map(([pre, change, post], i) => (
         <div key={i}>
           <small>
-            {i ? tr("Atual", "Current") : tr("Anterior", "Previous")}
+            {labels?.[i] ?? (i ? tr("Atual", "Current") : tr("Anterior", "Previous"))}
           </small>
           <br />
           {pre}
@@ -51,6 +51,7 @@ export function Diff({ a, b }: { a: string; b: string }) {
   );
 }
 export const defaults92 = {
+  "Preparar lançamento": "Ctrl+Alt+R",
   "Próxima linha": "Ctrl+Enter",
   "Linha anterior": "Ctrl+Shift+Enter",
   Pesquisar: "Ctrl+F",
@@ -266,9 +267,9 @@ export function ExportChecks({
   lines: Line[];
   jump: Jump;
 }) {
-  const [notes, set] = useState<string[]>([]),
+  const [notes, setNotes] = useState<string[]>([]),
     [fontStatus, status] = useState(""),
-    [extra, put] = useState<[Line, string][]>([]);
+    [extra, setExtra] = useState<[Line, string][]>([]);
   const basic = useMemo(() => {
     const result: [Line, string][] = [];
     const seen = new Map<string, Line>();
@@ -287,12 +288,15 @@ export function ExportChecks({
   }, [lines]);
   useEffect(() => {
     let closed = false;
+    setNotes([]);
+    setExtra([]);
     const log = (s: string) => {
-      if (!closed) set((v) => [...v, s]);
+      if (!closed) setNotes((v) => [...v, s]);
     };
     async function check() {
       try {
         const latest = await snapshot(p.id);
+        if (closed) return;
         if (!latest)
           log(
             tr(
@@ -315,7 +319,7 @@ export function ExportChecks({
             const diff = delta(installed, latest);
             const lookup = matches(lines);
             if (!closed)
-              put((prev) => [
+              setExtra((prev) => [
                 ...prev,
                 ...[...diff.added, ...diff.changed, ...diff.removed].flatMap(
                   (k) =>
@@ -336,10 +340,11 @@ export function ExportChecks({
     }
     void check();
     const add = (items: [Line, string][]) => {
-      if (!closed) put((prev) => [...prev, ...items]);
+      if (!closed) setExtra((prev) => [...prev, ...items]);
     };
     read("layout")
       .then((raw) => {
+        if (closed) return;
         const lookup = layoutIndex(lines);
         for (const d of parse(raw)) {
           const l = lookup(d.source, d.target);
@@ -406,7 +411,7 @@ export function ExportChecks({
     return () => {
       closed = true;
     };
-  }, [p]);
+  }, [p, lines]);
   const issues = [
     ...new Map(
       [...basic, ...extra].map((x) => [x[0].key + "\n" + x[1], x]),

@@ -156,6 +156,7 @@
   min-height: 30px;
 }
 .spellControls select {
+  padding-right: 32px;
   width: auto;
   max-width: 190px;
 }
@@ -185,3 +186,30 @@
   gap: 4px;
   margin-right: 12px;
 }
+
+.variantManager { grid-template-columns: minmax(0, 1fr); }
+.variantManager .variantDelete { color: #f38484; }
+.variantManager .entry { grid-template-columns: minmax(0, 1fr); }
+
+dialog.variantWarning {
+  width: min(510px, 94vw);
+  max-height: 90vh;
+  margin: auto;
+  padding: 26px;
+  border: 1px solid #e05a62;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.variantWarning::backdrop { background: #000a; }
+.variantWarning h2 { display: flex; align-items: center; gap: 12px; font-size: 23px; }
+.variantWarning h2, .variantWarning b { color: #ff8989; }
+.variantWarning h2 svg { width: 30px; height: 30px; flex: none; }
+.variantWarning strong { padding: 12px; border-radius: 8px; background: var(--bg); font-size: 18px; }
+.variantWarning fieldset { display: grid; gap: 8px; max-height: 26vh; overflow: auto; }
+.variantWarning legend { margin-bottom: 8px; font-weight: 600; }
+.variantWarning label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.variantWarning input { accent-color: var(--accent); }
+.variantWarning .confirmDelete { background: #b32636; color: white; border-color: #e05a62; }
+.variantWarning .confirmDelete:enabled:hover { background: #d12d40; }

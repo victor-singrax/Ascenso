@@ -176,9 +176,12 @@ def extract(root):
     generated = {}
     sources = set()
 
-    def add(key, group, value):
+    contexts = {}
+    def add(key, group, value, context=None):
         if isinstance(value, str) and value.strip() and player_text(value, group):
             rows.append(dict(key=key, group=group, source=value))
+            if context:
+                rows[-1]["context"] = context
             sources.add(value)
 
     for file in sorted([*root.glob("level[0-9]*"), *root.glob("sharedassets*.assets"), root / "resources.assets"]):
@@ -191,7 +194,7 @@ def extract(root):
                 text = asset.m_Script
                 name = asset.m_Name
                 if name.startswith(("wklr_", "habmisc_", "nestmisc_")):
-                    add("doc/" + name, "Documentos", text)
+                    add("doc/" + name, "Documentos", text, f"{file.name} · {name}")
                 elif '"lines"' in text[:250]:
                     try:
                         table = json.loads(text)
@@ -199,7 +202,7 @@ def extract(root):
                         continue
                     if isinstance(table, dict) and isinstance(table.get("lines"), dict):
                         for key, value in table["lines"].items():
-                            add("table/" + name + "/" + key, table.get("id", name), value)
+                            add("table/" + name + "/" + key, table.get("id", name), value, f"{file.name} · {name} · {key}")
             if obj.type.name != "MonoBehaviour":
                 continue
             data = obj.get_raw_data()
@@ -223,7 +226,11 @@ def extract(root):
                         ):
                             generated[f"<size=20>{label}</size>\n<color=grey>{detail}</color>"] = "Desbloqueios"
             if script in GROUPS or script in SPECIAL:
-                for text in asset_strings(data):
+                strings = list(asset_strings(data))
+                owner = strings[0][:96] if strings and re.fullmatch(r"[\w. -]+", strings[0]) else ""
+                for text in strings:
+                    if text and len(text) > 1:
+                        contexts.setdefault(text, f"{file.name} · {script} #{obj.path_id} · {owner}".rstrip(" ·"))
                     if script in SPECIAL:
                         if special_text(script, text):
                             extra.setdefault(text, SPECIAL[script])
@@ -250,9 +257,10 @@ def extract(root):
                 continue
             if "\0" not in value and re.search("[a-zA-Z]{2}", value):
                 ui.setdefault(value, file.name)
+                contexts.setdefault(value, f"{file.name} · {script} #{obj.path_id}")
     for text, location in ui.items():
         if text not in sources:
-            add("ui/" + text, "Interface · " + location, text)
+            add("ui/" + text, "Interface · " + location, text, contexts.get(text))
     for text, category in extra.items():
         # Keep the legacy key so an existing translation survives a rescan.
         original = text
@@ -261,7 +269,7 @@ def extract(root):
             if category == "Itens":
                 category = "Bilhetes"
         if original not in sources and original.strip():
-            add("ui/field/" + text, category, original)
+            add("ui/field/" + text, category, original, contexts.get(text))
     for path in sorted((root / "Mods" / "Cosmetics").rglob("cosmetic-handitem-settings.json")):
         try:
             item = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -272,7 +280,7 @@ def extract(root):
         for field in ("cosmeticName", "description"):
             text = item.get(field)
             if isinstance(text, str) and text not in sources:
-                add("ui/cosmetic/" + path.parent.name + "/" + field, "Cosméticos", text)
+                add("ui/cosmetic/" + path.parent.name + "/" + field, "Cosméticos", text, str(path.relative_to(root)))
     for text in literals(root / "Managed" / "Assembly-CSharp.dll"):
         if text not in sources:
             add("ui/literal/" + text, RULES["literals"][fingerprint(text)], text)

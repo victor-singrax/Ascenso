@@ -30,24 +30,25 @@ async function copyText(source: string, button: HTMLButtonElement) {
     }
   }
 }
-export function OriginalActions({
+export function TextActions({
+  base,
   lineLog,
   source,
   replace,
   sideBySide = false,
 }: {
-  lineLog: () => string;
+
   source: string;
   replace: () => void;
   sideBySide?: boolean;
-}) {
+} & ({ base: true; lineLog?: never } | { base?: false; lineLog: () => string })) {
   const [feedback, setFeedback] = useState("");
   const timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const wiki = t("Pesquisar na wiki de White Knuckle");
   const query = source.replace(/<br\s*\/?>/gi, " ").replace(/<\/?[a-z][^<>]*>/gi, "").trim();
-  const copy = t("Copiar original"),
-    useOriginal = t("Substituir pelo original");
+  const copy = base ? t("Copiar tradução principal") : t("Copiar original"),
+    transfer = base ? t("Usar tradução principal na variante") : t("Substituir pelo original");
   return (
     <div className="flex items-center gap-1">
       <small role="status" className={feedback === "Copiado!" ? "" : "gold"}>
@@ -55,13 +56,13 @@ export function OriginalActions({
       </small>
       <button
         className="icon"
-        title={useOriginal}
-        aria-label={useOriginal}
+        title={transfer}
+        aria-label={transfer}
         onClick={replace}
       >
         {sideBySide ? <ArrowRightToLine /> : <ArrowDownToLine />}
       </button>
-      {[copy, t("Copiar linha como log")].map((label, index) => (
+      {(base ? [copy] : [copy, t("Copiar linha como log")]).map((label, index) => (
         <button
           key={label}
           className="icon"
@@ -69,7 +70,7 @@ export function OriginalActions({
           aria-label={label}
           onClick={async (e) => {
             try {
-              await copyText(index ? lineLog() : source, e.currentTarget);
+              await copyText(index && lineLog ? lineLog() : source, e.currentTarget);
               setFeedback("Copiado!");
             } catch {
               setFeedback("Falha ao copiar");
@@ -81,7 +82,7 @@ export function OriginalActions({
           {index ? <ClipboardList /> : <Copy />}
         </button>
       ))}
-      <button
+      {!base && <button
         className="icon"
         title={wiki}
         aria-label={wiki}
@@ -97,7 +98,7 @@ export function OriginalActions({
         }}
       >
         <BookSearch />
-      </button>
+      </button>}
     </div>
   );
 }

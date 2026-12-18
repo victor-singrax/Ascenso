@@ -3,12 +3,15 @@ import base64, hashlib, json, pathlib, sys
 import fmod_toolkit
 
 def decode(root, spec):
-    file, offset, length, channels, rate, _, checksum = spec
+    file, offset, length, channels, rate, _, checksum, *previous_offsets = spec
     with (root / file).open("rb") as stream:
-        stream.seek(offset)
-        raw = stream.read(length)
-    if hashlib.sha256(raw).hexdigest() != checksum:
-        raise ValueError("Audio bank differs from the supported game build")
+        for position in (offset, *previous_offsets):
+            stream.seek(position)
+            raw = stream.read(length)
+            if hashlib.sha256(raw).hexdigest() == checksum:
+                break
+        else:
+            raise ValueError("Audio bank differs from the supported game build")
     samples = fmod_toolkit.raw_to_wav(raw, "voice", channels, rate)
     return next(iter(samples.values()))
 

@@ -3,8 +3,14 @@ import { compareCodes } from "./format.ts";
 export const protectedParts = /(<[^>]*>|dm\{perk:[\w.-]+:|:\}|\{[^{}]*\})/gu;
 export const clean = (s: string) =>
   s.replace(protectedParts, " ").replace(/\s+/gu, " ").trim();
-export const words = (s: string) =>
-  clean(s).match(/[\p{L}][\p{L}\p{M}]*(?:['’-][\p{L}\p{M}]+)*/gu) || [];
+export const wordPattern = /[\p{L}][\p{L}\p{M}]*(?:['’-][\p{L}\p{M}]+)*/gu;
+export const words = (s: string) => clean(s).match(wordPattern) || [];
+export function spellingWords(source: string, target: string, language: string) {
+  const tokens = words(target);
+  if (language.startsWith("en-")) return tokens;
+  const original = new Set(words(source).map(w => w.toLowerCase()));
+  return tokens.filter(w => !original.has(w.toLowerCase()));
+}
 const escape = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function pattern(q: string, exact: boolean, whole: boolean) {
   const edge = "[\\p{L}\\p{M}\\d_]";

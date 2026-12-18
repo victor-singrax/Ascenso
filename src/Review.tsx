@@ -1,5 +1,5 @@
 import { Voices } from "./Voices";
-import { Mic } from "lucide-react";
+import { Mic, GitBranch } from "lucide-react";
 import { Images } from "./Images";
 import { Images as ImagesIcon } from "lucide-react";
 import {Diff} from "./Workflow";
@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { type Line, type Project, restore, has } from "./model";
-import { changes, inconsistent, words, newer, layoutIndex } from "./review";
+import { changes, inconsistent, spellingWords, words, newer, layoutIndex } from "./review";
 import { t } from "./i18n";
 import { type SpellState, mistakes } from "./Spell";
 import { FontPreview } from "./FontPreview";
@@ -35,6 +35,7 @@ const tabs = [
   "Atualizações",
   "Imagens do jogo",
   "Dublagem",
+  "Variantes",
 ];
 const icons = [
   Clock,
@@ -48,11 +49,13 @@ const icons = [
   Download,
   ImagesIcon,
   Mic,
+  GitBranch,
 ];
 type Edit = [number, string, string];
 type Item = { line: Line; before: string; after: string };
 export type Undo = { id: string; items: Item[] };
 type Props = {
+  variants: React.ReactNode;
   p: Project;
   lines: Line[];
   row?: Line;
@@ -142,6 +145,7 @@ function Stats({ lines, data }: { lines: Line[]; data: Edit[] }) {
   );
 }
 export function Review({
+  variants,
   p,
   lines,
   row,
@@ -203,13 +207,12 @@ export function Review({
       }
       if (tab === 1 && live) report(inconsistent(lines, p.glossary));
       if (tab === 2 && spell.enabled) {
-        const bad = new Set(
-          await mistakes(spell, lines.map((l) => l.target || "").join("\n")),
-        );
+        const candidates = lines.map(l => spellingWords(l.source, l.target || "", spell.lang));
+        const bad = new Set(await mistakes(spell, candidates.flat()));
         if (live)
           report(
-            lines.flatMap((l) => {
-              const found = words(l.target || "").filter((w) => bad.has(w));
+            lines.flatMap((l, i) => {
+              const found = candidates[i].filter(w => bad.has(w));
               return found.length
                 ? [[l, [...new Set(found)].join(", ")] as [Line, string]]
                 : [];
@@ -320,6 +323,7 @@ export function Review({
             <h2>{t(tabs[tab])}</h2>
             {error && <div className="gold">{error}</div>}
             {waiting && <small>{t("Verificando…")}</small>}
+            {tab === 11 && variants}
             {tab === 10 && <Voices p={p} row={row}/>}
             {tab === 9 && <Images images={p.images} save={setImages}/> }
             {tab === 0 && (

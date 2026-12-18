@@ -1,6 +1,6 @@
 import {Marked} from "./Workflow";
 import {Spelling,type SpellState} from "./Spell";
-import { OriginalActions } from "./OriginalActions";
+import { TextActions } from "./OriginalActions";
 import { AlertTriangle, Check, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { compareCodes } from "./format";
@@ -60,6 +60,8 @@ export function Focus({
   glossary,
   spell,
   suggestions,
+  basePreview,
+  onEditorBlur,
   row,
   language,
   save,
@@ -71,6 +73,8 @@ export function Focus({
   spell:SpellState;
   glossary:string;
   suggestions: React.ReactNode;
+  basePreview?: React.ReactNode;
+  onEditorBlur: () => void;
   language: string;
   save: (v: string, field?: HTMLTextAreaElement, kind?:string) => void;
   close: () => void;
@@ -134,7 +138,7 @@ export function Focus({
               <h4>{t("Original")}</h4>
               <small>{row.source.length} {t("caracteres")}</small>
             </div>
-            <OriginalActions lineLog={lineLog}
+            <TextActions lineLog={lineLog}
               sideBySide
               source={row.source}
               replace={() => {
@@ -156,8 +160,11 @@ export function Focus({
               {row.target?.length || 0} {t("caracteres")}
             </small>
           </div>
+          {basePreview}
+          <Spelling source={row.source} spell={spell} text={row.target||""} save={save}>
           <textarea
             spellCheck={false}
+            onBlur={onEditorBlur}
             data-translation=""
             ref={editor}
             aria-label={t("Tradução")}
@@ -165,7 +172,7 @@ export function Focus({
             value={row.target || ""}
             onChange={(e) => save(e.target.value,e.currentTarget,(e.nativeEvent as InputEvent).inputType)}
           />
-          <Spelling spell={spell} text={row.target||""} save={save}/>
+          </Spelling>
         </div>
       </div>
     </dialog>

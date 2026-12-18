@@ -1,3 +1,6 @@
+import { VariantManager, validName } from "./VariantManager";
+import {ThemeSelect} from "./ThemeSelect";
+import {Assistant,Dashboard,EditionSelect,ScanPreview,projectEdition,tr} from "./Studio";
 import { TextUndo } from "./textUndo";
 import { voiceKey, listVoices } from "./Voices";
 import { Mic } from "lucide-react";
@@ -12,7 +15,7 @@ import { validPlugin } from "./pluginName";
 import { SaveQueue } from "./saveQueue";
 import { Similar } from "./SimilarPanel";
 import { counters } from "./counters";
-import { OriginalActions } from "./OriginalActions";
+import { TextActions } from "./OriginalActions";
 import { Focus, CodeNotice } from "./Focus";
 import { Maximize2 } from "lucide-react";
 import { initialLocale, setLocale, t, status, type Locale } from "./i18n";
@@ -122,7 +125,7 @@ function App() {
   const p = projects.find((x) => x.id === id)!;
   const [translator,rename]=useState<string>(localStorage.translator||"");
   const [compact,density]=useState(localStorage.compact==="true");
-  const [keys,bind]=useState<typeof defaults92>(()=>JSON.parse(localStorage.shortcuts92||"null")||defaults92);
+  const [keys,bind]=useState<typeof defaults92>(()=>({...defaults92,...JSON.parse(localStorage.shortcuts92||"{}")}));
   const [changeLog,setLog]=useState("");
   const by=translator.trim()||p.remote?.account||p.remote?.owner||"";
   const spell=useSpell(p)
@@ -145,6 +148,7 @@ function App() {
   const [busy, setBusy] = useState("");
   const [modal, show] = useState("");
   const [query, search] = useState("");
+  const [notesOnly, setNotesOnly] = useState(false);
   const [filter, filterBy] = useState("Todos");
   const [section, choose] = useState("Catálogo");
   const [selected, pick] = useState("");
@@ -171,10 +175,32 @@ function App() {
   const [failedCount, setFailedCount] = useState(0);
   const [cloudError, setCloudError] = useState("");
   const [mode, setMode] = useState("");
-  const catalog = useMemo(()=>p.lines.filter(playerLine),[p.lines]);
-  const active = useMemo(()=>catalog.filter((l) => !l.removed),[catalog]);
-  const done = active.filter(has).length;
-  const cats = useMemo(()=>summarize(active),[active]);
+  const [selection,selectEdition]=useState({id:"",name:""});
+  const names = useMemo(() => Array.from(new Set([
+    ...(p.variantNames || []),
+    ...p.lines.flatMap(line => Object.keys(line.variants || {})),
+  ])), [p.lines, p.variantNames]);
+  const editionName = selection.id === p.id && names.includes(selection.name) ? selection.name : "";
+  const setEdition = (editionName: string, patch?: Partial<Project>) => {
+    // Promoting a variant preserves each translator's attribution.
+    if (patch) store({ ...p, ...patch, updated: Math.max(Date.now(), p.updated + 1) });
+    else if (editionName && !p.variantNames?.includes(editionName)) {
+      update({ variantNames: [...new Set([...names, editionName])] });
+    }
+    setPublished("");
+    setLog("");
+    selectEdition({ id: p.id, name: editionName });
+    setPreviewRelease(undefined);
+  };
+  const edition=useMemo(()=>projectEdition(p,editionName),[p,editionName]);
+  const newVariantTitle = tr("Nova variante", "New variant");
+  const createVariant = () => { setDraft(""); show(newVariantTitle); };
+  const validVariant = validName(draft.trim(), names, p.baseName);
+  const catalog = useMemo(()=>edition.lines.filter(playerLine),[edition.lines]);
+  const editionLines = useMemo(()=>catalog.filter(l=>!l.removed),[catalog]);
+  const active = useMemo(()=>p.lines.filter(l=>playerLine(l)&&!l.removed),[p.lines]);
+  const done = editionLines.filter(has).length;
+  const cats = useMemo(()=>summarize(editionLines),[editionLines]);
   const ordered = organize(cats, prefs);
   const filtered =
     prefs.topic !== defaults.topic || prefs.state !== defaults.state;
@@ -192,10 +218,30 @@ function App() {
   }
   const [lineFont,scopeFont]=useState(false)
   function tools(i:number){scopeFont(i===4);setTab(i);show("Ferramentas")}
-  const q = query.toLowerCase().trim();
+  const [regex,toggleRegex]=useState(false);
+  const [exact,toggleCase]=useState(false);
+  const [matchKeys,setMatches]=useState(new Set<string>());
+  const [searchError,setSearchError]=useState("");
+  const q=regex?query:(exact?query:query.toLowerCase()).trim();
+  useEffect(()=>{
+    setSearchError("");
+    if(!regex||!q)return;
+    try{new RegExp(q,exact?"u":"iu")}catch{
+      setSearchError(tr("Expressão inválida","Invalid expression"));setMatches(new Set());return
+    }
+    const worker=new Worker(new URL("./search.worker.ts",import.meta.url),{type:"module"});
+    const timer=setTimeout(()=>{worker.terminate();setMatches(new Set());setSearchError(tr("Busca excedeu o tempo limite","Search timed out"))},1800);
+    worker.onmessage=e=>{clearTimeout(timer);setMatches(new Set(e.data));worker.terminate()};
+    worker.postMessage({lines:catalog,pattern:q,exact,notes:notesOnly});
+    return ()=>{clearTimeout(timer);worker.terminate()}
+  },[regex,q,exact,notesOnly,catalog]);
+  const [incoming,setIncoming]=useState<Line[]>([]);
+  const studioTitle=tr("Preparar lançamento","Release review");
+  const scanTitle=tr("Comparar versões","Compare versions");
   const lines = useMemo(()=>catalog.filter((l) => {
+    const matches=(text?:string)=>text!==undefined&&(exact?text:text.toLowerCase()).includes(q);
     if (section === "Arquivadas")
-      return l.removed && l.source.toLowerCase().includes(q);
+      return l.removed && (regex&&q?matchKeys.has(l.key):notesOnly?!!l.note?.trim()&&matches(l.note):matches(l.source));
     if (
       l.removed ||
       (section.startsWith("@") && l.key!==pinned && (!has(l) || (l.author?.trim()||"")!==section.slice(1))) ||
@@ -212,26 +258,63 @@ function App() {
       (filter === "Alertas" && !warning(l))
     )
       return false;
+    if(regex&&q)return matchKeys.has(l.key);
+    if (notesOnly) return !!l.note?.trim() && matches(l.note);
     return (
       !q ||
       [l.source, l.target, l.key, l.note,l.author].some((t) =>
-        t?.toLowerCase().includes(q),
+        matches(t),
       )
     );
-  }),[catalog,section,pinned,filter,q]);
+  }),[catalog,section,pinned,filter,q,notesOnly,regex,exact,matchKeys]);
   const per = 50;
   const index = lines.findIndex((l) => l.key === selected);
   const currentPage = Math.min(
     index >= 0 ? Math.floor(index / per) : page,
     Math.max(0, Math.ceil(lines.length / per) - 1),
   );
-  const row =
+  const displayed =
     lines[
       index >= 0 && Math.floor(index / per) === currentPage
         ? index
         : currentPage * per
     ];
-  const pos = lines.indexOf(row);
+  const pos = lines.indexOf(displayed);
+  const row = editionName && displayed
+    ? p.lines.find(l => l.key === displayed.key)!
+    : displayed;
+  const variant = editionName ? row?.variants?.[editionName] : undefined;
+  const editKey = JSON.stringify([p.id, row?.key, editionName]);
+  // Keep a cleared field editable until blur, even though the saved line already inherits.
+  const [cleared, setCleared] = useState("");
+  useEffect(() => setCleared(""), [editKey]);
+  const editorRow = displayed && cleared === editKey ? {...displayed, target: ""} : displayed;
+  const editionLabel = editionName || p.baseName ? " · " + (editionName || p.baseName) : "";
+  const basePreview = row && editionName && (
+    <div className="basePreview">
+      <div className="flex items-center justify-between">
+        <h4>{p.baseName || tr("Tradução principal", "Base translation")}</h4>
+        {has(row) && (
+          <TextActions
+            base
+            key={editKey}
+            source={row.target!}
+            replace={() => {
+              if (has(editorRow) && editorRow.target !== row.target &&
+                  !window.confirm(t("Substituir o texto da variante pela tradução principal?"))) return;
+              if (variant || editorRow.target !== row.target) edit({ target: row.target });
+              const field = document.querySelector<HTMLTextAreaElement>("dialog[open] [data-translation]") || input.current;
+              field?.focus();
+            }}
+          />
+        )}
+      </div>
+      {row.target || <small>{tr("Ainda sem tradução", "No translation yet")}</small>}
+      {variant && variant.base !== (row.target || "") && (
+        <div className="gold">{tr("Tradução principal alterada", "Base translation changed")}</div>
+      )}
+    </div>
+  );
   function lineLog() {
     return [
       `ID: #${String(pos + 1).padStart(4, "0")}`,
@@ -241,8 +324,8 @@ function App() {
       `${t("Original")} · ${row.source.length} ${t("caracteres")}:`,
       row.source,
       "",
-      `${t("Tradução")} (${p.language}) · ${row.target?.length || 0} ${t("caracteres")}:`,
-      row.target ?? "",
+      `${t("Tradução")} (${p.language})${editionLabel} · ${editorRow.target?.length || 0} ${t("caracteres")}:`,
+      editorRow.target ?? "",
     ].join("\n");
   }
   const restoreScroll=useRef<number|null>(null);
@@ -257,6 +340,7 @@ function App() {
     return ()=>{clearTimeout(timer);el.removeEventListener("scroll",scroll)};
   },[ready,id,section,query,filter,row?.key,currentPage,pinned]);
   function reset(s = "Catálogo") {
+    setNotesOnly(false);toggleRegex(false);toggleCase(false);
     pin("");
     choose(s);
     search("");
@@ -321,11 +405,19 @@ function App() {
     store({ ...p, ...data, updated: Math.max(Date.now(), p.updated + 1) });
   }
   const [typing] = useState(() => new TextUndo());
-  const editKey = JSON.stringify([p.id, row?.key]);
   function edit(data: Partial<Line>, field?: HTMLTextAreaElement, kind?: string, replay=false) {
-    if (row && data.target !== undefined && !replay)
-      typing.record(editKey, row.target || "", data.target, field, kind);
-    if (row && (data.target !== undefined || data.note !== undefined))
+    if (row && data.target !== undefined) {
+      if (!replay) typing.record(editKey, editorRow.target || "", data.target, field, kind);
+      if (editionName) {
+        const { target, ...rest } = data;
+        const variants = { ...row.variants };
+        setCleared(target ? "" : editKey);
+        if (target && target !== row.target) variants[editionName] = { text: target, author: by, base: row.target || "" };
+        else delete variants[editionName];
+        data = { ...rest, variants };
+      }
+    }
+    if (row && (data.target !== undefined || data.note !== undefined || data.variants || data.comments))
       pin(row.key);
     if (row)
       store({...p,updated:Math.max(Date.now(),p.updated+1),
@@ -333,7 +425,7 @@ function App() {
       }, data.target !== undefined ? row.key : undefined);
   }
   function openSimilar(line: Line) {
-    const i = lines.indexOf(line);
+    const i = lines.findIndex(l => l.key === line.key);
     if (i >= 0) return go(i);
     reset();
     pick(line.key);
@@ -407,14 +499,15 @@ function App() {
       const c=chord(e);
       if(!Object.values(keys).includes(c))return;
       e.preventDefault();
-      if(c===keys.Pesquisar){show("");document.querySelector<HTMLInputElement>("#search")?.focus()}
+      if(c===keys["Preparar lançamento"])show(studioTitle);
+      else if(c===keys.Pesquisar){show("");document.querySelector<HTMLInputElement>("#search")?.focus()}
       else if(c===keys.Aplicar)document.querySelector<HTMLButtonElement>("[data-apply]")?.click();
       else if(row){
         if(c===keys["Próxima linha"])go(pos+1);
         if(c===keys["Linha anterior"])go(pos-1);
         if(c===keys.Revisar)edit({review:!row.review});
         if(c===keys["Modo foco"])show(modal?"":"Modo foco");
-        if(c===keys["Copiar original"]&&(!has(row)||confirm(t("Substituir tradução?"))))edit({target:row.source});
+        if(c===keys["Copiar original"]&&(!has(editorRow)||confirm(t("Substituir tradução?"))))edit({target:row.source});
       }
     };
     window.addEventListener("keydown", handler);
@@ -447,7 +540,10 @@ function App() {
   }
   function scan() {
     task("Lendo arquivos do jogo…", async () =>
-      ingest(JSON.parse(await invoke<string>("extract")), true),
+      {const next=JSON.parse(await invoke<string>("extract"));
+       if(!p.lines.length)ingest(next,true);
+       else if(next.length){setIncoming(next);show(scanTitle)}
+       else throw Error("Nenhum texto encontrado.")},
     );
   }
   function openProject(create: boolean) {
@@ -794,7 +890,7 @@ function App() {
     show("Exportar mod");
   }
   const identity=<label>{t("Nome do tradutor")}<input maxLength={60} placeholder={p.remote?.account||owner||t("Seu nome")} value={translator} onChange={e=>{rename(e.target.value);localStorage.translator=e.target.value}}/><small>{t("Visível no projeto compartilhado. Sem nome, usamos sua conta vinculada.")}</small></label>;
-  const jump=(l:Line)=>{show("");openSimilar(l)};
+  const jump=(l:Line)=>{show("");reset();pick(l.key);pin(l.key)};
   const notice = error || cloudError || message;
   const [voiceCount,countVoices]=useState(0);
   useEffect(()=>{
@@ -803,7 +899,7 @@ function App() {
     if(modal==="Exportar mod")listVoices(p.id).then(x=>{if(active)countVoices(x.length)}).catch(e=>setError(String(e)));
     return ()=>{active=false};
   },[modal,p.id]);
-  const readyLines = useMemo(()=>modal==="Exportar mod"?active.filter((l) => has(l) && !l.review):[],[active,modal]);
+  const readyLines = useMemo(()=>modal==="Exportar mod"?editionLines.filter((l) => has(l) && !l.review):[],[editionLines,modal]);
   const percent = active.length
     ? Number(((done / active.length) * 100).toFixed(2))
     : 0;
@@ -845,6 +941,7 @@ function App() {
           {nav("Arquivadas", catalog.length - active.length, <Folder />)}
           <button className="reviewLink" onClick={()=>show("Diagnóstico ao vivo")}><MonitorDown/>{t("Diagnóstico ao vivo")}</button>
           <button className="reviewLink" onClick={()=>tools(available?8:1)}><Wrench/>{t("Ferramentas")}{available&&<small>{available}</small>}</button>
+          <button className="reviewLink" onClick={()=>show(studioTitle)}><List/>{studioTitle}</button>
           <div className="catHeading">
             <h4>{t("Categorias")}</h4>
             <button
@@ -963,7 +1060,11 @@ function App() {
           <span className="ml-auto text-xs truncate">
             {t(failedCount ? "Alterações sem salvar" : saved)}
           </span>
-          {ready && <GameButtons info={() => show("Mod de teste e mod exportado")} key={p.id} p={p} notify={msg} fail={setError} />}
+          {ready && <GameButtons info={() => show("Mod de teste e mod exportado")} key={p.id} p={edition} notify={msg} fail={setError}
+            variantPicker={(
+              <EditionSelect baseName={p.baseName} compact onCreate={createVariant} names={names} name={editionName} set={setEdition}/>
+            )}
+          />}
           <button
             className="icon"
             title={t("Aparência e idioma")}
@@ -1004,7 +1105,7 @@ function App() {
             <Search className="absolute top-3 left-3" />
             <input
               id="search"
-              placeholder={t("Buscar texto ou nota…")}
+              placeholder={t(notesOnly ? "Buscar nas notas…" : "Buscar texto ou nota…")}
               value={query}
               onChange={(e) => {
                 pin("");
@@ -1014,7 +1115,23 @@ function App() {
               }}
             />
           </div>
-          <select
+          {searchError&&<small role="alert" className="gold">{searchError}</small>}
+          <button aria-pressed={exact} title={tr("Diferenciar maiúsculas","Match case")} className={exact?"primary":""} onClick={()=>{toggleCase(!exact);pin("");pick("");setPage(0)}}>Aa</button>
+          <button aria-pressed={regex} title={tr("Expressão regular","Regular expression")} className={regex?"primary":""} onClick={()=>{toggleRegex(!regex);pin("");pick("");setPage(0)}}>.*</button>
+          <button
+            type="button"
+            className={notesOnly ? "primary" : ""}
+            aria-pressed={notesOnly}
+            onClick={() => {
+              setNotesOnly(!notesOnly);
+              pin("");
+              setPage(0);
+              pick("");
+            }}
+          >
+            {t("Só notas")}
+          </button>
+          <ThemeSelect
             value={filter}
             onChange={(e) => {
               pin("");
@@ -1030,7 +1147,7 @@ function App() {
                 </option>
               ),
             )}
-          </select>
+          </ThemeSelect>
         </div>
         {!catalog.length ? (
           <div className="empty">
@@ -1070,7 +1187,7 @@ function App() {
                   .slice(currentPage * per, currentPage * per + per)
                   .map((l, i) => (
                     <button
-                      className={"item " + (l === row ? "selected" : "")}
+                      className={"item " + (l === displayed ? "selected" : "")}
                       key={l.key}
                       onClick={() => {
                         pin("");
@@ -1123,7 +1240,7 @@ function App() {
                   <span className="pill">
                     #{String(pos + 1).padStart(4, "0")}
                   </span>
-                  <small className="truncate mr-auto" title={row.key}>
+                  <small className="truncate mr-auto" title={[row.key,row.context].filter(Boolean).join("\n")}>
                     {row.key}
                   </small>
                   <button
@@ -1147,17 +1264,18 @@ function App() {
                       <h4>{t("Original")}</h4>
                       <small>{row.source.length} {t("caracteres")}</small>
                     </div>
-                    <OriginalActions
+                    <TextActions
                       lineLog={lineLog}
                       source={row.source}
                       replace={() => {
-                        if (has(row)) show("Substituir tradução?");
+                        if (has(editorRow)) show("Substituir tradução?");
                         else edit({ target: row.source });
                       }}
                     />
                   </div>
                   <div className="source"><Marked text={row.source} glossary={p.glossary}/></div>
-                  {row.author&&<small className="by92">{t("Última tradução")} · {row.author}</small>}
+                  {editorRow.author&&<small className="by92">{t("Última tradução")} · {editorRow.author}</small>}
+                  <Assistant onCreate={createVariant} key={JSON.stringify([p.id,row.key])} {...{row:editorRow,p,by,edit,names,name:editionName,set:setEdition}}/>
                   <Similar row={row} lines={active} open={openSimilar} />
                   {row.old && (
                     <details>
@@ -1165,28 +1283,31 @@ function App() {
                       {row.old}
                     </details>
                   )}
+                  {basePreview}
                   <div className="flex items-center justify-between">
                     <h4>
                       <Flag language={p.language} /> {t("Tradução ·")}{" "}
-                      {languageName(p.language)}
+                      {languageName(p.language)}{editionLabel}
                     </h4>
                     <small>
-                      {row.target?.length || 0} {t("caracteres")}
+                      {editorRow.target?.length || 0} {t("caracteres")}
                     </small>
                   </div>
-                  <div className="fix"><button className="historyLink" onClick={()=>tools(0)}><History/>{t("Histórico")}</button><button className="historyLink" onClick={()=>tools(4)}>{t("Prévia de fontes")}</button>{voiceKey(row)&&<button className="historyLink" onClick={()=>tools(10)}><Mic/>{t("Dublagem")}</button>}</div>
-                  <CodeNotice row={row} />
+                  <div className="fix">{!editionName && <button className="historyLink" onClick={()=>tools(0)}><History/>{t("Histórico")}</button>}<button className="historyLink" onClick={()=>tools(4)}>{t("Prévia de fontes")}</button>{voiceKey(row)&&<button className="historyLink" onClick={()=>tools(10)}><Mic/>{t("Dublagem")}</button>}</div>
+                  <CodeNotice row={editorRow} />
+                  <Spelling source={row.source} spell={spell} text={editorRow.target||""} save={target=>edit({target})}>
                   <textarea
+                    onBlur={() => setCleared("")}
                     data-translation=""
                     ref={input}
                     spellCheck={false}
                     className="target"
                     rows={4}
                     placeholder={t("Digite sua tradução…")}
-                    value={row.target || ""}
+                    value={editorRow.target || ""}
                     onChange={(e) => edit({ target: e.target.value },e.currentTarget,(e.nativeEvent as InputEvent).inputType)}
                   />
-                  <Spelling spell={spell} text={row.target||""} save={target=>edit({target})}/>
+                  </Spelling>
                   <label className="flex gap-2 items-center">
                     <input
                       type="checkbox"
@@ -1197,7 +1318,7 @@ function App() {
                   </label>
                   <h4>{t("Categoria")}</h4>
                   <div className="flex gap-2">
-                    <select
+                    <ThemeSelect
                       className="flex-1"
                       value={group(row)}
                       onChange={(e) => edit({ category: e.target.value })}
@@ -1209,7 +1330,7 @@ function App() {
                           {t(c)}
                         </option>
                       ))}
-                    </select>
+                    </ThemeSelect>
                     <button
                       title={t("Nova categoria")}
                       onClick={() => {
@@ -1258,14 +1379,18 @@ function App() {
         }}
       />
       {modal === "Ferramentas" && !busy ? (
-        <Review setImages={images=>update({images})} lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
+        <Review variants={<VariantManager p={p} lines={active} names={names} active={editionName}
+          save={(patch, name) => setEdition(name, patch)}
+          open={(name, line) => { setEdition(name); jump(line); }}/>} setImages={images=>update({images})} lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={tab === 4 && variant?.text.trim() ? editorRow : row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
           flush={()=>queue.flush()} close={()=>show("")} update={lines=>update({lines})} copy={v=>{store(v);switchTo(v)}}
           open={line=>{show("");openSimilar(line)}}/>
       ) : modal === "Modo foco" && row && !busy ? (
         <Focus lineLog={lineLog} glossary={p.glossary} spell={spell}
           suggestions={<Similar row={row} lines={active} open={openSimilar} />}
-          row={row}
-          language={languageName(p.language)}
+          row={editorRow}
+          onEditorBlur={() => setCleared("")}
+          basePreview={basePreview}
+          language={languageName(p.language) + editionLabel}
           saved={failedCount ? "Alterações sem salvar" : saved}
           close={() => show("")}
           save={(target,field,kind) => edit({ target },field,kind)}
@@ -1273,7 +1398,7 @@ function App() {
       ) : (
         (modal || busy || !ready) && (
           <div className="overlay">
-            <div className={modal==="Equipe"?"box teamBox":"box"} role="dialog">
+            <div className={modal==="Equipe"?"box teamBox":modal===studioTitle||modal===scanTitle?"box studioBox":"box"} role="dialog">
               <div className="flex justify-between items-center">
                 <h2>{t(modal || busy || "Abrindo banco de dados")}</h2>
                 {!busy && ready && (
@@ -1297,6 +1422,37 @@ function App() {
                 </p>
               )}
               <fieldset disabled={!!busy}>
+                {modal === newVariantTitle && (
+                  <form className="grid gap-3" onSubmit={e => {
+                    e.preventDefault();
+                    if (!validVariant) return;
+                    setEdition(draft.trim());
+                    show("");
+                    requestAnimationFrame(() => input.current?.focus());
+                  }}>
+                    <input autoFocus maxLength={60} value={draft}
+                      aria-label={tr("Nome da variante", "Variant name")}
+                      placeholder={tr("Nome da variante", "Variant name")}
+                      onChange={e => setDraft(e.target.value)} />
+                    <small>{tr("As linhas acompanham a tradução principal até você editá-las.", "Lines follow the base translation until you edit them.")}</small>
+                    <div className="flex justify-end gap-2">
+                      <button type="button" onClick={() => show("")}>{t("Cancelar")}</button>
+                      <button className="primary" disabled={!validVariant}>{tr("Criar", "Create")}</button>
+                    </div>
+                  </form>
+                )}
+                {modal===scanTitle&&<ScanPreview before={p} after={merge(p,incoming,true).lines} apply={()=>ingest(incoming,true)} metadata={()=>{
+                  const contexts=new Map(incoming.map(l=>[l.key,l]));
+                  update({lines:p.lines.map(l=>{
+                    const next=contexts.get(l.key);
+                    return next?.context && next.source===l.source?{...l,context:next.context}:l;
+                  })});
+                  show("");
+                }}/>}
+                {modal===studioTitle&&<>
+                 <EditionSelect baseName={p.baseName} names={names} name={editionName} set={setEdition}/>
+                 <Dashboard p={p} lines={editionLines} name={editionName} jump={jump} images={()=>tools(9)} exportMod={openExport}/>
+                </>}
                 {modal==="Equipe"&&<Team project={p} lines={active} identity={identity} cloud={openCloud} sync={manualSync} working={working} open={name=>{reset("@"+name);show("");if(list.current)list.current.scrollTop=0}}/>}
                 {modal==="Diagnóstico ao vivo"&&<Diagnostics lines={active} jump={jump} add={s=>{
                   const key="manual/"+s;
@@ -1309,7 +1465,7 @@ function App() {
                     <KeySettings keys={keys} set={v=>{bind(v);localStorage.shortcuts92=JSON.stringify(v)}}/>
                     <label>
                       {t("Idioma do aplicativo")}
-                      <select
+                      <ThemeSelect
                         value={locale}
                         onChange={(e) => {
                           const next = e.target.value as Locale;
@@ -1319,7 +1475,7 @@ function App() {
                       >
                         <option value="pt-BR">Português (Brasil)</option>
                         <option value="en">English</option>
-                      </select>
+                      </ThemeSelect>
                     </label>
                     <h4>{t("Tema")}</h4>
                     <div className="themes">
@@ -1457,7 +1613,7 @@ function App() {
                     </div>
                     <label className="sortLabel">
                       {t("Ordenar por")}{" "}
-                      <select
+                      <ThemeSelect
                         value={editingPrefs.order}
                         onChange={(e) =>
                           setEditingPrefs({
@@ -1471,11 +1627,11 @@ function App() {
                             {t(o)}
                           </option>
                         ))}
-                      </select>
+                      </ThemeSelect>
                     </label>
                     <label className="sortLabel">
                       {t("Tipo de conteúdo")}{" "}
-                      <select
+                      <ThemeSelect
                         value={editingPrefs.topic}
                         onChange={(e) =>
                           setEditingPrefs({
@@ -1489,11 +1645,11 @@ function App() {
                             {t(o)}
                           </option>
                         ))}
-                      </select>
+                      </ThemeSelect>
                     </label>
                     <label className="sortLabel">
                       {t("Progresso da categoria")}{" "}
-                      <select
+                      <ThemeSelect
                         value={editingPrefs.state}
                         onChange={(e) =>
                           setEditingPrefs({
@@ -1507,7 +1663,7 @@ function App() {
                             {t(o)}
                           </option>
                         ))}
-                      </select>
+                      </ThemeSelect>
                     </label>
                     <div className="sortPreview">
                       <h4>
@@ -1604,7 +1760,7 @@ function App() {
                     </label>
                     <div className="flex gap-3 items-center">
                       <Flag language={language} />
-                      <select
+                      <ThemeSelect
                         className="flex-1"
                         aria-label={t("Idioma")}
                         value={language}
@@ -1616,7 +1772,7 @@ function App() {
                           </option>
                         ))}
                         <option value="custom">{t("Personalizado…")}</option>
-                      </select>
+                      </ThemeSelect>
                     </div>
                     {language === "custom" && (
                       <label>
@@ -1901,7 +2057,7 @@ function App() {
                         </label>
                         <label>
                           {t("Visibilidade do repositório")}
-                          <select
+                          <ThemeSelect
                             value={privacy ? "private" : "public"}
                             onChange={(e) =>
                               setPrivacy(e.target.value === "private")
@@ -1909,7 +2065,7 @@ function App() {
                           >
                             <option value="private">{t("Privado")}</option>
                             <option value="public">{t("Público")}</option>
-                          </select>
+                          </ThemeSelect>
                         </label>
                         {!privacy && (
                           <div className="privacyAlert">
@@ -1996,7 +2152,9 @@ function App() {
                       </small>
                     )}
                     {voiceCount>0 && <p>{t("Dubladas")} · {voiceCount}</p>}
-                    <ExportChecks p={p} lines={readyLines} jump={jump}/>
+                    <EditionSelect baseName={p.baseName} names={names} name={editionName} set={setEdition}/>
+                    <button onClick={()=>show(studioTitle)}>{studioTitle}</button>
+                    <ExportChecks p={edition} lines={readyLines} jump={jump}/>
                     <p>
                       {readyLines.length} {t("traduções prontas ·")}{" "}
                       {readyLines.filter(warning).length}{" "}
@@ -2013,13 +2171,13 @@ function App() {
                             await download(
                               pluginName +
                                 "-" +
-                                languageFile(p.language) +
+                                languageFile(p.language) + (editionName ? "-"+languageFile(editionName) : "") +
                                 ".zip",
-                              mod(p, pluginName), p.id, pluginName,
+                              mod(edition, pluginName), p.id, pluginName,
                             )
                           ) {
                             show("");
-                            await snapshot(p.id,JSON.parse(translationJSON(p))).catch(()=>setError(t("ZIP salvo sem histórico local.")));
+                            await snapshot(p.id,JSON.parse(translationJSON(edition))).catch(()=>setError(t("ZIP salvo sem histórico local.")));
                             msg("Pacote exportado.");
                           }
                         })
@@ -2038,7 +2196,7 @@ function App() {
                           await download(
                             languageFile(p.language) + ".json",
                             new TextEncoder().encode(
-                              JSON.stringify(readyLines, null, 2),
+                              JSON.stringify(readyLines.map(({variants,comments,...line})=>line), null, 2),
                             ),
                           );
                         })
@@ -2067,7 +2225,7 @@ function App() {
                           setPreviewRelease(undefined);
                           setPublished("");
                           const last=await snapshot("release/"+p.id+"/"+releaseRepo);
-                          setLog(last?changesText(last,JSON.parse(translationJSON(p))):t("Primeiro registro local"));
+                          setLog(last?changesText(last,JSON.parse(translationJSON(edition))):t("Primeiro registro local"));
                           setPreviewRelease(
                             await invoke("release", { repo: releaseRepo }),
                           );
@@ -2096,13 +2254,13 @@ function App() {
                             task("Publicando pacote…", async () => {
                               const key="release/"+p.id+"/"+releaseRepo;
                               const previous=await snapshot(key);
-                              const table=JSON.parse(translationJSON(p));
+                              const table=JSON.parse(translationJSON(edition));
                               const url = await invoke<string>("release", {
                                 changes:previous?delta(previous,table).counts:null,
                                 repo: releaseRepo,
                                 expected: previewRelease,
                                 pluginName,
-                                project:p.id, body: encode(mod(p, pluginName)),
+                                project:p.id, body: encode(mod(edition, pluginName)),
                               });
                               localStorage["release." + p.id] = releaseRepo;
                               await Promise.all([snapshot(key,table),snapshot(p.id,table)]).catch(()=>setError(t("ZIP salvo sem histórico local.")));

@@ -1,0 +1,159 @@
+.assist,
+.studio {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.studioRow b,
+.studioMetrics b {
+  color: var(--accent);
+}
+.assist textarea {
+  min-height: 84px;
+  width: 100%;
+  margin: 6px 0;
+}
+.assist article,
+.studio article {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  white-space: pre-wrap;
+}
+.assist blockquote {
+  margin: 8px;
+  padding: 6px 12px;
+  border-left: 2px solid var(--accent);
+}
+.studioTabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.assist button,
+.studioTabs button {
+  font-size: 12px;
+  padding: 5px 9px;
+  min-height: 28px;
+  height: auto;
+}
+.studioMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(184px, 1fr));
+  gap: 7px;
+}
+.studioMetrics button {
+  justify-content: space-between;
+  text-align: left;
+  height: auto;
+  min-height: 48px;
+}
+.studioMetrics b {
+  font-size: 18px;
+}
+.studio button[aria-pressed="true"],
+.assist button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.box.studioBox {
+  width: min(960px, 94vw);
+}
+button.studioRow {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  white-space: pre-wrap;
+  justify-content: stretch;
+  overflow-wrap: anywhere;
+  width: 100%;
+  height: auto;
+  padding: 12px;
+}
+.assist {
+  margin-bottom: 14px;
+}
+.assist p {
+  margin: 6px 0 10px;
+}
+.assist article {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  background: var(--bg);
+}
+.assist article p {
+  color: var(--text);
+}
+.commentMeta,
+.variantControls,
+.variantControls label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.commentMeta small {
+  color: var(--dim);
+}
+.variantControls label {
+  font-size: 13px;
+  color: var(--dim);
+}
+.variantControls select {
+  max-width: 100%;
+  padding-block: 7px;
+}
+.assist .variantControls button {
+  min-height: 34px;
+}
+.assist .variantControls input {
+  flex: 1;
+  min-width: 110px;
+}
+.assist .variantControls .studioTabs {
+  flex: 1;
+}
+
+.resolvedBadge,
+.assist .resolvedIcon {
+  color: var(--accent);
+}
+.resolvedBadge {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 999px;
+  background: var(--tint);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.resolvedBadge svg,
+.assist .resolvedIcon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.3;
+}
+
+.basePreview {
+  margin: 10px 0 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 18vh;
+  overflow: auto;
+  user-select: text;
+}
+.basePreview h4 {
+  color: var(--accent);
+  margin: 0 0 5px;
+}

@@ -1,3 +1,4 @@
+import {ThemeSelect} from "./ThemeSelect";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Download, Upload, RotateCcw } from "lucide-react";
@@ -9,6 +10,9 @@ const names = Object.keys(clips) as (keyof typeof clips)[];
 const lookup = new Map(names.map(k=>[k.trim().toLowerCase(),k]));
 export function voiceKey(row?: Line) {
   if (!row?.key.startsWith("table/")) return;
+  if (row.key === "table/recordings/dahl-01") return "dahl_sb17_warning";
+  const radio = /^table\/recordings\/dahl-radio-0([1-7])$/.exec(row.key);
+  if (radio) return lookup.get("dahl_recording_" + radio[1]);
   return lookup.get(row.key.split("/").pop()!.trim().toLowerCase());
 }
 export function listVoices(id:string):Promise<string[]> {
@@ -84,9 +88,9 @@ export function Voices({p,row}:{p:Project;row?:Line}) {
       <input className="flex-1" type="search" disabled={busy} value={query} onChange={e=>search(e.target.value)} placeholder={t("Buscar fala, tradução ou clipe")}/>
       <button disabled={busy} aria-pressed={only} onClick={()=>filter(!only)}>{only?"✓ ":""}{t("Dubladas")} · {dubbed.length}/{names.length}</button>
     </div>
-    <select disabled={busy} aria-label={t("Dublagem")} value={current||""} onChange={e=>select(e.target.value as typeof key)}>
+    <ThemeSelect disabled={busy} aria-label={t("Dublagem")} value={current||""} onChange={e=>select(e.target.value as typeof key)}>
       {matches.map(k=><option key={k} value={k}>{dubbed.includes(k)?"✓ ":""}{k} · {clips[k][5]} s</option>)}
-    </select>
+    </ThemeSelect>
     {error && <small className="gold break-all">{error}</small>}
     {current ? <>
       {line ? <div className="source">

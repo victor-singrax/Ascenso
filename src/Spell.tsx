@@ -1,7 +1,8 @@
+import {ThemeSelect} from "./ThemeSelect";
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useLayoutEffect, useRef } from "react";
 import { languages, type Project } from "./model";
-import { words, protectedParts } from "./review";
+import { spellingWords, protectedParts, wordPattern } from "./review";
 import { t } from "./i18n";
 const langs = [
   "pt-BR",
@@ -43,7 +44,7 @@ export function useSpell(p: Project) {
           <i />
           {t("Ortografia")}
         </button>
-        <select
+        <ThemeSelect
           aria-label={t("Dicionário")}
           value={lang}
           onChange={(e) => set(key + ".lang", e.target.value)}
@@ -53,14 +54,14 @@ export function useSpell(p: Project) {
               {languages[k]}
             </option>
           ))}
-        </select>
+        </ThemeSelect>
       </div>
     ),
   };
 }
 export type SpellState = ReturnType<typeof useSpell>;
-export async function mistakes(spell: SpellState, text: string) {
-  const unique = [...new Set(words(text))].filter(
+export async function mistakes(spell: SpellState, tokens: string[]) {
+  const unique = [...new Set(tokens)].filter(
     (w) => w.length > 1 && !spell.ignore.includes(w),
   );
   const out: string[] = [];
@@ -74,11 +75,51 @@ export async function mistakes(spell: SpellState, text: string) {
     );
   return out;
 }
+function SpellMarks({text, bad}: {text:string; bad:string[]}) {
+  const layer = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const overlay = layer.current!;
+    const field = overlay.previousElementSibling as HTMLTextAreaElement;
+    const sync = () => {
+      overlay.style.width = field.clientWidth + "px";
+      overlay.style.height = field.clientHeight + "px";
+      overlay.scrollTop = field.scrollTop;
+      overlay.scrollLeft = field.scrollLeft;
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(field);
+    field.addEventListener("scroll", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      field.removeEventListener("scroll", sync);
+    };
+  }, [text, bad]);
+  const errors = new Set(bad);
+  return <div className="spellMarks" aria-hidden="true" ref={layer}>
+    {text.split(protectedParts).map((part, index) => {
+      if (index % 2) return part;
+      const pieces: React.ReactNode[] = [];
+      let cursor = 0;
+      for (const match of part.matchAll(wordPattern)) {
+        if (!errors.has(match[0])) continue;
+        pieces.push(part.slice(cursor, match.index), <span key={match.index}>{match[0]}</span>);
+        cursor = match.index + match[0].length;
+      }
+      return [...pieces, part.slice(cursor)];
+    })}{text.endsWith("\n") ? "\u200b" : ""}
+  </div>;
+}
+
 export function Spelling({
+  children,
+  source,
   spell,
   text,
   save,
 }: {
+  children: React.ReactElement;
+  source: string;
   spell: SpellState;
   text: string;
   save: (s: string) => void;
@@ -95,7 +136,7 @@ export function Spelling({
     if (!spell.enabled || !text) return;
     const timer = setTimeout(
       () =>
-        mistakes(spell, text)
+        mistakes(spell, spellingWords(source, text, spell.lang))
           .then((a) => {
             if (active) list(a);
           })
@@ -106,7 +147,7 @@ export function Spelling({
       active = false;
       clearTimeout(timer);
     };
-  }, [text, spell.lang, spell.enabled, spell.ignore.length]);
+  }, [source, text, spell.lang, spell.enabled, spell.ignore.length]);
   useEffect(() => {
     let active = true;
     set([]);
@@ -123,6 +164,11 @@ export function Spelling({
     };
   }, [word, spell.lang]);
   return (
+    <>
+    <div className="spellField">
+      {children}
+      {spell.enabled && bad.length > 0 && <SpellMarks text={text} bad={bad}/>}
+    </div>
     <div className="spellBox">
       {spell.controls}
       {err}
@@ -153,7 +199,7 @@ export function Spelling({
                       i % 2 || changed
                         ? part
                         : part.replace(
-                            /[\p{L}][\p{L}\p{M}]*(?:['’-][\p{L}\p{M}]+)*/gu,
+                            wordPattern,
                             (v) => {
                               if (!changed && v === word) {
                                 changed = true;
@@ -176,5 +222,6 @@ export function Spelling({
         </div>
       )}
     </div>
+    </>
   );
 }

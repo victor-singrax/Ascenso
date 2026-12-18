@@ -1,4 +1,8 @@
 {
+  "Variantes": "Variants",
+  "Preparar lançamento": "Release review",
+  "Só notas": "Notes only",
+  "Buscar nas notas…": "Search notes…",
   "Volume da prévia": "Preview volume",
   "Feche o jogo para aplicar a dublagem.": "Close the game to apply voice-over changes.",
   "Para entrar na equipe, abra o backup do GitHub.": "To join the team, open the GitHub backup.",
@@ -34,6 +38,9 @@
   "Nenhuma linha neste filtro.": "No lines match this filter.",
   "Favoritar": "Favorite",
   "Original": "Original",
+  "Copiar tradução principal": "Copy base translation",
+  "Usar tradução principal na variante": "Use base translation in variant",
+  "Substituir o texto da variante pela tradução principal?": "Replace the variant text with the base translation?",
   "Copiar original": "Copy original",
   "Copiar linha como log": "Copy line as log",
   "Pesquisar na wiki de White Knuckle": "Search the White Knuckle Wiki",

@@ -1,3 +1,4 @@
+import {ThemeSelect} from "./ThemeSelect";
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Download, Upload, RotateCcw } from "lucide-react";
@@ -47,9 +48,9 @@ export function Images({images = {}, save}:{images?:Pack; save:(pack:Pack)=>void
   return <>
     <p>{t("Importe um PNG com as dimensões originais. Feche o jogo e clique em Aplicar para testar. As imagens também entram no ZIP exportado.")}</p>
     <input type="search" placeholder={t("Pesquisar imagens")} value={query} onChange={e=>search(e.target.value)}/>
-    <select aria-label={t("Imagens do jogo")} value={key || ""} onChange={e=>select(e.target.value)}>
+    <ThemeSelect aria-label={t("Imagens do jogo")} value={key || ""} onChange={e=>select(e.target.value)}>
       {matches.map(x=><option value={x.key} key={x.key}>{images[x.key]?"✓ ":""}{x.name}</option>)}
-    </select>
+    </ThemeSelect>
     {!entry ? <small>{t("Nenhuma imagem encontrada.")}</small> : <>
       <small className="break-all">{entry.width} × {entry.height} px · {key}</small>
       <div className="grid grid-cols-2 gap-3">

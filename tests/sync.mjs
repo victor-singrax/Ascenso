@@ -101,3 +101,35 @@ test("PNG overrides merge by asset and support removal", () => {
   assert.deepEqual(result.project.images,{B:"xyz"});
   assert.equal(result.changed,true);
 });
+
+test("empty variants survive simultaneous project edits", () => {
+  const base = project();
+  const local = { ...base, variantNames: ["Feminino"] };
+  const remote = { ...base, variantNames: ["Formal"] };
+  const result = reconcile(base, local, remote);
+  assert.deepEqual(result.project.variantNames, ["Formal", "Feminino"]);
+  assert.equal(result.changed, true);
+  assert.equal(reconcile(base, local, result.project).changed, false);
+});
+
+test("variant deletion and same-size rename propagate in either direction", () => {
+  const base = {...project(), variantNames: ["Old"]};
+  for (const variantNames of [[], ["New"]]) {
+    const edited = {...base, variantNames};
+    const push = reconcile(base, edited, base);
+    assert.equal(push.changed, true);
+    assert.deepEqual(push.project.variantNames, variantNames);
+    const pull = reconcile(base, base, edited);
+    assert.equal(pull.changed, false);
+    assert.deepEqual(pull.project.variantNames, variantNames);
+  }
+});
+
+test("a new override from a teammate survives concurrent removal of an empty variant", () => {
+  const base = {...project(), variantNames: ["Formal"]};
+  const variants = {Formal: {text: "Jogue", base: "Jogar", author: "A"}};
+  const remote = {...project({variants}), variantNames: ["Formal"]};
+  const result = reconcile(base, {...base, variantNames: []}, remote);
+  assert.deepEqual(result.project.variantNames, ["Formal"]);
+  assert.deepEqual(result.project.lines[0].variants, variants);
+});

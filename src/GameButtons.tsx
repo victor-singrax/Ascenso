@@ -7,11 +7,13 @@ import { t, status } from "./i18n";
 let writes = Promise.resolve("");
 export function GameButtons({
   p,
+  variantPicker,
   info,
   notify,
   fail,
 }: {
   p: Project;
+  variantPicker: React.ReactNode;
   info: () => void;
   notify: (s: string) => void;
   fail: (s: string) => void;
@@ -149,6 +151,7 @@ export function GameButtons({
         <i />
         Live
       </button>
+      {variantPicker}
       <button
         className={running ? "gameStop" : "gamePlay"}
         title={label}

@@ -26,8 +26,12 @@ const fields = [
   "old",
   "removed",
 ] as const;
+function sameExtras(a:Line,b:Line) {
+  return a.context===b.context && JSON.stringify(a.comments||{})===JSON.stringify(b.comments||{}) &&
+    JSON.stringify(a.variants||{})===JSON.stringify(b.variants||{});
+}
 function same(a?: Line, b?: Line) {
-  return a === b || (!!a && !!b && a.author === b.author && fields.every((k) => a[k] === b[k]));
+  return a === b || (!!a && !!b && sameExtras(a,b) && a.author === b.author && fields.every((k) => a[k] === b[k]));
 }
 export function reconcile(
   base: Project | undefined,
@@ -67,7 +71,7 @@ export function reconcile(
       z = g.get(key);
     if (y && z && y.target === z.target && y.author !== z.author) {
       // Identical concurrent wording converges on the already published attribution.
-      if (fields.every(k => y[k] === z[k])) { lines.push(z); continue; }
+      if (sameExtras(y,z) && fields.every(k => y[k] === z[k])) { lines.push(z); continue; }
     }
     if (same(y, z) || (base && same(x, z))) {
       if (y) lines.push(y);
@@ -83,6 +87,19 @@ export function reconcile(
       continue;
     }
     const row = { ...y };
+    if (!row.context && z.context) row.context = z.context;
+    // Merge independent replies and variants by ID, including deletions.
+    for (const field of ["comments","variants"] as const) {
+      const ids = new Set([...Object.keys(y[field]||{}),...Object.keys(z[field]||{})]);
+      if(!ids.size) continue;
+      const entries = [];
+      for (const id of ids) {
+        const read = (line?:Line) => JSON.stringify(line?.[field]?.[id]);
+        const value = choose(y.source+" · "+field+" · "+id,read(x),read(y),read(z));
+        if(value !== undefined) entries.push([id,JSON.parse(value)]);
+      }
+      Object.assign(row,{[field]:Object.fromEntries(entries)});
+    }
     for (const k of fields) {
       const who = k === "target" ? " · " + (y.author || "Local") + " ↔ " + (z.author || "GitHub") : "";
       const value = choose(y.source + " · " + labels[k] + who, x?.[k], y[k], z[k]);
@@ -103,6 +120,19 @@ export function reconcile(
     lines.push(row);
   }
   const project = { ...local, lines };
+  // A name removed since the common snapshot stays removed unless an edit survives.
+  if (base?.baseName || local.baseName || github.baseName)
+    project.baseName = choose("Tradução principal", base?.baseName, local.baseName, github.baseName);
+  const remoteNames = new Set(github.variantNames || []);
+  const localNames = new Set(local.variantNames || []);
+  const variantNames = new Set([...remoteNames, ...localNames]);
+  for (const name of base?.variantNames || []) {
+    if (!remoteNames.has(name) || !localNames.has(name)) variantNames.delete(name);
+  }
+  for (const line of lines)
+    for (const name of Object.keys(line.variants || {})) variantNames.add(name);
+  if (variantNames.size || local.variantNames || github.variantNames)
+    project.variantNames = [...variantNames];
   for (const k of ["name", "language", "glossary"] as const)
     project[k] = choose(labels[k], base?.[k], local[k], github[k])!;
   if (local.images || github.images || base?.images) {
@@ -138,9 +168,11 @@ export function reconcile(
     }
   }
   const changed =
+    variantNames.size !== remoteNames.size || [...variantNames].some(name => !remoteNames.has(name)) ||
     JSON.stringify(project.images || {}) !== JSON.stringify(github.images || {}) ||
     JSON.stringify(project.fonts || {}) !==
       JSON.stringify(github.fonts || {}) ||
+    project.baseName !== github.baseName ||
     project.name !== github.name ||
     project.language !== github.language ||
     project.glossary !== github.glossary ||

@@ -237,7 +237,7 @@ h2 {
   padding-left: 36px;
   width: clamp(175px, 21vw, 320px);
 }
-article,
+main > article,
 .empty {
   flex: 1;
   min-height: 0;
@@ -337,11 +337,34 @@ textarea {
   resize: vertical;
   line-height: 1.5;
 }
-textarea.target {
+textarea.target, .spellMarks {
   font-size: 16px;
   border-color: var(--accent);
-  margin: 10px 0;
+  margin: 0;
 }
+.spellField { position: relative; margin: 10px 0; min-width: 0; }
+.spellMarks {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  line-height: 1.5;
+  padding: 10px 13px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+.spellMarks span {
+  text-decoration: underline wavy #ff505d;
+  text-decoration-thickness: 1.3px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+.focusColumns .spellField { display: flex; flex: 1; min-height: 0; margin: 0; }
+.focusColumns .spellMarks { padding: 20px; font: 17px/1.65 system-ui; overflow-wrap: anywhere; }
+
 .editor > h4 {
   margin: 21px 0 9px;
 }
@@ -394,7 +417,7 @@ p {
   .tools {
     padding-inline: 14px;
   }
-  article {
+  main > article {
     margin-inline: 14px;
   }
   .editor {
@@ -879,3 +902,40 @@ summary{cursor:pointer;font-weight:600}
 .teamRow .track{display:block;height:4px;margin:6px 0 0;background:var(--line)}
 .teamRow .track span{display:block;background:var(--accent);height:100%}
 .teamRow svg{color:var(--accent)}
+
+select {
+ appearance:none;
+ -webkit-appearance:none;
+ color:var(--text);
+ background-color:var(--input);
+ background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+ background-position:right 16px center,right 11px center;
+ background-size:5px 5px;
+ background-repeat:no-repeat;
+ padding-right:34px;
+ cursor:pointer;
+ text-overflow:ellipsis;
+}
+select:hover,select[aria-expanded=true]{border-color:var(--accent)}
+select option {color:var(--text);background:var(--panel)}
+.themeMenu {
+ position:fixed;z-index:10000;padding:4px;overflow:auto;overscroll-behavior:contain;
+ width:max-content;max-width:calc(100vw - 12px);
+ color:var(--text);background:var(--panel);border:1px solid var(--line);
+ border-radius:10px;box-shadow:0 8px 24px #0004;font-size:13px;
+}
+.themeMenu [role=option]{padding:7px 26px 7px 10px;border-radius:6px;cursor:pointer;position:relative;overflow-wrap:anywhere}
+.themeMenu .focusedOption{background:var(--hover)}
+.themeMenu [aria-selected=true]{background:var(--tint);color:var(--accent);font-weight:600}
+.themeMenu [aria-selected=true]::after{content:"✓";position:absolute;right:9px}
+
+.gameButtons select {
+  height: 40px;
+  max-width: clamp(105px, 9vw, 165px);
+  padding: 0 30px 0 10px;
+  font-size: 13px;
+}
+.gameButtons select:has(option:checked:not([value=""])) {
+  color: var(--accent);
+  background-color: var(--tint);
+}

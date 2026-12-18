@@ -26,11 +26,30 @@ Live works with text edits. Changing fonts, images or voice recordings requires 
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
+## What’s new in 0.10.0
+
+### Translation variants and Live editing
+
+Use **+ New variant** next to **Live** to try a different version while White Knuckle is running. Each line follows the base translation until you edit it. Restore the base text to resume following future changes. The selector controls the editor, Live, Apply and export.
+
+Open **Tools → Variants** to compare two versions side by side. Click a difference to edit the version on the right. You can rename the base or choose its replacement. Deletion requires a five-second confirmation, and the last version is protected.
+
+### Review and collaboration
+
+- **Release review** lists formatting issues, extra spaces, possible clipping and open comments. Export an HTML report or jump to a line. Switching variants refreshes the export checks without duplicating messages.
+- Discuss individual lines with replies and resolved threads. Update Ascenso on all team devices before syncing variants or comments.
+- Search with case sensitivity, regular expressions or the notes-only filter. Review changes before applying a new game scan.
+- Spelling now underlines mistakes in both editor views. With a non-English dictionary, words from the original line are skipped so you can translate in stages.
+
+### White Knuckle audio
+
+The voice library now has 604 clips. Eight Dahl recordings link directly to their dialogue, and the audio reader supports the updated game file positions. In-game voice replacement remains experimental.
+
 ## What’s new in 0.9.4
 
 ### Voice-over for White Knuckle
 
-Open **Tools → Voice-over** or click the microphone on a linked translation. Search 595 clips by name or dialogue, listen to the original and download it as WAV. Import a 16-bit PCM WAV and compare both recordings using the shared preview volume slider.
+Open **Tools → Voice-over** or click the microphone on a linked translation. Search 604 clips by name or dialogue, listen to the original and download it as WAV. Import a 16-bit PCM WAV and compare both recordings using the shared preview volume slider.
 
 **Keep a separate copy of your recordings.** They stay on this computer and are excluded from project backups and automatic GitHub sync. Both **Apply** and **Export mod** include every imported recording for the project, even when its subtitle is marked for review.
 
@@ -54,7 +73,7 @@ Voice replacement is experimental. Original playback requires matching game file
 - **[Live diagnostics](#testing-translations-in-white-knuckle)** catches text the test plugin couldn’t replace. Jump to its entry or add it to your catalog while the game is open.
 - **[Editor and export checks](#editor-shortcuts-and-checks)** bring back your last session, highlight glossary terms and flag potential problems before you share a ZIP.
 
-## Upgrading to 0.9.4
+## Upgrading to 0.10.0
 
 Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to install the updated test plugin. Click **Sync now** to generate the localized progress report in a linked repository.
 

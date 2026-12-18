@@ -19,7 +19,9 @@ internal static class Voices {
         root=Path.Combine(directory,"Voices");
         // Substitute at the point of playback, leaving the game's clip references and subtitle IDs intact.
         foreach(var target in new[]{"AnnouncementSource:PlayAnnouncement","AnnouncementSource:ForceAnnouncement",
-            "AudioManager:PlaySound","AudioManager:PlayUISound","App_DocumentReader:Start"}) {
+            "AudioManager:PlaySound","AudioManager:PlayUISound","App_DocumentReader:Start",
+            "ENV_Radio:Play","ENV_Radio:SetStation","ItemExecutionModule_Radio:Execute",
+            "DEN_EngravedDoor:Update"}) {
             var parts=target.Split(':');
             var type=AccessTools.TypeByName(parts[0]);
             if(type==null) continue;

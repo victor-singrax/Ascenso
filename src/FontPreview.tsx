@@ -1,3 +1,4 @@
+import {ThemeSelect} from "./ThemeSelect";
 import { findUsage, type Use, type SourceFont } from "./fontUsage";
 import { type Project } from "./model";
 import { useMemo, useEffect, useRef, useState } from "react";
@@ -84,7 +85,7 @@ export function FontPreview(props: Props) {
     <>
       {scoped && (
         <>
-          <select
+          <ThemeSelect
             aria-label={t("Fonte da entrada")}
             value={index}
             onChange={(e) => choose(+e.target.value)}
@@ -96,7 +97,7 @@ export function FontPreview(props: Props) {
                 {v.live ? t("No jogo") : t("Arquivos do jogo")}
               </option>
             ))}
-          </select>
+          </ThemeSelect>
           <div className="fix">
             {refresh}
             <small>
@@ -298,7 +299,7 @@ function Preview({ text, project, setFonts, usage }: Props & { usage?: Use }) {
   return (
     <>
       {!usage && (
-        <select
+        <ThemeSelect
           disabled={busy}
           aria-label={t("Fonte")}
           value={font.name}
@@ -316,7 +317,7 @@ function Preview({ text, project, setFonts, usage }: Props & { usage?: Use }) {
               {project.fonts?.[f.name] ? " ✓" : ""}
             </option>
           ))}
-        </select>
+        </ThemeSelect>
       )}
       <div className="fix">
         <button disabled={busy} onClick={() => transfer(false)}>
