@@ -338,6 +338,11 @@ async fn cloud(
 mod progress;
 fn main() {
     tauri::Builder::default()
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                let _ = game::end_preview();
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             load,
             save,

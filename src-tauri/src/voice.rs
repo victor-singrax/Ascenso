@@ -77,10 +77,12 @@ pub async fn voice(
     match action.as_str() {
         "original" => {
             let root = game::root(&app, false)?.join("White Knuckle_Data");
+            let cache = app.path().app_cache_dir().map_err(err)?;
             tauri::async_runtime::spawn_blocking(move || {
                 let out = tool("uv")?
                     .args([
                         "run",
+                        "--quiet",
                         "--no-project",
                         "--python",
                         "3.12",
@@ -93,6 +95,8 @@ pub async fn voice(
                     ])
                     .arg(root)
                     .arg(spec.to_string())
+                    .arg(key)
+                    .arg(cache)
                     .output()
                     .map_err(err)?;
                 if !out.status.success() {

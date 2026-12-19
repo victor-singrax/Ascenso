@@ -26,6 +26,13 @@ Live works with text edits. Changing fonts, images or voice recordings requires 
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
+## What’s new in 0.10.3
+
+- **Live testing** now includes an F8 toolkit with audio playback, subtitle filters, readable paper notes, perk previews and player controls. Compare original and translated text with F9 while using the translation plugin.
+- **Subtitle timing** follows the original duration of each corresponding segment, including pauses encoded by the game. This helps longer or shorter translations follow the same rhythm as the English subtitles.
+- **In-game coverage** improves for QuietOS documents, paper notes, perk and trinket tooltips, animated results, and the Engraved Door. Export a new ZIP to share these translation fixes with players.
+- **Catalog maintenance** adds an unarchive action and keeps review-marked translations in playable mods. Unconfirmed entries stay out of progress totals and CSV exports.
+
 ## What’s new in 0.10.2
 
 **Tools → Game images** now scans White Knuckle’s local textures and loose images. You can translate writing on walls, signs and posters alongside menu graphics and cosmetic cards.
@@ -111,7 +118,7 @@ If you already have another game’s text in JSON or JSONL, you can use Ascenso 
 
 1. Open **Texts** and choose **Add JSON or JSONL capture**. Ascenso looks for text in the file, including inside nested objects and arrays.
 2. Translate and review the entries. Identical strings may share an entry, even when they appear under different keys.
-3. Choose **Export mod → Export JSON list** to save the translated entries. Lines marked for review are excluded.
+3. Choose **Export mod → Export JSON list** to save the translated entries. Lines marked for review are included.
 
 Keep the original file. The export is a list of translations and does not preserve the original JSON structure. You’ll need to map the translations back to the format your game expects. Game scanning, **Apply**, **Live** and the playable BepInEx package are specific to White Knuckle.
 
@@ -185,7 +192,7 @@ Older UI examples are converted when opened. Rescan the game for additional coun
 
 Back up your project, then rescan from **Texts**. Changed entries with stable keys retain their translations and are flagged for review. Missing entries are archived. Some UI keys use the source text, so a rewrite can appear as a new line and an archived line.
 
-Category filters help you start with menus, focus on dialogue, or find unfinished work. Progress counts translated lines, including those awaiting review. Export excludes archived entries and translations marked for review.
+Category filters help you start with menus, focus on dialogue, or find unfinished work. Progress counts translated lines, including those awaiting review. Archived entries stay out of exports. **Review later** is a reminder. Apply, Live and exports include translations awaiting review.
 
 The scanner was tested against Steam build 27293089. It filters known debug and console text, but some unused strings may remain. Images, dynamically constructed text and changed game layouts can limit coverage.
 
@@ -248,6 +255,25 @@ Ascenso restores the last category, search, filter, page, selection and list pos
 Open **Export mod** to check tags, placeholders, conflicting entries, font coverage and potential clipping. Font and width estimates depend on available game assets. In-game measurements cover visited screens. The editor compares installed translations with the last ZIP saved on this device and tracks additions, edits and removals between successful GitHub publications from this device. The first export or release establishes its own baseline.
 
 ## Testing translations in White Knuckle
+
+### Testing Toolkit in the development plugin
+
+Press **F8** in White Knuckle to open or close the toolkit. Use a separate solo test run. The panel does not pause the game. Exported mods omit the entire toolkit.
+
+Open a computer's perk shop before buying anything. Press **F6** to preview the loaded perk catalog on the computer itself. Hover over the first card and use **Page Down** or **Page Up** to move one perk at a time in ID order. To jump to a specific perk, open **F8 → Perks** and search by title or ID. The preview blocks purchases. **F7** or the terminal's reroll button shuffles preview cards without spending roaches. **F6** restores the original offers.
+
+- **Items, Levels, Player** use the game's console. Enabling cheats can affect your stats and achievements. Spawn items by prefab name, click a level twice to load it, or toggle flight, noclip, invincibility, unlimited stamina and climbing anywhere. Loading levels changes the current run.
+- **Player → Pause Mass rise** pauses automatic ascent for the current player. Contact can still kill you and scripted movements may still occur. Player toggles show **ON**, **OFF** or **N/A** when unavailable.
+- **Menus** opens initialized menu screens in the current scene. **Text** lists possible untranslated labels. Click a result to copy its raw text.
+- **F9** toggles original English and translated text locally. The next Live reload uses the editor's language selection.
+
+- **Audio** identifies clips with subtitles, timed recordings or document transcripts. Use **Subtitles only** to focus on captions. Playing a clip keeps F8 open. Dahl's recordings use the subtitle display, and linked Cynthia transcripts open in the panel.
+- **Notes** creates readable paper items from the project's note entries. Use **Apply** to read your translation in the game.
+- **Perks → Give perk to player** grants the selected perk. **Player → Free perks** temporarily waives perk purchase costs. These actions require cheats in a solo test run. The preview reroll samples the loaded perk catalog, including perks the shop may never offer.
+
+With the game closed, open **Test mode** in Ascenso to **Unapply and play without Ascenso** or **Play with F8 only**. The F8-only mode uses the original game text. Click **Apply** with the game closed to restore translation testing. Steam loads whichever plugins are enabled in the game folder.
+
+
 
 **Live diagnostics** lists visible text that the test plugin could not replace. Click a match to edit it or add an unknown string to the catalog. Names, dynamic values and intentional English text may appear. The test plugin records up to 2,500 distinct patterns locally in `diagnostics.jsonl`, cleared when the game starts. Review any captured names before adding them to shared projects. The editor reads this log only while the panel is open.
 

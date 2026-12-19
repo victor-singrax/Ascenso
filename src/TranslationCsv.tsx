@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { unconfirmed } from "./catalog";
 import { download, group, type Line, type Project } from "./model";
 import { compareCodes } from "./format";
 import { tr } from "./Studio";
@@ -15,9 +16,10 @@ export function TranslationCsv({ project, category, update }: {
   const [message, setMessage] = useState("");
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const eligible = useMemo(() => project.lines.filter(line => !unconfirmed(line)), [project.lines]);
   const lines = currentOnly && category
-    ? project.lines.filter(line => group(line) === category)
-    : project.lines;
+    ? eligible.filter(line => group(line) === category)
+    : eligible;
   const preview = useMemo(() => {
     if (!rows) return;
     const [header = [], ...data] = rows;
@@ -26,7 +28,7 @@ export function TranslationCsv({ project, category, update }: {
     const source = normalized.indexOf("original");
     const target = normalized.findIndex(value => value === "tradução principal" || value === "base translation");
     if (path < 0 || source < 0 || target < 0) return { error: true } as const;
-    const byPath = new Map(project.lines.map(line => [line.key, line]));
+    const byPath = new Map(eligible.map(line => [line.key, line]));
     const counts = new Map<string, number>();
     for (const record of data) {
       const key = record[path];
@@ -52,7 +54,7 @@ export function TranslationCsv({ project, category, update }: {
       if (compareCodes(line.source, text).invalid) warnings++;
     }
     return { error: false, changes, skipped, conflicts, warnings } as const;
-  }, [rows, project.lines, overwrite]);
+  }, [rows, eligible, overwrite]);
 
   async function exportFile() {
     setSaving(true);
@@ -84,7 +86,7 @@ export function TranslationCsv({ project, category, update }: {
       {tr("Só a categoria atual", "Current category only")}{category && " · " + category}
     </label>
     <p>{lines.length} {tr("entradas, incluindo as sem tradução", "entries, including untranslated lines")}</p>
-    <div><button disabled={saving} onClick={exportFile}>{tr("Exportar CSV", "Export CSV")}</button></div>
+    <div><button disabled={saving || !lines.length} onClick={exportFile}>{tr("Exportar CSV", "Export CSV")}</button></div>
     <h3>{tr("Importar", "Import")}</h3>
     <p>{tr("Edite a coluna Tradução principal. Células vazias preservam o texto já salvo.", "Edit the Base translation column. Blank cells keep the saved text.")}</p>
     <input aria-label={tr("Importar CSV", "Import CSV")} type="file" accept=".csv,text/csv" disabled={reading} onChange={async e => {

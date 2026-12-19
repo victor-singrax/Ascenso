@@ -3,7 +3,7 @@ import english from "./en.json";
 import { counters, invalidCounter, convert } from "./counters";
 import { compareCodes } from "./format";
 import { t } from "./i18n";
-import { origin, playerLine } from "./catalog";
+import { origin, playerLine, unconfirmed } from "./catalog";
 import { invoke } from "@tauri-apps/api/core";
 import { gzipSync, gunzipSync, strToU8, strFromU8, zipSync } from "fflate";
 import dll from "../Ascenso.dll?inline";
@@ -22,6 +22,7 @@ export type Line = {
   review?: boolean;
   old?: string;
   removed?: boolean;
+  keepActive?: boolean;
   category?: string;
 };
 export type Remote = {
@@ -174,12 +175,12 @@ export async function download(name: string, bytes: Uint8Array, project?:string,
 export function translationJSON(p: Project) {
   const map = new Map<string, string>();
   for (const l of p.lines.filter(
-    (l) => playerLine(l) && has(l) && !l.review && !l.removed,
+    (l) => (playerLine(l) || unconfirmed(l)) && has(l) && !l.removed,
   )) {
     if (invalidCounter(l))
       throw Error(
         t(
-          "Corrija as variáveis antes de exportar ou marque a linha para revisão.",
+          "Corrija as variáveis antes de exportar.",
         ) +
           " " +
           l.source,
@@ -223,7 +224,7 @@ export function merge(p: Project, incoming: Line[], rescan: boolean) {
     removed = 0;
   for (const item of incoming) {
     if (
-      !playerLine(item) ||
+      (!playerLine(item) && !unconfirmed(item)) ||
       !item.source.trim() ||
       (!rescan && known.has(item.source))
     )
@@ -247,8 +248,9 @@ export function merge(p: Project, incoming: Line[], rescan: boolean) {
   if (rescan)
     for (const [key, line] of items) {
       if (
-        playerLine(line) &&
+        (playerLine(line) || unconfirmed(line)) &&
         /^(table|doc|ui)\//.test(key) &&
+        !line.keepActive &&
         !keys.has(key) &&
         !line.removed
       ) {

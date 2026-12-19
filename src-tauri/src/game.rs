@@ -129,6 +129,40 @@ pub(super) fn put(path: &Path, data: &[u8]) -> Result<()> {
     Ok(())
 }
 const DEV: &str = "DEV_DO_NOT_SHIP_";
+const TOOLKIT: &str = "DEV_DO_NOT_SHIP_AscensoToolkit";
+
+fn set_local_mode(root: &Path, mode: &str) -> Result<()> {
+    let plugins = root.join("BepInEx/plugins");
+    if !root.join("BepInEx/core/BepInEx.dll").is_file() {
+        return Err("Instale o BepInEx 5 na pasta do jogo.".into());
+    }
+    fs::create_dir_all(&plugins).map_err(err)?;
+    for entry in fs::read_dir(&plugins).map_err(err)? {
+        let entry = entry.map_err(err)?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with(DEV) || !entry.file_type().map_err(err)?.is_dir() { continue; }
+        let bin = entry.path().join(format!("{name}.dll"));
+        let disabled = bin.with_extension("disabled");
+        let enable = mode == "translation" && name != TOOLKIT || mode == "toolkit" && name == TOOLKIT;
+        let (from, to) = if enable { (disabled, bin) } else { (bin, disabled) };
+        if fs::symlink_metadata(&from).is_ok_and(|metadata| metadata.is_file()) {
+            if fs::symlink_metadata(&to).is_ok() { return Err("A pasta do plugin já está em uso.".into()); }
+            let data = fs::read(&from).map_err(err)?;
+            if data.windows(20).any(|key| key == b"ascenso.whiteknuckle") {
+                fs::rename(from, to).map_err(err)?;
+            }
+        }
+    }
+    if mode == "toolkit" {
+        let dir = plugins.join(TOOLKIT);
+        if dir.is_symlink() { return Err("A pasta do plugin já está em uso.".into()); }
+        fs::create_dir_all(&dir).map_err(err)?;
+        put(&dir.join("ascenso.toolkit"), b"1")?;
+        put(&dir.join(format!("{TOOLKIT}.dll")), &plugin(TOOLKIT)?)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 fn install(root: &Path, name: &str, body: &str, active: bool) -> Result<String> {
     install_fonts(root, name, body, active, "{}")
@@ -233,6 +267,40 @@ fn install_pack(root: &Path, name: &str, body: &str, active: bool, fonts: &str, 
     put(&json, body.as_bytes())?;
     Ok(selected)
 }
+static PREVIEW: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+
+fn preview_marker(path: &Path, enabled: bool) -> Result<()> {
+    if enabled {
+        put(path, b"original")
+    } else {
+        match fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(err(e)),
+        }
+    }
+}
+
+pub(super) fn end_preview() -> Result<()> {
+    let mut marker = PREVIEW.lock().unwrap();
+    if let Some(path) = marker.as_ref() {
+        preview_marker(path, false)?;
+        *marker = None;
+    }
+    Ok(())
+}
+
+fn write_audio_links(dir: &Path, links: Option<&str>) -> Result<()> {
+    if let Some(body) = links {
+        let _: std::collections::HashMap<String, String> = serde_json::from_str(body).map_err(err)?;
+        let path = dir.join("audio-links.json");
+        if fs::read_to_string(&path).ok().as_deref() != Some(body) {
+            put(&path, body.as_bytes())?;
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn game(
     app: tauri::AppHandle,
@@ -242,19 +310,55 @@ pub async fn game(
     fonts: Option<String>,
     images: Option<String>,
     project: Option<String>,
+    original: Option<bool>,
+    audio_links: Option<String>,
 ) -> Result<String> {
+    if action == "endPreview" { end_preview()?; return Ok(String::new()); }
     let active = running();
     match action.as_str() {
         "status" => Ok(if active { "running" } else { "closed" }.into()),
         "folder" => Ok(root(&app, true)?.display().to_string()),
-        "apply" => {let selected = install_pack(
-            &root(&app, false)?,
+        "apply" => {
+            let game_root = root(&app, false)?;
+            if !active {
+                set_local_mode(&game_root, "translation")?;
+            } else if game_root.join("BepInEx/plugins").join(TOOLKIT)
+                .join(format!("{TOOLKIT}.dll")).is_file() {
+                return Err("Feche o jogo para trocar do painel F8 para o mod de tradução.".into());
+            }
+            let selected = install_pack(
+            &game_root,
             name.as_deref().ok_or("Plugin")?,
             body.as_deref().ok_or("JSON")?,
             active,
             fonts.as_deref().unwrap_or("{}"),
             images.as_deref().unwrap_or("{}"),
-        )?; if let Some(id)=project {voice::apply(&app,&id,&root(&app,false)?.join("BepInEx/plugins").join(&selected),active)?;} Ok(selected)},
+        )?;
+            let dir = game_root.join("BepInEx/plugins").join(&selected);
+            write_audio_links(&dir, audio_links.as_deref())?;
+            if let Some(id) = project { voice::apply(&app, &id, &dir, active)?; }
+            let path = dir.join("ascenso.original");
+            let mut marker = PREVIEW.lock().unwrap();
+            if let Some(old) = marker.as_ref().filter(|old| **old != path) {
+                preview_marker(old, false)?;
+            }
+            if original.unwrap_or(false) {
+                if !path.is_file() { preview_marker(&path, true)?; }
+                *marker = Some(path);
+            } else {
+                preview_marker(&path, false)?;
+                *marker = None;
+            }
+            Ok(selected)
+        },
+        "toolkit" | "vanilla" if !active => {
+            let game_root = root(&app, false)?;
+            set_local_mode(&game_root, &action)?;
+            if action == "toolkit" {
+                write_audio_links(&game_root.join("BepInEx/plugins").join(TOOLKIT), audio_links.as_deref())?;
+            }
+            Ok(String::new())
+        }
         "play" if !active => {
             #[cfg(windows)]
             let mut cmd = Command::new("explorer.exe");
@@ -284,6 +388,39 @@ pub async fn game(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn local_modes_keep_project_files() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let core = root.join("BepInEx/core");
+        fs::create_dir_all(&core).unwrap();
+        fs::write(core.join("BepInEx.dll"), []).unwrap();
+        let project = install(root, "Local", "{}", false).unwrap();
+        let plugins = root.join("BepInEx/plugins");
+        let dir = plugins.join(&project);
+        let dll = dir.join(format!("{project}.dll"));
+        let toolkit = plugins.join(TOOLKIT).join(format!("{TOOLKIT}.dll"));
+        set_local_mode(root, "toolkit").unwrap();
+        assert!(toolkit.is_file());
+        assert!(!dll.exists());
+        set_local_mode(root, "vanilla").unwrap();
+        assert!(!toolkit.exists());
+        assert!(dir.join("translations.json").is_file());
+        set_local_mode(root, "translation").unwrap();
+        assert!(dll.is_file());
+        assert!(!toolkit.exists());
+    }
+
+    #[test]
+    fn live_original_preview() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("ascenso.original");
+        preview_marker(&path, true).unwrap();
+        assert!(path.is_file());
+        preview_marker(&path, false).unwrap();
+        preview_marker(&path, false).unwrap();
+        assert!(!path.exists());
+    }
     #[test]
     fn project_images() {
         let tmp = tempfile::tempdir().unwrap();

@@ -42,7 +42,7 @@ internal static class Voices {
             yield return ins;
         }
     }
-    static void Assign(AudioSource source,AudioClip original) {
+    internal static void Assign(AudioSource source,AudioClip original) {
         source.clip=Resolve(original);
     }
     static AudioClip Resolve(AudioClip original) {

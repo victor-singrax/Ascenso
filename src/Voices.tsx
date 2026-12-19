@@ -8,12 +8,41 @@ import clips from "../src-tauri/voices.json";
 
 const names = Object.keys(clips) as (keyof typeof clips)[];
 const lookup = new Map(names.map(k=>[k.trim().toLowerCase(),k]));
+type Clip = keyof typeof clips;
+const aliases = new Map<string, Clip>([
+  ["ANN_TutorialStart", "ANN_TutorialStart_Filter"],
+  ["ANN_TutorialFinish", "ANN_TutorialFinish_Filter"],
+  ["ANN_Event_PressureFlowReverse", "ANN_Event_PressureFlowReverse_Take02"],
+  ["ANN_T1_Generic_Reminder_AnswerQuestions", "ANN_T1_Generic_Reminder_Help"],
+  ["announcement_abyss_events_processed", "ANN_Event_HatchFailure"],
+  ["JAK_L1_nienoclimb", "JAK_L1_nicenoclimb"],
+  ["JAK_L1_nostructuresound", "JAK_L1_notstructuresound"],
+]);
+
+// Delta has empty localization entries. Offer the corresponding Pier clip
+// for comparison without sharing the WAV replacement between the two.
+const related = new Map<Clip, Clip>();
+for (const clip of names) {
+  if (!clip.startsWith("ANN_M3_Delta_")) continue;
+  const pier = lookup.get(clip.replace("_Delta_", "_HauntedPier_").toLowerCase());
+  if (pier) {
+    related.set(clip, pier);
+    related.set(pier, clip);
+  }
+}
+
 export function voiceKey(row?: Line) {
+  if (row?.key.startsWith("doc/")) {
+    const path = /^\s*AudioClip:([^<\r\n]+)/i.exec(row.source)?.[1];
+    return path ? lookup.get(path.split("/").pop()!.trim().toLowerCase()) : undefined;
+  }
   if (!row?.key.startsWith("table/")) return;
   if (row.key === "table/recordings/dahl-01") return "dahl_sb17_warning";
   const radio = /^table\/recordings\/dahl-radio-0([1-7])$/.exec(row.key);
   if (radio) return lookup.get("dahl_recording_" + radio[1]);
-  return lookup.get(row.key.split("/").pop()!.trim().toLowerCase());
+  const id = row.key.split("/").pop()!.trim();
+  return lookup.get(id.toLowerCase()) ??
+    (row.key.startsWith("table/announcements-main/") ? aliases.get(id) : undefined);
 }
 export function listVoices(id:string):Promise<string[]> {
   return invoke<string>("voice",{id,action:"list",key:""}).then(s=>JSON.parse(s));
@@ -52,16 +81,31 @@ export function Voices({p,row}:{p:Project;row?:Line}) {
   const [error,fail]=useState("");
   const [original,setOriginal]=useState("");
   const [dub,setDub]=useState("");
-  const lines=useMemo(()=>new Map(p.lines.flatMap(l=>{
-    const k=voiceKey(l);
-    return k && !l.removed ? [[k,l] as const] : [];
-  })),[p.lines]);
+  const lines=useMemo(()=>{
+    const index=new Map<Clip,Line[]>();
+    for (const l of p.lines) {
+      const k=voiceKey(l);
+      if (!k || l.removed) continue;
+      const group=index.get(k) || [];
+      if (l.key.endsWith("/"+k)) group.unshift(l);
+      else group.push(l);
+      index.set(k,group);
+    }
+    return index;
+  },[p.lines]);
+  const queryText=query.trim().toLowerCase();
   const matches=names.filter(k=>{
-    const l=lines.get(k);
-    return (!only || dubbed.includes(k)) && [k,l?.source,l?.target].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+    if (only && !dubbed.includes(k)) return false;
+    if (k.toLowerCase().includes(queryText)) return true;
+    const group=lines.get(k) ?? lines.get(related.get(k) ?? k);
+    return group?.some(l=>[l.key,l.source,l.target].join(" ").toLowerCase().includes(queryText));
   });
   const current=matches.includes(key)?key:matches[0];
-  const line=lines.get(current);
+  const other=related.get(current);
+  const reference=!!other && !lines.has(current) && lines.has(other);
+  const group=lines.get(current) ?? (other && lines.get(other));
+  const line=row && group?.some(l=>l.key===row.key) ? row : group?.[0];
+  const pt=t("Configurações")==="Configurações";
   const id=p.id;
   useEffect(()=>{listVoices(id).then(setDubbed).catch(e=>fail(String(e)));},[id]);
   useEffect(()=>{
@@ -93,6 +137,11 @@ export function Voices({p,row}:{p:Project;row?:Line}) {
     </ThemeSelect>
     {error && <small className="gold break-all">{error}</small>}
     {current ? <>
+      {other && <button disabled={busy} onClick={()=>{search("");filter(false);select(other)}}>
+        {pt?"Comparar gravação":"Compare recording"} · {other}
+      </button>}
+      {reference && <small className="gold">{pt?"Texto de referência de HauntedPier. A transcrição de Delta está vazia no jogo.":"Reference text from HauntedPier. The game has no Delta transcript."}</small>}
+      {!reference && group && group.length>1 && <small>{pt?"Linhas que compartilham esta gravação":"Lines sharing this recording"} · {group.length}</small>}
       {line ? <div className="source">
         <small className="block">{t("Original")} · {line.source.length} {t("caracteres")}</small>
         {line.source}<hr className="my-2"/>

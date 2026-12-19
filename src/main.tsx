@@ -47,7 +47,7 @@ import { reconcile, type Choice, type Conflict } from "./reconcile";
 import { RefreshCw } from "lucide-react";
 import {
   origin,
-  playerLine,
+  playerLine, optionalCategory, unconfirmed,
   preferences,
   defaults,
   orderOptions,
@@ -198,6 +198,9 @@ function App() {
   const createVariant = () => { setDraft(""); show(newVariantTitle); };
   const validVariant = validName(draft.trim(), names, p.baseName);
   const catalog = useMemo(()=>edition.lines.filter(playerLine),[edition.lines]);
+  const optional = useMemo(()=>edition.lines.filter(l=>!l.removed && unconfirmed(l)),[edition.lines]);
+  const viewingOptional = section === "/" + optionalCategory;
+  const pool = viewingOptional ? optional : catalog;
   const editionLines = useMemo(()=>catalog.filter(l=>!l.removed),[catalog]);
   const active = useMemo(()=>p.lines.filter(l=>playerLine(l)&&!l.removed),[p.lines]);
   const done = editionLines.filter(has).length;
@@ -233,13 +236,13 @@ function App() {
     const worker=new Worker(new URL("./search.worker.ts",import.meta.url),{type:"module"});
     const timer=setTimeout(()=>{worker.terminate();setMatches(new Set());setSearchError(tr("Busca excedeu o tempo limite","Search timed out"))},1800);
     worker.onmessage=e=>{clearTimeout(timer);setMatches(new Set(e.data));worker.terminate()};
-    worker.postMessage({lines:catalog,pattern:q,exact,notes:notesOnly});
+    worker.postMessage({lines:pool,pattern:q,exact,notes:notesOnly});
     return ()=>{clearTimeout(timer);worker.terminate()}
-  },[regex,q,exact,notesOnly,catalog]);
+  },[regex,q,exact,notesOnly,pool]);
   const [incoming,setIncoming]=useState<Line[]>([]);
   const studioTitle=tr("Preparar lançamento","Release review");
   const scanTitle=tr("Comparar versões","Compare versions");
-  const lines = useMemo(()=>catalog.filter((l) => {
+  const lines = useMemo(()=>pool.filter((l) => {
     const matches=(text?:string)=>text!==undefined&&(exact?text:text.toLowerCase()).includes(q);
     if (section === "Arquivadas")
       return l.removed && (regex&&q?matchKeys.has(l.key):notesOnly?!!l.note?.trim()&&matches(l.note):matches(l.source));
@@ -267,7 +270,20 @@ function App() {
         matches(t),
       )
     );
-  }),[catalog,section,pinned,filter,q,notesOnly,regex,exact,matchKeys]);
+  }),[pool,section,pinned,filter,q,notesOnly,regex,exact,matchKeys]);
+  const archived = section === "Arquivadas";
+  const [checkedKeys, setCheckedKeys] = useState(new Set<string>());
+  useEffect(() => setCheckedKeys(new Set()), [id, section, query, notesOnly, exact, regex]);
+  const checkedRows = archived ? lines.filter(l => checkedKeys.has(l.key)) : [];
+  function unarchive(rows: Line[]) {
+    const keys = new Set(rows.map(l => l.key));
+    update({lines:p.lines.map(l => l.removed && keys.has(l.key)
+      ? {...l, removed:false, keepActive:true} : l)});
+    setCheckedKeys(new Set());
+    pin("");
+    pick("");
+    setPage(currentPage);
+  }
   const per = 50;
   const index = lines.findIndex((l) => l.key === selected);
   const currentPage = Math.min(
@@ -900,7 +916,7 @@ function App() {
     if(modal==="Exportar mod")listVoices(p.id).then(x=>{if(active)countVoices(x.length)}).catch(e=>setError(String(e)));
     return ()=>{active=false};
   },[modal,p.id]);
-  const readyLines = useMemo(()=>modal==="Exportar mod"?editionLines.filter((l) => has(l) && !l.review):[],[editionLines,modal]);
+  const readyLines = useMemo(()=>modal==="Exportar mod"?editionLines.filter((l) => has(l)):[],[editionLines,modal]);
   const percent = active.length
     ? Number(((done / active.length) * 100).toFixed(2))
     : 0;
@@ -986,6 +1002,7 @@ function App() {
               <X />
             </button>
           )}
+          {optional.length > 0 && nav("/"+optionalCategory, optional.length, <Folder />)}
           {ordered.map((c) =>
             nav(
               "/" + c.name,
@@ -1099,6 +1116,7 @@ function App() {
         <div className="tools">
           <h1 className="truncate">{section.startsWith("@") ? t("Equipe")+" · "+(section.slice(1)||t("Sem autoria")) : t(section.replace(/^\//, ""))}</h1>
           <small className="pill">{lines.length}</small>
+          {viewingOptional && <small title={tr("Entradas para consulta. Excluídas do CSV.", "Reference entries. Excluded from CSV.")}>{tr("Fora do progresso", "Excluded from progress")}</small>}
           {section === "/Solar Knight" && (
             <small>{t("Possivelmente não utilizado")}</small>
           )}
@@ -1150,7 +1168,7 @@ function App() {
             )}
           </ThemeSelect>
         </div>
-        {!catalog.length ? (
+        {!pool.length ? (
           <div className="empty">
             <div>
               <MonitorDown />
@@ -1178,8 +1196,19 @@ function App() {
           <article>
             <div className="left">
               <div className="cap">
-                <h4>{t("Textos")}</h4>
-                <small>
+                {archived ? <>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" disabled={!lines.length}
+                      checked={!!lines.length && checkedRows.length === lines.length}
+                      onChange={e=>setCheckedKeys(new Set(e.target.checked ? lines.map(l=>l.key) : []))}/>
+                    {tr("Todos os resultados","All results")}
+                  </label>
+                  <button className="primary" disabled={!checkedRows.length}
+                    onClick={()=>unarchive(checkedRows)}>
+                    {tr("Desarquivar","Unarchive")} · {checkedRows.length}
+                  </button>
+                </> : <h4>{t("Textos")}</h4>}
+                <small hidden={archived}>
                   {lines.filter(has).length} {t("traduzidas")}
                 </small>
               </div>
@@ -1187,8 +1216,15 @@ function App() {
                 {lines
                   .slice(currentPage * per, currentPage * per + per)
                   .map((l, i) => (
+                    <div key={l.key} className={archived ? "flex items-center pl-3 gap-2" : "contents"}>
+                    {archived && <input type="checkbox" aria-label={l.source}
+                      checked={checkedKeys.has(l.key)} onChange={e=>{
+                        const next = new Set(checkedKeys);
+                        if(e.target.checked) next.add(l.key); else next.delete(l.key);
+                        setCheckedKeys(next);
+                      }}/>}
                     <button
-                      className={"item " + (l === displayed ? "selected" : "")}
+                      className={"item min-w-0 " + (l === displayed ? "selected" : "")}
                       key={l.key}
                       onClick={() => {
                         pin("");
@@ -1210,6 +1246,7 @@ function App() {
                         {l.author&&<b className="by92">{l.author} · </b>}{l.target || t(group(l))}
                       </small>
                     </button>
+                    </div>
                   ))}
               </div>
               <div className="cap">
@@ -1260,6 +1297,12 @@ function App() {
                   </button>
                 </div>
                 <div className="editor" key={row.key}>
+                  {row.removed ? <div className="flex items-center gap-3 mb-3">
+                    <button className="primary" onClick={()=>unarchive([row])}>{tr("Desarquivar","Unarchive")}</button>
+                    <small>{tr("A linha continuará ativa mesmo se não aparecer nas próximas varreduras.","This entry will stay active even if future scans miss it.")}</small>
+                  </div> : row.keepActive && <button className="mb-3" onClick={()=>edit({keepActive:false})}>
+                    {tr("Permitir arquivamento automático","Allow automatic archiving")}
+                  </button>}
                   <div className="flex items-center justify-between">
                     <div className="flex flex-wrap items-center gap-x-3">
                       <h4>{t("Original")}</h4>
@@ -1321,6 +1364,7 @@ function App() {
                   <div className="flex gap-2">
                     <ThemeSelect
                       className="flex-1"
+                      disabled={viewingOptional}
                       value={group(row)}
                       onChange={(e) => edit({ category: e.target.value })}
                     >
@@ -1333,6 +1377,7 @@ function App() {
                       ))}
                     </ThemeSelect>
                     <button
+                      disabled={viewingOptional}
                       title={t("Nova categoria")}
                       onClick={() => {
                         setDraft("");
@@ -1380,7 +1425,7 @@ function App() {
         }}
       />
       {modal === "Ferramentas" && !busy ? (
-        <Review csv={<TranslationCsv key={p.id} project={p} category={section.startsWith("/") ? section.slice(1) : undefined} update={lines=>update({lines})}/>} variants={<VariantManager p={p} lines={active} names={names} active={editionName}
+        <Review csv={<TranslationCsv key={p.id} project={p} category={!viewingOptional && section.startsWith("/") ? section.slice(1) : undefined} update={lines=>update({lines})}/>} variants={<VariantManager p={p} lines={active} names={names} active={editionName}
           save={(patch, name) => setEdition(name, patch)}
           open={(name, line) => { setEdition(name); jump(line); }}/>} setImages={images=>update({images})} lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={tab === 4 && variant?.text.trim() ? editorRow : row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
           flush={()=>queue.flush()} close={()=>show("")} update={lines=>update({lines})} copy={v=>{store(v);switchTo(v)}}
@@ -2160,7 +2205,7 @@ function App() {
                       {readyLines.length} {t("traduções prontas ·")}{" "}
                       {readyLines.filter(warning).length}{" "}
                       {t(
-                        "alertas de formatação. Linhas em revisão ficam fora do pacote.",
+                        "alertas de formatação. Linhas traduzidas em revisão entram no pacote.",
                       )}{" "}
                     </p>
                     <button

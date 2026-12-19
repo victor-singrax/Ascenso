@@ -1,5 +1,11 @@
 [
   {
+    "key": "sharedassets2.assets:1263:EndScreen_YouDied",
+    "width": 2048,
+    "height": 512,
+    "sample": "YOU DIED"
+  },
+  {
     "key": "globalgamemanagers.assets:3:Splash Screen Unity Logo",
     "width": 2048,
     "height": 1024

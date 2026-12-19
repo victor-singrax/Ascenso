@@ -11,6 +11,7 @@ const labels = {
   review: "Revisão",
   old: "Original anterior",
   removed: "Arquivada",
+  keepActive: "Manter ativa",
   name: "Nome",
   language: "Idioma",
   glossary: "Glossário",
@@ -25,6 +26,7 @@ const fields = [
   "review",
   "old",
   "removed",
+  "keepActive",
 ] as const;
 function sameExtras(a:Line,b:Line) {
   return a.context===b.context && JSON.stringify(a.comments||{})===JSON.stringify(b.comments||{}) &&

@@ -26,7 +26,9 @@ mcs -target:library "$@" Ascenso.cs DynamicText.cs Accents.cs LiveWatcher.cs Voi
   -r:"$MANAGED/netstandard.dll" -r:"$MANAGED/UnityEngine.dll"
 }
 build_plugin -out:Ascenso.dll
-build_plugin -define:ASCENSO_TEST -out:Ascenso.Test.dll
+build_plugin -define:ASCENSO_TEST -out:Ascenso.Test.dll TestToolkit.cs \
+  -r:"$MANAGED/Assembly-CSharp.dll" -r:"$MANAGED/ALINE.dll" \
+  -r:"$MANAGED/UnityEngine.IMGUIModule.dll" -r:"$MANAGED/UnityEngine.InputLegacyModule.dll"
 mcs -define:ASCENSO_TEST -out:WatcherTest.exe LiveWatcher.cs tests/LiveWatcher.cs
 mono WatcherTest.exe
 

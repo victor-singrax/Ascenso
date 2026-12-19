@@ -2,9 +2,15 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import { Info, Play, Square, Gamepad2, LoaderCircle } from "lucide-react";
 import { fontJSON, translationJSON, type Project } from "./model";
+import { voiceKey } from "./Voices";
 import { t, status } from "./i18n";
 
 let writes = Promise.resolve("");
+function endPreview() {
+  const clear = () => invoke<string>("game", {action:"endPreview"});
+  writes = writes.then(clear, clear);
+  return writes;
+}
 export function GameButtons({
   p,
   variantPicker,
@@ -22,6 +28,8 @@ export function GameButtons({
   const [waiting, wait] = useState("");
   const [live, setLive] = useState(false);
   const [pending, setPending] = useState(false);
+  const [original, setOriginal] = useState(false);
+  const previewActive = useRef(false);
   const last = useRef("");
   const alive = useRef(true);
   useEffect(() => {
@@ -44,6 +52,7 @@ export function GameButtons({
     }
     poll();
     return () => {
+      if (previewActive.current) void endPreview().catch(console.error);
       cancelled=true;
       alive.current = false;
       clearTimeout(timer);
@@ -60,20 +69,35 @@ export function GameButtons({
     );
     return () => clearTimeout(timer);
   }, [waiting]);
-  async function apply(quiet = false) {
+  function audioLinks() {
+    return JSON.stringify(Object.fromEntries(p.lines.flatMap(row => {
+      if (row.removed) return [];
+      if (/^(Bilhetes|Notes)$/i.test(row.group) && /Item_Object/.test(row.context || ""))
+        return [["note/"+row.key, row.source]];
+      if (!row.key.startsWith("doc/")) return [];
+      const clip = voiceKey(row);
+      return clip ? [[clip, row.source]] : [];
+    })));
+  }
+  async function apply(quiet = false, english = original) {
     try {
       const body = translationJSON(p);
       const fonts = fontJSON(p);
       const images = JSON.stringify(p.images || {});
-      if (quiet && body + fonts + images === last.current) return true;
+      const links = audioLinks();
+      const signature = String(english) + body + fonts + images + links;
+      if (quiet && signature === last.current) return true;
       setPending(true);
       const name = localStorage["plugin." + p.id] || "Ascenso";
+      previewActive.current ||= english;
       const next = () =>
-        invoke<string>("game", { action: "apply", project:quiet?undefined:p.id, body, name, fonts, images });
+        invoke<string>("game", { action: "apply", project:quiet?undefined:p.id, body, name, fonts, images, audioLinks: links, original: english });
       writes = writes.then(next, next);
       const installed = await writes;
       if (alive.current) {
-        last.current = body + fonts + images;
+        last.current = signature;
+        previewActive.current = english;
+        setOriginal(english);
 
         fail("");
         if (!quiet) notify(t("Mod de teste aplicado") + " · " + installed);
@@ -81,7 +105,7 @@ export function GameButtons({
       return true;
     } catch (e) {
       if (alive.current) {
-        setLive(false);
+        if (!original) setLive(false);
         fail(status(String(e)));
       }
       return false;
@@ -90,10 +114,10 @@ export function GameButtons({
     }
   }
   useEffect(() => {
-    if (!live) return;
+    if (!live || pending) return;
     const timer = setTimeout(() => void apply(true), 1000);
     return () => clearTimeout(timer);
-  }, [live, p.lines, p.fonts, p.images]);
+  }, [live, pending, original, p.lines, p.fonts, p.images]);
   async function toggleGame() {
     const action = running ? "stop" : "play";
     if (
@@ -113,6 +137,19 @@ export function GameButtons({
     } catch (e) {
       wait("");
       fail(status(String(e)));
+    }
+  }
+  async function launchMode(action: "toolkit" | "vanilla") {
+    setLive(false);
+    wait(action);
+    try {
+      await writes.catch(() => {});
+      await invoke("game", {action, audioLinks: action === "toolkit" ? audioLinks() : undefined});
+      await invoke("game", {action:"play"});
+    } catch (e) {
+      fail(status(String(e)));
+    } finally {
+      wait("");
     }
   }
   const label = t(running ? "Parar" : "Jogar");
@@ -138,20 +175,50 @@ export function GameButtons({
       <button
         className="auto"
         role="switch"
-        disabled={pending && !live}
+        disabled={pending}
         aria-checked={live}
         title={t(
           "Atualiza os textos ao vivo, mesmo com o jogo aberto, após 1 segundo sem digitar. Desativa ao sair do projeto.",
         )}
         onClick={async () => {
-          if (live) setLive(false);
+          if (live) {
+            if (original) {
+              setPending(true);
+              try {
+                await endPreview();
+                previewActive.current = false;
+                setOriginal(false);
+                last.current = "";
+              } catch (e) { fail(status(String(e))); return; }
+              finally { setPending(false); }
+            }
+            setLive(false);
+          }
           else if (await apply()) setLive(true);
         }}
       >
         <i />
         Live
       </button>
+      {live && <button
+        aria-pressed={original}
+        className={original ? "primary" : ""}
+        disabled={pending}
+        title={original ? t("Voltar à tradução da variante selecionada") : t("Mostrar textos originais em inglês no jogo")}
+        onClick={() => void apply(true, !original)}
+      >{original ? t("Original · EN") : t("Tradução")}</button>}
       {variantPicker}
+      {running === false && <details className="gameLaunchOptions">
+        <summary>{t("Modo de teste")}</summary>
+        <div>
+        <button disabled={pending || !!waiting} onClick={() => void launchMode("vanilla")}>
+          {t("Desaplicar e jogar sem Ascenso")}
+        </button>
+        <button disabled={pending || !!waiting} onClick={() => void launchMode("toolkit")}>
+          {t("Jogar só com F8")}
+        </button>
+        </div>
+      </details>}
       <button
         className={running ? "gameStop" : "gamePlay"}
         title={label}

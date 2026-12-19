@@ -28,6 +28,13 @@ class WatcherTest {
                 watcher.TakeReload();
                 File.WriteAllText(json,"edit");
                 Expect(watcher.TakeReload,"normal write");
+                string marker=Path.Combine(dir,LiveWatcher.OriginalFile);
+                File.WriteAllText(marker,"original");
+                Expect(watcher.TakeReload,"original preview");
+                Thread.Sleep(300);
+                watcher.TakeReload();
+                File.Delete(marker);
+                Expect(watcher.TakeReload,"translated preview");
                 File.WriteAllText(Path.Combine(dir,LiveWatcher.QuitFile),"quit");
                 Expect(watcher.TakeQuit,"quit request");
             }

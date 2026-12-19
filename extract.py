@@ -128,6 +128,9 @@ def fingerprint(text):
     return format(value, "x")
 
 
+OPTIONAL_KEYS = frozenset(RULES.get("unconfirmedKeys", []))
+OPTIONAL = frozenset(RULES.get("unconfirmed", []))
+
 def literals(path):
     """Read the CLI user-string heap without running game code."""
     if not path.is_file():
@@ -158,7 +161,7 @@ def literals(path):
             text = raw[:-1].decode("utf-16-le")
         except UnicodeDecodeError:
             continue
-        if fingerprint(text) in RULES["literals"]:
+        if fingerprint(text) in RULES["literals"] or fingerprint(text) in OPTIONAL:
             yield text
 
 
@@ -173,12 +176,15 @@ def extract(root):
     extra = {}
     rows = []
     ui = {}
-    generated = {}
+    # Logbook tab labels are combined with pagination at runtime.
+    generated = {name + " ({0}/{1})": "Desbloqueios" for name in ("Perks", "Challenges", "Gamemodes")}
     sources = set()
 
+    generated["CLIMBED {0} METERS"] = "Estatísticas"
+    generated.update({key: "Amuletos" for key in ("Binding", "Locked Binding", "Locked Trinket")})
     contexts = {}
     def add(key, group, value, context=None):
-        if isinstance(value, str) and value.strip() and player_text(value, group):
+        if isinstance(value, str) and value.strip() and (player_text(value, group) or fingerprint(key) in OPTIONAL_KEYS or (key.startswith("ui/literal/") and fingerprint(value) in OPTIONAL)):
             rows.append(dict(key=key, group=group, source=value))
             if context:
                 rows[-1]["context"] = context
@@ -258,6 +264,9 @@ def extract(root):
             if "\0" not in value and re.search("[a-zA-Z]{2}", value):
                 ui.setdefault(value, file.name)
                 contexts.setdefault(value, f"{file.name} · {script} #{obj.path_id}")
+    # Mode tabs and vertical headings are populated at runtime. Preserve legacy UI keys.
+    for title in ("TRAINING", "ENDLESS", "AUTUMN", "WINTER", "Events"):
+        ui.setdefault(title, "level2")
     for text, location in ui.items():
         if text not in sources:
             add("ui/" + text, "Interface · " + location, text, contexts.get(text))
@@ -283,7 +292,7 @@ def extract(root):
                 add("ui/cosmetic/" + path.parent.name + "/" + field, "Cosméticos", text, str(path.relative_to(root)))
     for text in literals(root / "Managed" / "Assembly-CSharp.dll"):
         if text not in sources:
-            add("ui/literal/" + text, RULES["literals"][fingerprint(text)], text)
+            add("ui/literal/" + text, RULES["literals"].get(fingerprint(text), "Não confirmadas"), text)
     for text, group in generated.items():
         if text not in sources:
             add("ui/generated/" + text, group, text)

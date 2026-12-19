@@ -91,6 +91,7 @@ internal static class Accents {
             if(w*h>16777216 || w<64 || h<64) return;
             int cap=f.characterLookupTable['A'].glyph.glyphRect.height;
             if(cap<5) return;
+            bool pixelMarks=f.name=="m3x6" && cap<=8;
             Color32[] src=null;
             byte[] dst=null;
             int x=p+1,y=p+1,row=0,index=f.atlasTextures.Length;
@@ -102,7 +103,7 @@ internal static class Accents {
                 if(g.atlasIndex!=0 || r.width<1 || r.height<1) continue;
                 if(src==null) { src=Read(source); dst=new byte[w*h]; }
                 bool below=bases[i]=='C'||bases[i]=='c';
-                int extra=Math.Max(3,(int)Math.Ceiling(cap*.27));
+                int extra=pixelMarks ? (below?2:3) : Math.Max(3,(int)Math.Ceiling(cap*.27));
                 int width=Math.Max(r.width,(int)Math.Ceiling(cap*.42)),height=r.height+extra;
                 int left=(width-r.width)/2;
                 if(x+width+p>=w){x=p+1;y+=row+2*p+2;row=0;}
@@ -121,7 +122,12 @@ internal static class Accents {
                     double dy=below?extra-j-.5:j+.5-r.height;
                     if(bases[i]=='i' && f.HasCharacter('x')) dy=j+.5-f.characterLookupTable['x'].glyph.glyphRect.height;
                     double dx=k+.5-width*.5;
-                    if(dy>=-p) a=Math.Max(a,Alpha(Mark(i%13,dx/cap,dy/cap)*cap,p));
+                    if(pixelMarks) {
+                        int accentRow=below?extra-j-1:j-r.height;
+                        if(bases[i]=='i' && f.HasCharacter('x'))
+                            accentRow=j-f.characterLookupTable['x'].glyph.glyphRect.height;
+                        if(PixelMark(i%13,k-width/2,accentRow))a=255;
+                    } else if(dy>=-p) a=Math.Max(a,Alpha(Mark(i%13,dx/cap,dy/cap)*cap,p));
                     dst[(y+j)*w+x+k]=(byte)a;
                 }
                 var metrics=new GlyphMetrics(m.width+width-r.width,m.height+extra,m.horizontalBearingX-left,
@@ -132,7 +138,7 @@ internal static class Accents {
             }
             if(added.Count==0) return;
             var tex=new Texture2D(w,h,TextureFormat.Alpha8,false);
-            tex.name=f.name+" PT-BR"; tex.filterMode=source.filterMode;
+            tex.name=f.name+" PT-BR"; tex.filterMode=pixelMarks?FilterMode.Point:source.filterMode;
             tex.LoadRawTextureData(dst); tex.Apply(false,true);
             var pages=f.atlasTextures; Array.Resize(ref pages,index+1); pages[index]=tex; f.atlasTextures=pages;
             foreach(var c in added) {
@@ -160,6 +166,21 @@ internal static class Accents {
             copy.ReadPixels(new Rect(0,0,t.width,t.height),0,0,false);
             return copy.GetPixels32();
         } finally { RenderTexture.active=old; RenderTexture.ReleaseTemporary(rt); if(copy) UnityEngine.Object.Destroy(copy); }
+    }
+    // At the terminal's native size an accent is one or two rows of pixels.
+    static bool PixelMark(int kind,int column,int row) {
+        switch(kind) {
+        case 2: case 5: case 8:
+            return row==1 && Math.Abs(column)==1 || row==2 && column==0;
+        case 3: case 9:
+            return row==1 && column==0 || row==2 && Math.Abs(column)==1;
+        case 11:
+            return row==1 && Math.Abs(column)==1;
+        case 12:
+            return row==0 && column==0 || row==1 && column==-1;
+        default:
+            return row==1 && column==0 || row==2 && column==(kind==1?-1:1);
+        }
     }
     static int Alpha(double d,int p) {
         return p==0?(d>=0?255:0):Math.Max(0,Math.Min(255,(int)(128+127*d/(p+1))));

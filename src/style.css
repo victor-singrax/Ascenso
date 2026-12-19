@@ -939,3 +939,7 @@ select option {color:var(--text);background:var(--panel)}
   color: var(--accent);
   background-color: var(--tint);
 }
+.gameLaunchOptions {position:relative}
+.gameLaunchOptions summary {cursor:pointer;padding:8px;white-space:nowrap}
+.gameLaunchOptions[open] {z-index:4}
+.gameLaunchOptions > div {position:absolute;right:0;top:100%;padding:6px;display:grid;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;width:max-content}

@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [BepInPlugin("ascenso.whiteknuckle", "PLUGIN_NAME_____________________________________________________________________", "0.9.4")]
-public class Ascenso : BaseUnityPlugin {
+public partial class Ascenso : BaseUnityPlugin {
     static Dictionary<string,string> translations;
     static DynamicText counters;
     static readonly Dictionary<string,string> labels = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
@@ -19,10 +19,21 @@ public class Ascenso : BaseUnityPlugin {
     static HashSet<string> pending = new HashSet<string>();
     static bool capture;
     string directory;
+    static BepInEx.Configuration.ConfigEntry<bool> preserveSubtitleTiming;
 
 
     void Awake() {
         directory = Path.GetDirectoryName(Info.Location);
+#if ASCENSO_TEST
+        toolkitOnly=File.Exists(Path.Combine(directory,"ascenso.toolkit"));
+        if(toolkitOnly) {
+            File.Delete(Path.Combine(directory,LiveWatcher.QuitFile));
+            StartToolkit(new Harmony("ascenso.toolkit"));
+            return;
+        }
+#endif
+        preserveSubtitleTiming=Config.Bind("Subtitles","PreserveOriginalTiming",true,
+            "Keep each translated subtitle segment on screen for its original duration.");
         Accents.FontPath=Path.Combine(directory,"fonts.json");
         capture = Config.Bind("Editor","Capture",false,"Record unknown UI strings locally for translation").Value;
 #if ASCENSO_TEST
@@ -37,6 +48,14 @@ public class Ascenso : BaseUnityPlugin {
         LoadTranslations();
         if(capture) InvokeRepeating("Flush",5f,5f);
         var harmony = new Harmony("ascenso.whiteknuckle");
+#if ASCENSO_TEST
+        try { StartToolkit(harmony); } catch(Exception e) { Logger.LogWarning("Toolkit: "+e.Message); }
+#endif
+        // Resolve the complete line while timing, random options and speaker context are intact.
+        HookSpeech(harmony,"UT_TextScrawl","ShowText",1,"BeforeScrawl",false);
+        HookSpeech(harmony,"CL_UIManager","SubtitleCreate",2,"BeforeTimedSubtitle",false);
+        HookSpeech(harmony,"HUD_CustomElement_PsychicCommunication","PlaySubtitle",1,"BeforeSpeech",false);
+        HookSpeech(harmony,"CL_LocalizationManager","GetLocalization",2,"MotherLine",true);
         try { Voices.Start(directory,harmony); } catch(Exception e) { Logger.LogWarning("Voice: "+e.Message); }
         try { TranslatedImages.Start(directory,harmony); } catch(Exception e) { Logger.LogWarning("Images: "+e.Message); }
         foreach (var type in new [] { typeof(TMP_Text),typeof(Text) }) {
@@ -57,16 +76,64 @@ public class Ascenso : BaseUnityPlugin {
     LiveWatcher watcher;
     float due;
     int attempts;
-    static bool applying;
+    static bool applying, originalPreview;
     class Display { public string source, rendered; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Component,Display> originals =
         new System.Runtime.CompilerServices.ConditionalWeakTable<Component,Display>();
 #endif
+    void HookSpeech(Harmony harmony,string typeName,string method,int count,string patch,bool after) {
+        try {
+            var type=AccessTools.TypeByName(typeName);
+            var args=new Type[count];
+            for(int i=0;i<count;i++)args[i]=typeof(string);
+            var target=type==null?null:AccessTools.Method(type,method,args);
+            if(target==null)throw new MissingMethodException(typeName,method);
+            var hook=new HarmonyMethod(typeof(Ascenso),patch);
+            if(after)harmony.Patch(target,postfix:hook);
+            else harmony.Patch(target,prefix:hook);
+        } catch(Exception e) { Logger.LogWarning("Speech hook "+typeName+"."+method+": "+e.Message); }
+    }
+
+    static void BeforeScrawl(ref string __0) {
+        string original=__0;
+        BeforeSpeech(ref __0);
+        if(original!=__0 || string.IsNullOrEmpty(original))return;
+        const string prefix="<color=red>", suffix="</color>";
+        if(!original.StartsWith(prefix,StringComparison.Ordinal) ||
+           !original.EndsWith(suffix,StringComparison.Ordinal) || original.Length<=prefix.Length+suffix.Length)return;
+        string line=original.Substring(prefix.Length,original.Length-prefix.Length-suffix.Length);
+        if(translations.TryGetValue(line,out var translated))
+            __0=prefix+translated+suffix;
+    }
+
+    static void BeforeTimedSubtitle(ref string __0) {
+        string original=__0;
+        BeforeSpeech(ref __0);
+        if(original!=__0 && preserveSubtitleTiming.Value)
+            __0=SubtitleTiming.MatchOriginal(original,__0);
+    }
+
+    static void BeforeSpeech(ref string __0) {
+        string translated;
+        if(!string.IsNullOrEmpty(__0) && translations.TryGetValue(__0,out translated))
+            __0=translated;
+    }
+
+    // {lang:mother:...} resolves inside ProcessText, after PlaySubtitle has started.
+    static void MotherLine(string __0,ref string __result) {
+        if(string.Equals(__0,"mother",StringComparison.OrdinalIgnoreCase))
+            BeforeSpeech(ref __result);
+    }
+
     void LoadTranslations() {
         var path=Path.Combine(directory,"translations.json");
 
         var map=JsonConvert.DeserializeObject<Dictionary<string,string>>(File.ReadAllText(path));
         if(map==null || map.ContainsValue(null)) throw new InvalidDataException("Invalid translations");
+#if ASCENSO_TEST
+        originalPreview=localLanguage ?? File.Exists(Path.Combine(directory,LiveWatcher.OriginalFile));
+        if(originalPreview) map.Clear();
+#endif
         var next=new DynamicText(map);
         translations=map; counters=next;
         labels.Clear(); localized.Clear();
@@ -109,7 +176,20 @@ public class Ascenso : BaseUnityPlugin {
         if (translations.TryGetValue(__0,out value) || counters.TryTranslate(__0,out value)) __0=value;
         else if (__0.Length<=84 && labels.TryGetValue(__0.Trim(),out value) && value!=null)
             __0=__0==__0.ToUpperInvariant()?value.ToUpperInvariant():value;
+#if ASCENSO_TEST
+        else if (originalPreview) return;
+#endif
         else if (capture && known.Count<30000 && known.Add(__0)) pending.Add(__0);
+    }
+
+    static readonly Lazy<Type> perkCardType = new Lazy<Type>(() => AccessTools.TypeByName("App_PerkPage_Card"));
+    static readonly Lazy<System.Reflection.FieldInfo> perkCardTitle = new Lazy<System.Reflection.FieldInfo>(() =>
+        perkCardType.Value == null ? null : AccessTools.Field(perkCardType.Value,"titleText"));
+
+    static bool IsPerkCardTitle(TMP_Text text) {
+        if(!text || perkCardTitle.Value==null)return false;
+        var card=text.GetComponentInParent(perkCardType.Value,true);
+        return card && ReferenceEquals(perkCardTitle.Value.GetValue(card),text);
     }
 
     static void Refresh(Component __instance) {
@@ -127,9 +207,19 @@ public class Ascenso : BaseUnityPlugin {
 #if ASCENSO_TEST
         Remember(__instance,source,after);
 #endif
+        // The tutorial sign uses world-space TMP and has room for one line.
+        if(tmp is TextMeshPro && string.Equals(source?.Trim(),"RESTART",StringComparison.OrdinalIgnoreCase)
+            && source!=after && tmp.fontSize>0) {
+            tmp.enableWordWrapping=false;
+            if(!tmp.enableAutoSizing) {
+                tmp.fontSizeMax=tmp.fontSize;
+                tmp.fontSizeMin=tmp.fontSize*0.6f;
+                tmp.enableAutoSizing=true;
+            }
+        }
         if (after!=null && localized.Contains(after) && after.Length<=80 && after.IndexOfAny(new[]{'\n','<'})<0) {
             var ui=tmp as TextMeshProUGUI;
-            if(ui!=null && !ui.enableAutoSizing && ui.fontSize>0) {
+            if(ui!=null && !ui.enableAutoSizing && ui.fontSize>0 && !IsPerkCardTitle(ui)) {
                 ui.fontSizeMax=ui.fontSize;
                 ui.fontSizeMin=ui.fontSize*0.70f;
                 ui.enableWordWrapping=false;
@@ -220,6 +310,15 @@ public class Ascenso : BaseUnityPlugin {
         if(rows.Count>0)File.AppendAllLines(Path.Combine(directory,"layout.jsonl"),rows);
     }
     void Update() {
+        try { ToolkitUpdate(); } catch(Exception e) { ToolError(e); }
+        if(toolkitOnly) {
+            string quit=Path.Combine(directory,LiveWatcher.QuitFile);
+            if(File.Exists(quit)) {
+                try { File.Delete(quit); Application.Quit(); }
+                catch(IOException e) { Logger.LogWarning(e.Message); }
+            }
+            return;
+        }
         try { Measure(); } catch(Exception e) {dirty.Clear(); Logger.LogWarning(e.Message);}
         if(watcher==null) return;
         bool lost=watcher.TakeError();
@@ -239,6 +338,7 @@ public class Ascenso : BaseUnityPlugin {
         }
         if(attempts==0 || Time.realtimeSinceStartup<due) return;
         try {
+            localLanguage=null;
             LoadTranslations();
             attempts=0;
             ApplyScene();
@@ -249,6 +349,7 @@ public class Ascenso : BaseUnityPlugin {
         }
     }
     void OnDestroy() {
+        StopToolkit();
         if(watcher!=null) watcher.Dispose();
         watcher=null;
     }

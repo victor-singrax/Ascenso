@@ -5,6 +5,7 @@ using System.Threading;
 
 // Callbacks can run on worker threads. Only the Unity thread may touch the UI.
 internal sealed class LiveWatcher : IDisposable {
+    internal const string OriginalFile="ascenso.original";
     internal const string QuitFile="ascenso.quit";
     readonly FileSystemWatcher watcher;
     int reload, quit, failed;
@@ -16,12 +17,14 @@ internal sealed class LiveWatcher : IDisposable {
             watcher.Created+=Changed;
             watcher.Changed+=Changed;
             watcher.Renamed+=Changed;
+            watcher.Deleted+=Changed;
             watcher.Error+=(sender,args)=>Interlocked.Exchange(ref failed,1);
             watcher.EnableRaisingEvents=true;
         } catch { watcher.Dispose(); throw; }
     }
     void Changed(object sender,FileSystemEventArgs e) {
-        if(string.Equals(Path.GetFileName(e.Name),"translations.json",StringComparison.OrdinalIgnoreCase))
+        if(string.Equals(Path.GetFileName(e.Name),"translations.json",StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(Path.GetFileName(e.Name),OriginalFile,StringComparison.OrdinalIgnoreCase))
             Interlocked.Exchange(ref reload,1);
         else if(string.Equals(Path.GetFileName(e.Name),QuitFile,StringComparison.OrdinalIgnoreCase))
             Interlocked.Exchange(ref quit,1);

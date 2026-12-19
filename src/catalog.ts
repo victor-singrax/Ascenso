@@ -10,6 +10,14 @@ function fingerprint(text: string) {
   return (value >>> 0).toString(16);
 }
 const literalGroups: Record<string, string> = rules.literals;
+export const optionalCategory = "Não confirmadas / Não traduzir";
+const optionalKeys = new Set(rules.unconfirmedKeys);
+const optionalIds = new Set(rules.unconfirmed);
+export function unconfirmed(line: Line) {
+  return !playerLine(line) && (line.key.startsWith("ui/literal/")
+    ? optionalIds.has(fingerprint(line.key.slice("ui/literal/".length)))
+    : optionalKeys.has(fingerprint(line.key)));
+}
 const labels: Record<string, string> = rules.groupNames;
 const visibility = new WeakMap<Line, boolean>();
 
@@ -45,7 +53,7 @@ const origins = new WeakMap<Line, string>();
 export function origin(line: Line) {
   const cached = origins.get(line);
   if (cached) return cached;
-  const name = area(sourceGroup(line), line.source);
+  const name = unconfirmed(line) ? optionalCategory : area(sourceGroup(line), line.source);
   origins.set(line, name);
   return name;
 }
