@@ -217,23 +217,45 @@ fn wiki_search_encodes_text() {
 }
 
 #[tauri::command]
-pub async fn original_png(app: tauri::AppHandle, key: String) -> Result<String> {
-    let catalog: Vec<Value> = serde_json::from_str(include_str!("../../src/images.json")).map_err(err)?;
-    if !catalog.iter().any(|entry| entry["key"] == key) {
-        return Err("Unknown game image".into());
-    }
+pub async fn image_inventory(app: tauri::AppHandle, refresh: bool) -> Result<String> {
+    let dir = app.path().app_cache_dir().map_err(err)?;
     let root = game::root(&app, false)?.join("White Knuckle_Data");
-    if key.starts_with("Mods/") {
-        let file = root.join(&key).canonicalize().map_err(err)?;
-        if !file.starts_with(root.canonicalize().map_err(err)?) {
-            return Err("Invalid game image".into());
+    let cache = dir.join("textures-v1.json");
+    if !refresh {
+        if let Ok(bytes) = fs::read(&cache) {
+            if let Ok((path, inventory)) = serde_json::from_slice::<(PathBuf, Value)>(&bytes) {
+                if path == root && inventory["entries"].is_array() && inventory["errors"].is_array() {
+                    return Ok(inventory.to_string());
+                }
+            }
         }
-        return Ok(STANDARD.encode(fs::read(file).map_err(err)?));
     }
+    let raw = image_reader(root.clone(), None).await?;
+    let inventory: Value = serde_json::from_str(&raw).map_err(err)?;
+    // Never cache image bytes or replace a good index with a failed scan.
+    if inventory["entries"].as_array().is_some_and(|items| !items.is_empty()) {
+        fs::create_dir_all(&dir).map_err(err)?;
+        let tmp = cache.with_extension("tmp");
+        fs::write(&tmp, serde_json::to_vec(&(root, inventory)).map_err(err)?).map_err(err)?;
+        fs::rename(tmp, cache).map_err(err)?;
+    }
+    Ok(raw)
+}
+
+#[tauri::command]
+pub async fn original_png(app: tauri::AppHandle, key: String) -> Result<String> {
+    image_reader(game::root(&app, false)?.join("White Knuckle_Data"), Some(key)).await
+}
+
+async fn image_reader(root: PathBuf, key: Option<String>) -> Result<String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let out = tool("uv")?
-            .args(["run", "--no-project", "--python", "3.12", "--with", "UnityPy==1.25.4", "python", "-I", "-c", include_str!("../../image_io.py")])
-            .arg(root).arg(key).output().map_err(err)?;
+        let mut cmd = tool("uv")?;
+        cmd.args(["run", "--no-project", "--python", "3.12", "--with", "UnityPy==1.25.4",
+            "python", "-I", "-c", include_str!("../../image_io.py")]).arg(root);
+        if let Some(key) = key {
+            cmd.arg(key);
+        }
+        let out = cmd.output().map_err(err)?;
         if !out.status.success() {
             return Err(String::from_utf8_lossy(&out.stderr).into_owned());
         }

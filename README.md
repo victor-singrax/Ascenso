@@ -26,6 +26,18 @@ Live works with text edits. Changing fonts, images or voice recordings requires 
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
+## What’s new in 0.10.2
+
+**Tools → Game images** now scans White Knuckle’s local textures and loose images. You can translate writing on walls, signs and posters alongside menu graphics and cosmetic cards.
+
+1. Choose **Scene text** and search for `leave me alone` to find the graffiti sheet. Search also covers texture names, file paths, formats and dimensions.
+2. Open either preview in **Full screen**. Move the magnifier over small lettering and scroll to adjust it from **2× to 8×**. Toggle **100%** to inspect individual pixels. Press **Esc** to return.
+3. Download the original and import your edited PNG at the same dimensions. Close the game and click **Apply** to test. **Export mod** includes your replacements.
+
+The first scan found **5,249 entries** on the tested installation. The app caches the catalog on disk and loads previews on demand. Click **Rescan** after a game update. The reviewed OCR index identifies **122 images with text**, including **13 scene textures**. It ships with the app. Rescanning refreshes the file list without running OCR. **Possible text** uses filename clues, and **Unconfirmed** may still contain stylized writing.
+
+Check the shared texture warning before editing. Unity textures with the same name and dimensions can share a replacement. HDR previews use 8-bit PNG, so replacing them can change lighting. Some runtime textures are empty or cannot be replaced.
+
 ## What’s new in 0.10.1
 
 - Open **Tools → CSV** to export all entries or the current category, including untranslated lines. Edit the **Tradução principal** column and import the CSV to preview and apply changes to the base translation. Empty cells keep saved translations. Replacing existing translations requires opting in.
@@ -68,7 +80,7 @@ Voice replacement is experimental. Original playback requires matching game file
 
 ## What’s new in 0.9.3
 
-- **Tools → Game images** includes 78 images. Download the original, import a translated PNG and compare both previews. Use 0.9.3 on all devices before syncing images.
+- **Tools → Game images** supports downloading originals, importing translated PNGs and comparing both previews.
 - Copy a line as a log or search for its original text on the White Knuckle Wiki from either editor view.
 - Translate paginated labels once. The plugin preserves page numbers automatically.
 - History groups consecutive edits for 30 seconds while local autosave still waits just one second.
@@ -79,7 +91,7 @@ Voice replacement is experimental. Original playback requires matching game file
 - **[Live diagnostics](#testing-translations-in-white-knuckle)** catches text the test plugin couldn’t replace. Jump to its entry or add it to your catalog while the game is open.
 - **[Editor and export checks](#editor-shortcuts-and-checks)** bring back your last session, highlight glossary terms and flag potential problems before you share a ZIP.
 
-## Upgrading to 0.10.0
+## Upgrading to 0.10.2
 
 Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to install the updated test plugin. Click **Sync now** to generate the localized progress report in a linked repository.
 
@@ -138,7 +150,7 @@ Open **Tools** in the sidebar. History and Font preview are also available above
 - **Find and replace** previews changes across categories and protects tags and variables. Uncheck unwanted changes before applying. Undo is available for the last batch during this session while those entries remain unchanged.
 - **Voice-over** opens the audio library. For linked lines, click the microphone in the editor. Play or download the original, then import a 16-bit PCM WAV (mono or stereo, 8–96 kHz, up to 128 MiB). Close the game and click **Apply** to test. The plugin uses replacement clips at playback and keeps the original subtitle IDs. Audio matching is experimental and checks the installed game bank before decoding.
 - **Local recordings** are stored per project in the app data folder under `voices`. They stay out of automatic GitHub sync and project backups. Keep your source recordings separately. Both local ZIP exports and published mod releases include all imported recordings, even if a subtitle is under review. Restore the original before exporting to exclude a recording.
-- **Game images** lets you search for a card such as Final Girl, download its original PNG and import an edited PNG of the same dimensions (up to 8 MiB). Compare both previews or restore the original. Close the game and click **Apply** to test. Replacements travel with the project, including GitHub sync, and ship in the exported ZIP. Packed Unity textures are experimental and may change between game versions.
+- **Game images** lets you search for a card such as Final Girl, download its original PNG and import an edited PNG of the same dimensions (up to 128 MiB per PNG). Compare both previews or restore the original. Close the game and click **Apply** to test. Replacements travel with the project, including GitHub sync, and ship in the exported ZIP. Packed Unity textures are experimental and may change between game versions.
 - **Font preview** reads local game font atlases. Try text sizes, widths, line breaks and colors without changing the translation. The preview approximates Unity rendering.
 - **In-game clipping** reads the latest test session. Apply the updated test plugin with the game closed, visit translated screens and refresh the report. It flags possible overflow, and cannot detect all overlaps. Exported mods omit these checks.
 - **Statistics** shows translated words, daily progress and an estimate based on recent activity on this computer.
@@ -268,7 +280,7 @@ Choose **Export mod** and enter a plugin name to build a ZIP containing the plug
 
 [![Export mod in Dark with the plugin name and ZIP download controls](docs/screenshots/10-export.png)](docs/screenshots/10-export.png)
 
-The experimental plugin handles exact strings and numeric templates in Unity UI and TextMeshPro. For compatible static TextMeshPro fonts, it builds missing Portuguese accents in memory from the original letters. Rho and Rho Glow reuse the unaccented symbols. Some small fonts may show faint marks. Images remain unchanged. Test menus, special characters and subtitles in game before distributing a pack.
+The experimental plugin handles exact strings and numeric templates in Unity UI and TextMeshPro. For compatible static TextMeshPro fonts, it builds missing Portuguese accents in memory from the original letters. Rho and Rho Glow reuse the unaccented symbols. Some small fonts may show faint marks. Only images with imported replacements are changed in memory. Test menus, special characters and subtitles in game before distributing a pack.
 
 To collect missing text, start the game with the plugin installed, close it, then set `Capture = true` in `BepInEx/config/ascenso.whiteknuckle.cfg`. Play again and import `BepInEx/plugins/<plugin name>/capture.jsonl` through **Texts**. Review captures for personal information and disable capture when finished.
 

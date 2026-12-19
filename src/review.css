@@ -213,3 +213,56 @@ dialog.variantWarning {
 .variantWarning input { accent-color: var(--accent); }
 .variantWarning .confirmDelete { background: #b32636; color: white; border-color: #e05a62; }
 .variantWarning .confirmDelete:enabled:hover { background: #d12d40; }
+
+dialog.textureViewer[open] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: var(--panel);
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+}
+.textureCanvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  background: repeating-conic-gradient(#202020 0 25%, #151515 0 50%) 0 / 24px 24px;
+}
+.textureCanvas img {
+  margin: auto;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.textureCanvas img.actual {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+.textureToggle[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.textureLens {
+  position: fixed;
+  pointer-events: none;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 4px 24px #000b;
+  background: inherit;
+}
+.textureCanvas:has(.textureLens:not([hidden])) img { cursor: none; }

@@ -350,6 +350,7 @@ fn main() {
             game::game,
             tools::resources,
             tools::search_wiki,
+            tools::image_inventory,
             tools::original_png,
             tools::font_file,
             spell::spell,

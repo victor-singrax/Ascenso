@@ -280,8 +280,11 @@ static class TranslatedImages {
             var bytes=pair.Value;
             if(bytes==null || bytes.Length<33 || BitConverter.ToString(bytes,0,8)!="89-50-4E-47-0D-0A-1A-0A") continue;
             var parts=pair.Key.Split(new[]{':'},3);
-            if(parts.Length==3 && parts[0].EndsWith(".assets")) textures[parts[2]]=bytes;
-            else if(pair.Key.StartsWith("Mods/Cosmetics/Hands/") && pair.Key.EndsWith("/card-background.png"))
+            if(parts.Length==3) {
+                var id=TextureKey(parts[2],Int32BE(bytes,16),Int32BE(bytes,20));
+                textures[id]=bytes;
+            }
+            else if(pair.Key.StartsWith("Mods/") || pair.Key.StartsWith("StreamingAssets/"))
                 cards[pair.Key]=bytes;
         }
         if(textures.Count>0) {
@@ -294,18 +297,22 @@ static class TranslatedImages {
                 harmony.Patch(read,postfix:new HarmonyMethod(typeof(TranslatedImages),"Card"));
         }
     }
+    static string TextureKey(string name,int width,int height) {
+        return width+"x"+height+":"+name;
+    }
     static void Card(string __0,ref byte[] __result) {
-        if(__0==null || !__0.EndsWith("card-background.png",StringComparison.OrdinalIgnoreCase)) return;
+        if(__0==null) return;
         string path=__0.Replace('\\','/');
-        int start=path.LastIndexOf("Mods/Cosmetics/Hands/",StringComparison.OrdinalIgnoreCase);
+        int start=path.LastIndexOf("Mods/",StringComparison.OrdinalIgnoreCase);
+        if(start<0) start=path.LastIndexOf("StreamingAssets/",StringComparison.OrdinalIgnoreCase);
         byte[] png;
         if(start>=0 && cards.TryGetValue(path.Substring(start),out png)) __result=png;
     }
     static void Refresh() {
         foreach(var tex in Resources.FindObjectsOfTypeAll<Texture2D>()) {
             byte[] png;
-            if(!textures.TryGetValue(tex.name,out png) || tex.width!=Int32BE(png,16) ||
-               tex.height!=Int32BE(png,20) || applied.Contains(tex.GetInstanceID())) continue;
+            if(applied.Contains(tex.GetInstanceID()) ||
+                !textures.TryGetValue(TextureKey(tex.name,tex.width,tex.height),out png)) continue;
             try {
                 if(ImageConversion.LoadImage(tex,png)) applied.Add(tex.GetInstanceID());
                 else Debug.LogWarning("PNG unsupported: "+tex.name);
