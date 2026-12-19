@@ -1,3 +1,4 @@
+import { TranslationCsv } from "./TranslationCsv";
 import { VariantManager, validName } from "./VariantManager";
 import {ThemeSelect} from "./ThemeSelect";
 import {Assistant,Dashboard,EditionSelect,ScanPreview,projectEdition,tr} from "./Studio";
@@ -1379,7 +1380,7 @@ function App() {
         }}
       />
       {modal === "Ferramentas" && !busy ? (
-        <Review variants={<VariantManager p={p} lines={active} names={names} active={editionName}
+        <Review csv={<TranslationCsv key={p.id} project={p} category={section.startsWith("/") ? section.slice(1) : undefined} update={lines=>update({lines})}/>} variants={<VariantManager p={p} lines={active} names={names} active={editionName}
           save={(patch, name) => setEdition(name, patch)}
           open={(name, line) => { setEdition(name); jump(line); }}/>} setImages={images=>update({images})} lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={tab === 4 && variant?.text.trim() ? editorRow : row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
           flush={()=>queue.flush()} close={()=>show("")} update={lines=>update({lines})} copy={v=>{store(v);switchTo(v)}}

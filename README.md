@@ -26,6 +26,12 @@ Live works with text edits. Changing fonts, images or voice recordings requires 
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
 
+## What’s new in 0.10.1
+
+- Open **Tools → CSV** to export all entries or the current category, including untranslated lines. Edit the **Tradução principal** column and import the CSV to preview and apply changes to the base translation. Empty cells keep saved translations. Replacing existing translations requires opting in.
+- Undo groups typed edits by word, even when you pause mid-word. Pasted text stays a single edit.
+- The formatting checker accepts translated alternatives inside `{rand:…}` and checks each block’s closing brace and colon count.
+
 ## What’s new in 0.10.0
 
 ### Translation variants and Live editing

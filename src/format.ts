@@ -1,9 +1,32 @@
+// The alternatives are translatable. Keep only the delimiters of each rand block.
+function randStructure(text: string, blocks: string[]) {
+  let result = "", start = 0;
+  for (;;) {
+    const at = text.indexOf("{rand:", start);
+    if (at < 0) return result + text.slice(start);
+    result += text.slice(start, at);
+    let depth = 1, count = 1;
+    start = at + 6;
+    while (start < text.length && depth) {
+      const char = text[start++];
+      if (char === "{") depth++;
+      else if (char === "}") depth--;
+      else if (char === ":") count++;
+    }
+    blocks.push("{rand" + ":…".repeat(count) + (depth ? "" : "}"));
+    result += " ";
+  }
+}
+
 export function codes(text: string) {
-  return (
+  const blocks: string[] = [];
+  if (text.includes("{rand:")) text = randStructure(text, blocks);
+  const other: string[] = (
     text.match(
       /dm\{perk:[\w.-]+:|:\}|\{[\/^]%?[\w.-]+\}|<\/?(?:[a-zA-Z#][^<>\n]*)>|\{(?:\d+|%?[A-Za-z_][\w.-]*)(?:[,:][^}\n]*)?\}/g,
     ) ?? []
   );
+  return other.concat(blocks);
 }
 function difference(a: string[], b: string[]) {
   const counts = new Map<string, number>();

@@ -36,6 +36,7 @@ const tabs = [
   "Imagens do jogo",
   "Dublagem",
   "Variantes",
+  "CSV",
 ];
 const icons = [
   Clock,
@@ -50,12 +51,14 @@ const icons = [
   ImagesIcon,
   Mic,
   GitBranch,
+  Download,
 ];
 type Edit = [number, string, string];
 type Item = { line: Line; before: string; after: string };
 export type Undo = { id: string; items: Item[] };
 type Props = {
   variants: React.ReactNode;
+  csv: React.ReactNode;
   p: Project;
   lines: Line[];
   row?: Line;
@@ -146,6 +149,7 @@ function Stats({ lines, data }: { lines: Line[]; data: Edit[] }) {
 }
 export function Review({
   variants,
+  csv,
   p,
   lines,
   row,
@@ -324,6 +328,7 @@ export function Review({
             {error && <div className="gold">{error}</div>}
             {waiting && <small>{t("Verificando…")}</small>}
             {tab === 11 && variants}
+            {tab === 12 && csv}
             {tab === 10 && <Voices p={p} row={row}/>}
             {tab === 9 && <Images images={p.images} save={setImages}/> }
             {tab === 0 && (
