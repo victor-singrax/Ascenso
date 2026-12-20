@@ -42,4 +42,4 @@ Ascenso is an independent fan project. It is not affiliated with the developers 
 
 ### AI assistance in the app code
 
-I used OpenAI Codex to help write, debug and test Ascenso’s code. I credit Codex as a co-author of the code I developed with it, including contributions from the earliest releases.
+I used OpenAI Codex to help write, debug and test Ascenso’s code.
