@@ -1,3 +1,4 @@
+import {thunderFiles,type Listing} from "./thunderstore";
 import { namedPlugin } from "./pluginName";
 import english from "./en.json";
 import { counters, invalidCounter, convert } from "./counters";
@@ -201,8 +202,10 @@ export function fontJSON(p: Project) {
     ),
   );
 }
-export function mod(p: Project, name = "Ascenso") {
+export function mod(p: Project, name = "Ascenso", variants?:unknown, listing?:Listing) {
   return zipSync({
+    ...(listing ? thunderFiles(listing) : {}),
+    ...(variants ? {[`BepInEx/plugins/${name}/variants.json`]:strToU8(JSON.stringify(variants))} : {}),
     [`BepInEx/plugins/${name}/images.json`]: strToU8(JSON.stringify(p.images || {})),
     ...(Object.keys(p.fonts || {}).length
       ? { [`BepInEx/plugins/${name}/fonts.json`]: strToU8(fontJSON(p)) }

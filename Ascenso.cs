@@ -46,6 +46,7 @@ public partial class Ascenso : BaseUnityPlugin {
             watcher=new LiveWatcher(directory);
         } catch(Exception e) { Logger.LogWarning("Live unavailable: "+e.Message); }
 #endif
+        InitVariants();
         LoadTranslations();
         if(capture) InvokeRepeating("Flush",5f,5f);
         var harmony = new Harmony("ascenso.whiteknuckle");
@@ -83,11 +84,12 @@ public partial class Ascenso : BaseUnityPlugin {
     LiveWatcher watcher;
     float due;
     int attempts;
-    static bool applying, originalPreview;
+    static bool originalPreview;
+#endif
+    static bool applying;
     class Display { public string source, rendered; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Component,Display> originals =
         new System.Runtime.CompilerServices.ConditionalWeakTable<Component,Display>();
-#endif
     void HookSpeech(Harmony harmony,string typeName,string method,int count,string patch,bool after) {
         try {
             var type=AccessTools.TypeByName(typeName);
@@ -132,11 +134,166 @@ public partial class Ascenso : BaseUnityPlugin {
             BeforeSpeech(ref __result);
     }
 
+    sealed class Choice {
+        public string id, label, icon;
+        public Dictionary<string,string> changes;
+        public string[] remove;
+        public Sprite sprite;
+    }
+    sealed class VariantPack {
+        public string language, preferred, editor;
+        public Choice[] choices;
+    }
+    VariantPack variants;
+    int selectedVariant;
+    BepInEx.Configuration.ConfigEntry<string> savedVariant;
+    Coroutine variantNotice;
+#if ASCENSO_TEST
+    Action redrawVariant;
+#endif
+
+    void InitVariants() {
+        string path=Path.Combine(directory,"variants.json");
+        if(!File.Exists(path))return;
+        try {
+            var pack=JsonConvert.DeserializeObject<VariantPack>(File.ReadAllText(path));
+            if(pack==null || pack.choices==null || pack.choices.Length<2)return;
+            var ids=new HashSet<string>();
+            var previous=variants;
+            foreach(var c in pack.choices) {
+                if(c==null || string.IsNullOrWhiteSpace(c.id) || !ids.Add(c.id) ||
+                    string.IsNullOrWhiteSpace(c.label) || c.changes==null || c.changes.ContainsValue(null)
+                    || c.remove==null || Array.Exists(c.remove,k=>k==null))throw new InvalidDataException("Invalid choice");
+                var old=previous==null?null:Array.Find(previous.choices,item=>item.id==c.id);
+                if(old!=null && old.icon==c.icon) c.sprite=old.sprite;
+                else if(!string.IsNullOrEmpty(c.icon)) {
+                    try { c.sprite=MenuBranding.Load(Convert.FromBase64String(c.icon)); }
+                    catch(Exception e) { Logger.LogWarning("Variant icon: "+e.Message); }
+                }
+            }
+            savedVariant=Config.Bind("Variants", "Selected_"+Uri.EscapeDataString(Info.Metadata.Name).Replace("%","_"),
+                "", "Last selected variant. Empty uses the mod default.");
+            string selection=savedVariant.Value;
+            if(previous!=null)selection=previous.editor!=pack.editor?pack.editor:previous.choices[selectedVariant].id;
+            selectedVariant=Array.FindIndex(pack.choices,c=>c.id==selection);
+            if(selectedVariant<0) selectedVariant=Math.Max(0,Array.FindIndex(pack.choices,c=>c.id==pack.preferred));
+            variants=pack;
+            MenuBranding.AddVariant=AddVariant;
+        } catch(Exception e) {Logger.LogWarning("Variants: "+e.Message);}
+    }
+
+    static TextMeshProUGUI VariantText(RectTransform parent,string name,float size,TMP_FontAsset font) {
+        var obj=new GameObject(name,typeof(RectTransform));
+        obj.transform.SetParent(parent,false);
+        var t=obj.AddComponent<TextMeshProUGUI>();
+        if(font)t.font=font;
+        t.fontSize=t.fontSizeMax=size;
+        t.fontSizeMin=size*.52f;
+        t.enableAutoSizing=true;
+        t.enableWordWrapping=false;
+        t.richText=false;
+        t.raycastTarget=false;
+        t.alignment=TextAlignmentOptions.Center;
+        return t;
+    }
+
+    void AddVariant(RectTransform anchor,float offset) {
+        float h=Math.Max(32,Math.Abs(anchor.rect.height));
+        // Reuse the support menu artwork without copying its actions or animators.
+        var sample=anchor.parent.Find("Update Info") ?? anchor.parent.Find("Credits");
+        var frame=sample?sample.GetComponent<Image>():null;
+        var caption=sample?sample.GetComponentInChildren<TMP_Text>(true):null;
+        var font=caption?caption.font:null;
+        var obj=new GameObject("Ascenso variant",typeof(RectTransform),typeof(Image),typeof(Button));
+        var rect=(RectTransform)obj.transform;
+        rect.SetParent(anchor,false);
+        rect.anchorMin=rect.anchorMax=new Vector2(0,.5f);
+        rect.pivot=new Vector2(1,.5f);
+        rect.anchoredPosition=new Vector2(-offset*h,0);
+        rect.sizeDelta=new Vector2(3.65f*h,1.08f*h);
+        var bg=obj.GetComponent<Image>();
+        if(frame && frame.sprite) {
+            bg.sprite=frame.sprite;
+            bg.type=frame.type;
+            bg.pixelsPerUnitMultiplier=frame.pixelsPerUnitMultiplier*.76f;
+        } else bg.color=new Color(.16f,.16f,.16f,.85f);
+        var button=obj.GetComponent<Button>();
+        var label=VariantText(rect,"Variant name",h*.58f,font);
+        button.targetGraphic=bg;
+        var colors=button.colors;
+        colors.normalColor=new Color(.54f,.54f,.54f,.85f);
+        colors.highlightedColor=new Color(1,.18f,.16f);
+        colors.selectedColor=colors.highlightedColor;
+        colors.pressedColor=new Color(.66f,.05f,.04f);
+        colors.fadeDuration=.12f;
+        button.colors=colors;
+        label.color=new Color(.85f,.85f,.85f);
+        var icon=new GameObject("Variant icon",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        icon.rectTransform.SetParent(rect,false);
+        icon.rectTransform.anchorMin=icon.rectTransform.anchorMax=new Vector2(1,.5f);
+        icon.rectTransform.anchoredPosition=new Vector2(-.67f*h,0);
+        icon.rectTransform.sizeDelta=Vector2.one*(h*.55f);
+        icon.preserveAspect=true;
+        icon.raycastTarget=false;
+        var hint=VariantText(rect,"Variant status",h*.45f,font);
+        hint.rectTransform.anchorMin=hint.rectTransform.anchorMax=Vector2.up;
+        hint.rectTransform.pivot=Vector2.zero;
+        hint.rectTransform.anchoredPosition=Vector2.zero;
+        hint.rectTransform.sizeDelta=new Vector2(7.1f*h,.9f*h);
+        hint.gameObject.SetActive(false);
+        bool pt=(variants.language??"").StartsWith("pt",StringComparison.OrdinalIgnoreCase);
+        Action draw=()=>{
+            var choice=variants.choices[selectedVariant];
+            label.text=choice.label;
+            icon.sprite=choice.sprite;
+            icon.enabled=choice.sprite!=null;
+            label.rectTransform.anchorMin=Vector2.zero;
+            label.rectTransform.anchorMax=Vector2.one;
+            label.rectTransform.offsetMin=new Vector2(h*.28f,0);
+            label.rectTransform.offsetMax=new Vector2(-h*(icon.enabled ? 1.02f : .28f),0);
+        };
+#if ASCENSO_TEST
+        redrawVariant=()=>{if(label)draw();};
+#endif
+        draw();
+        button.onClick.AddListener(()=>{
+            int old=selectedVariant;
+            selectedVariant=(old+1)%variants.choices.Length;
+            try {
+                LoadTranslations();
+                ApplyScene();
+                draw();
+                savedVariant.Value=variants.choices[selectedVariant].id;
+                hint.gameObject.SetActive(false);
+                return;
+            } catch(Exception e) {
+                selectedVariant=old;
+                Logger.LogWarning("Variant: "+e);
+                hint.text=pt?"Erro ao trocar variante.":"Could not switch variant.";
+                try {LoadTranslations();ApplyScene();draw();}catch(Exception rollback){Logger.LogWarning(rollback);}
+            }
+            if(variantNotice!=null)StopCoroutine(variantNotice);
+            variantNotice=StartCoroutine(ShowVariantNotice(hint));
+        });
+    }
+
+    System.Collections.IEnumerator ShowVariantNotice(TMP_Text hint) {
+        hint.gameObject.SetActive(true);
+        yield return new WaitForSecondsRealtime(5);
+        if(hint)hint.gameObject.SetActive(false);
+        variantNotice=null;
+    }
+
     void LoadTranslations() {
         var path=Path.Combine(directory,"translations.json");
 
         var map=JsonConvert.DeserializeObject<Dictionary<string,string>>(File.ReadAllText(path));
         if(map==null || map.ContainsValue(null)) throw new InvalidDataException("Invalid translations");
+        if(variants!=null) {
+            var choice=variants.choices[selectedVariant];
+            foreach(var key in choice.remove)map.Remove(key);
+            foreach(var entry in choice.changes)map[entry.Key]=entry.Value;
+        }
 #if ASCENSO_TEST
         originalPreview=localLanguage ?? File.Exists(Path.Combine(directory,LiveWatcher.OriginalFile));
         if(originalPreview) map.Clear();
@@ -166,15 +323,21 @@ public partial class Ascenso : BaseUnityPlugin {
         }
 
     }
-#if ASCENSO_TEST
     static void Replace(Component __instance, ref string __0) {
         if(applying) return;
+#if !ASCENSO_TEST
+        if(MenuBranding.AddVariant==null) {TranslateDisplay(__instance,ref __0);return;}
+#endif
         var source=__0;
         TranslateDisplay(__instance, ref __0);
         Remember(__instance,source,__0);
     }
     static void Remember(Component component,string source,string rendered) {
+#if ASCENSO_TEST
         if(dirty.Count<3000) dirty.Add(component);
+#else
+        if(MenuBranding.AddVariant==null)return;
+#endif
         Display old;
         if(originals.TryGetValue(component,out old) && old.rendered==source && rendered==source) return;
         originals.Remove(component);
@@ -183,9 +346,7 @@ public partial class Ascenso : BaseUnityPlugin {
 
         }
     }
-#else
-    static void Replace(Component __instance, ref string __0) { TranslateDisplay(__instance, ref __0); }
-#endif
+
     static readonly Lazy<Type> paperNoteType = new Lazy<Type>(() => AccessTools.TypeByName("HandItem_Note"));
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Component,object> paperTexts =
@@ -196,8 +357,14 @@ public partial class Ascenso : BaseUnityPlugin {
     }
 
     static void TranslateDisplay(Component component, ref string text) {
+        if (IsMenuPlaceholder(component,text)) return;
         string original=text;
         Translate(ref text);
+        if (!string.IsNullOrEmpty(text) && component is TextMeshProUGUI label && label &&
+            (text!=original || label.name=="Mode Text" || label.name=="Score Title")) {
+            FitScoreScreen(label,original,ref text);
+            if(text!=original)FitCampaignStat(label);
+        }
         if(string.IsNullOrEmpty(text) || !component)return;
         if(text==original && !trimmedPaperSources.ContainsKey(original))return;
         if(text!=original && !char.IsWhiteSpace(text[0]))return;
@@ -230,12 +397,104 @@ public partial class Ascenso : BaseUnityPlugin {
         return card && ReferenceEquals(perkCardTitle.Value.GetValue(card),text);
     }
 
-    static readonly Lazy<Type> animatedTextType = new Lazy<Type>(() =>
-        AccessTools.TypeByName("Febucci.UI.TextAnimator_TMP"));
+    // The mode selector reuses death-screen labels. Leave their initial
+    // values alone, including during TMP activation and animator writes.
+    static bool IsMenuPlaceholder(Component component,string value) {
+        if (string.IsNullOrEmpty(value) || value.IndexOf("YOU DIED",StringComparison.OrdinalIgnoreCase)<0
+            || !component) return false;
+        var node=component.transform;
+        if (node.parent && node.parent.name=="Modifier List") node=node.parent;
+        var titles=node.parent;
+        return titles && titles.name=="Overview Titles" && titles.parent && titles.parent.name=="Pages"
+            && titles.parent.parent && titles.parent.parent.name.StartsWith("Gamemode_Panel_",StringComparison.Ordinal);
+    }
 
-    static bool HasAnimatedText(TMP_Text text) {
-        var type=animatedTextType.Value;
-        return type!=null && text.GetComponent(type);
+    // The score screen shares button captions with unrelated menus.
+    static void FitScoreScreen(TextMeshProUGUI label, string source, ref string value) {
+        var parent=label.transform.parent;
+        if(!parent)return;
+        bool mode=parent.name=="Best Stats" && label.name=="Mode Text";
+        bool title=parent.name=="Best Stats" && label.name=="Best Stats Title";
+        bool top=parent.name=="Top Score" && parent.parent && parent.parent.name=="Best Stats";
+        bool button=(parent.name=="Settings" || parent.name=="Main Menu") &&
+            parent.parent && parent.parent.name=="Game Buttons";
+        bool score=label.name=="Score Title" && parent.name=="Outline" &&
+            parent.parent && parent.parent.name=="Score Button";
+        bool detailTime=(label.name.EndsWith("-best-time",StringComparison.Ordinal) ||
+            label.name.EndsWith("-game-time",StringComparison.Ordinal) ||
+            label.name.EndsWith(":game-time",StringComparison.Ordinal) ||
+            label.name.EndsWith(":best-time",StringComparison.Ordinal)) &&
+            parent.parent && parent.parent.name=="SCORE GRID";
+        if(!mode && !title && !top && !button && !score && !detailTime)return;
+        var root=parent;
+        while(root && root.name!="Score Screen Root")root=root.parent;
+        if(!root)return;
+
+        if(mode && value==source && source.TrimStart().StartsWith("Mode:",StringComparison.OrdinalIgnoreCase)) {
+            // UI_GamemodeText concatenates its serialized prefix directly with the mode.
+            var name=source.Substring(source.IndexOf(':')+1).Trim();
+            string translated;
+            if(labels.TryGetValue("Mode: "+name,out translated) && translated!=null)
+                value=translated;
+            else if(labels.TryGetValue("Mode: CAMPAIGN",out var campaign) && campaign!=null &&
+                campaign.IndexOf(':')>=0 && name.Length>0) {
+                Translate(ref name);
+                value=campaign.Substring(0,campaign.IndexOf(':')+1)+" "+name;
+            }
+        }
+        if(value==source && !localized.Contains(value))return;
+        // The hour prefix pushes the best time into the speed column.
+        // Keep the fractional seconds and any day prefix intact.
+        if((detailTime || (top && label.name=="stat:best-time")) && value.Contains("H:")) {
+            value=System.Text.RegularExpressions.Regex.Replace(value,
+                @"H:([0-9]+) M:([0-9]+) S:([0-9]+)([.,][0-9]+)?",
+                m=>m.Groups[1].Value+":"+m.Groups[2].Value.PadLeft(2,'0')+":"+
+                    m.Groups[3].Value.PadLeft(2,'0')+m.Groups[4].Value);
+        }
+        if(mode || title) {
+            var rect=label.rectTransform;
+            rect.anchorMin=new Vector2(mode ? .52f : 0f,1f);
+            rect.anchorMax=new Vector2(mode ? 1f : .49f,1f);
+            rect.offsetMin=new Vector2(0,rect.offsetMin.y);
+            rect.offsetMax=new Vector2(0,rect.offsetMax.y);
+            label.alignment=TextAlignmentOptions.MidlineLeft;
+        }
+        float inset=button?10f:score?5f:0f;
+        var margin=label.margin;
+        margin.x=Math.Max(margin.x,inset);
+        margin.z=Math.Max(margin.z,top?16f:inset);
+        if(label.margin!=margin)label.margin=margin;
+        if(!label.enableAutoSizing)label.fontSizeMax=label.fontSize;
+        label.fontSizeMin=label.fontSizeMax*.5f;
+        label.enableWordWrapping=false;
+        label.enableAutoSizing=true;
+    }
+
+    static void FitCampaignStat(TextMeshProUGUI label) {
+        var grid=label.transform.parent;
+        if (!grid) return;
+        bool extra=grid.name=="Scoregrid-Extra";
+        if (!extra && (grid.name!="Scoregrid-Main" ||
+            (label.name!="stat-highest-ascent" && label.name!="stat-average-ascent-rate"
+            && label.name!="stat-game-time"))) return;
+        for (var panel=grid.parent; panel; panel=panel.parent) {
+            if (panel.name!="Gamemode_Panel_Base_Campaign" && panel.name!="Gamemode_Panel_Base_Campaign(Clone)") continue;
+            if (label.fontSize<=0) return;
+            if (!label.enableAutoSizing) label.fontSizeMax=label.fontSize;
+            if (extra) {
+                // Keep a gutter between columns without accumulating margin on refresh.
+                var margin=label.margin;
+                float gutter=label.fontSizeMax;
+                if (margin.z<gutter) {
+                    margin.z=gutter;
+                    label.margin=margin;
+                }
+            }
+            label.fontSizeMin=label.fontSizeMax*0.6f;
+            label.enableWordWrapping=false;
+            label.enableAutoSizing=true;
+            return;
+        }
     }
 
     static void Refresh(Component __instance) {
@@ -244,19 +503,12 @@ public partial class Ascenso : BaseUnityPlugin {
         var legacy = __instance as Text;
         string before = tmp != null ? tmp.text : legacy != null ? legacy.text : null;
         string source=before;
-#if ASCENSO_TEST
         Display old;
         source=originals.TryGetValue(__instance,out old) && old.rendered==before ? old.source : before;
-#endif
-        // The campaign panel's animator owns this hidden prefab placeholder.
-        // Reassigning its TMP text during activation makes it visible.
-        if(tmp && string.Equals(source?.Trim(),"YOU DIED",StringComparison.Ordinal)
-            && HasAnimatedText(tmp))return;
+        if (IsMenuPlaceholder(__instance,source)) return;
         string after=source;
         TranslateDisplay(__instance, ref after);
-#if ASCENSO_TEST
         Remember(__instance,source,after);
-#endif
         // The tutorial sign uses world-space TMP and has room for one line.
         if(tmp is TextMeshPro && string.Equals(source?.Trim(),"RESTART",StringComparison.OrdinalIgnoreCase)
             && source!=after && tmp.fontSize>0) {
@@ -281,13 +533,10 @@ public partial class Ascenso : BaseUnityPlugin {
             }
         }
         if (before == after) return;
-#if ASCENSO_TEST
         applying=true;
         try { if (tmp != null) tmp.text = after; else legacy.text = after; }
         finally { applying=false; }
-#else
-        if (tmp != null) tmp.text = after; else legacy.text = after;
-#endif
+
     }
 
     static void ApplyScene() {
@@ -389,7 +638,9 @@ public partial class Ascenso : BaseUnityPlugin {
         if(attempts==0 || Time.realtimeSinceStartup<due) return;
         try {
             localLanguage=null;
+            if(variants!=null)InitVariants();
             LoadTranslations();
+            redrawVariant?.Invoke();
             attempts=0;
             ApplyScene();
         } catch(Exception e) {
@@ -473,6 +724,16 @@ static class TranslatedImages {
     }
 }
 
+// The layout group positions Discord after sceneLoaded. Follow it as a sibling
+// so the variant and logo buttons keep independent pointer events.
+sealed class BrandingPosition : MonoBehaviour {
+    internal RectTransform target;
+    void LateUpdate() {
+        if(!target)return;
+        if(transform.localPosition!=target.localPosition)transform.localPosition=target.localPosition;
+    }
+}
+
 static class MenuBranding {
     const string GitHub = "https://github.com/victor-singrax/Ascenso";
     static readonly Lazy<Type> openUrlType = new Lazy<Type>(()=>AccessTools.TypeByName("UT_OpenURL"));
@@ -491,7 +752,8 @@ static class MenuBranding {
         Attach();
     }
 
-    static Sprite Load(byte[] png) {
+    internal static Action<RectTransform,float> AddVariant;
+    internal static Sprite Load(byte[] png) {
         if(png==null || png.Length<33 || png.Length>4*1024*1024 ||
            BitConverter.ToString(png,0,8)!="89-50-4E-47-0D-0A-1A-0A" ||
            png[16]!=0 || png[17]!=0 || png[20]!=0 || png[21]!=0 ||
@@ -540,8 +802,10 @@ static class MenuBranding {
             placement.anchoredPosition3D=rect.anchoredPosition3D;
             placement.localScale=rect.localScale;
             placement.localRotation=rect.localRotation;
+            group.AddComponent<BrandingPosition>().target=rect;
             Add(placement,"Ascenso link",ascensoLogo,GitHub,0,1);
             Add(placement,"Mod logo",modLogo,modUrl,1.2f,2.2f);
+            AddVariant?.Invoke(placement,modLogo?3.8f:1.4f);
         }
     }
 

@@ -13,12 +13,13 @@ function endPreview() {
 }
 export function GameButtons({
   p,
-  variantPicker,
+  variantPicker, bundle, options,
   info,
   notify,
   fail,
 }: {
   p: Project;
+  bundle:()=>unknown; options:unknown;
   variantPicker: React.ReactNode;
   info: () => void;
   notify: (s: string) => void;
@@ -85,13 +86,14 @@ export function GameButtons({
       const fonts = fontJSON(p);
       const images = JSON.stringify(p.images || {});
       const links = audioLinks();
-      const signature = String(english) + body + fonts + images + links;
+      const variants=JSON.stringify(bundle());
+      const signature = String(english) + body + fonts + images + links + variants;
       if (quiet && signature === last.current) return true;
       setPending(true);
       const name = localStorage["plugin." + p.id] || "Ascenso";
       previewActive.current ||= english;
       const next = () =>
-        invoke<string>("game", { action: "apply", project:quiet?undefined:p.id, body, name, fonts, images, audioLinks: links, original: english });
+        invoke<string>("game", { action: "apply", project:quiet?undefined:p.id, body, name, fonts, images, variants, audioLinks: links, original: english });
       writes = writes.then(next, next);
       const installed = await writes;
       if (alive.current) {
@@ -117,7 +119,7 @@ export function GameButtons({
     if (!live || pending) return;
     const timer = setTimeout(() => void apply(true), 1000);
     return () => clearTimeout(timer);
-  }, [live, pending, original, p.lines, p.fonts, p.images]);
+  }, [live, pending, original, p.lines, p.fonts, p.images, options]);
   async function toggleGame() {
     const action = running ? "stop" : "play";
     if (

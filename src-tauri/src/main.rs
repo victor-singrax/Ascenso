@@ -53,6 +53,33 @@ fn db(app: &tauri::AppHandle) -> Result<Connection> {
     Ok(c)
 }
 #[tauri::command]
+fn thunder_settings(app: tauri::AppHandle, id: String, data: Option<Value>) -> Result<Value> {
+    let dir = app.path().app_data_dir().map_err(err)?.join("thunderstore");
+    let key = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(id.as_bytes());
+    let path = dir.join(format!("{key}.json"));
+    if let Some(listing) = data {
+        fs::create_dir_all(&dir).map_err(err)?;
+        game::put(&path, listing.to_string().as_bytes())?;
+        return Ok(Value::Null);
+    }
+    if !path.exists() { return Ok(Value::Null); }
+    serde_json::from_slice(&fs::read(path).map_err(err)?).map_err(err)
+}
+
+#[tauri::command]
+fn variant_settings(app: tauri::AppHandle, data: Option<Value>) -> Result<Value> {
+    let dir = app.path().app_data_dir().map_err(err)?;
+    fs::create_dir_all(&dir).map_err(err)?;
+    let path = dir.join("variant-menus.json");
+    if let Some(settings) = data {
+        game::put(&path, settings.to_string().as_bytes())?;
+        return Ok(Value::Null);
+    }
+    if !path.exists() { return Ok(json!({})); }
+    serde_json::from_slice(&fs::read(path).map_err(err)?).map_err(err)
+}
+
+#[tauri::command]
 fn load(app: tauri::AppHandle) -> Result<Vec<Value>> {
     let conn = db(&app)?;
     let mut stmt = conn
@@ -353,6 +380,8 @@ fn main() {
             account,
             cloud,
             game::game,
+            variant_settings,
+            thunder_settings,
             tools::resources,
             tools::search_wiki,
             tools::image_inventory,

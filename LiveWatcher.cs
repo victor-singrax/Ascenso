@@ -24,6 +24,7 @@ internal sealed class LiveWatcher : IDisposable {
     }
     void Changed(object sender,FileSystemEventArgs e) {
         if(string.Equals(Path.GetFileName(e.Name),"translations.json",StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(Path.GetFileName(e.Name),"variants.json",StringComparison.OrdinalIgnoreCase) ||
             string.Equals(Path.GetFileName(e.Name),OriginalFile,StringComparison.OrdinalIgnoreCase))
             Interlocked.Exchange(ref reload,1);
         else if(string.Equals(Path.GetFileName(e.Name),QuitFile,StringComparison.OrdinalIgnoreCase))

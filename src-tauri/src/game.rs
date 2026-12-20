@@ -312,6 +312,7 @@ pub async fn game(
     project: Option<String>,
     original: Option<bool>,
     audio_links: Option<String>,
+    variants: Option<String>,
 ) -> Result<String> {
     if action == "endPreview" { end_preview()?; return Ok(String::new()); }
     let active = running();
@@ -335,6 +336,12 @@ pub async fn game(
             images.as_deref().unwrap_or("{}"),
         )?;
             let dir = game_root.join("BepInEx/plugins").join(&selected);
+            let variant_path = dir.join("variants.json");
+            if variant_path.is_symlink() { return Err("Invalid variants.json".into()); }
+            let data = variants.as_deref().unwrap_or("null");
+            if fs::read_to_string(&variant_path).unwrap_or_else(|_| "null".into()) != data {
+                put(&variant_path, data.as_bytes())?;
+            }
             write_audio_links(&dir, audio_links.as_deref())?;
             if let Some(id) = project { voice::apply(&app, &id, &dir, active)?; }
             let path = dir.join("ascenso.original");

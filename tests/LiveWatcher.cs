@@ -28,6 +28,10 @@ class WatcherTest {
                 watcher.TakeReload();
                 File.WriteAllText(json,"edit");
                 Expect(watcher.TakeReload,"normal write");
+                Thread.Sleep(300);
+                watcher.TakeReload();
+                File.WriteAllText(Path.Combine(dir,"variants.json"),"{}");
+                Expect(watcher.TakeReload,"variant edit");
                 string marker=Path.Combine(dir,LiveWatcher.OriginalFile);
                 File.WriteAllText(marker,"original");
                 Expect(watcher.TakeReload,"original preview");

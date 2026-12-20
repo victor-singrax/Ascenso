@@ -73,3 +73,15 @@ Open **Appearance and language** to turn on compact mode or change a shortcut. S
 Ascenso restores the last category, search, filter, page, selection and list position per project on this device. Enter glossary terms as `source = translation` and hover a highlighted term to see its translation. **History** compares the previous and current text side by side.
 
 Open **Export mod** to check tags, placeholders, conflicting entries, font coverage and potential clipping. Font and width estimates depend on available game assets. In-game measurements cover visited screens. The editor compares installed translations with the last ZIP saved on this device and tracks additions, edits and removals between successful GitHub publications from this device. The first export or release establishes its own baseline.
+
+### In-game variant selector
+
+In **Export mod**, enable **Bundle all variants in one mod**. Pick a default with the radio buttons, edit the display names and optionally upload a PNG icon per choice (up to 512 × 512 and 256 KiB). These export settings are local to this project on this device. The ZIP contains one plugin and a variants.json file with the differences between editions. Shared voices, images and fonts are included once.
+
+Click the current variant beside the mod logo to cycle through choices. The plugin remembers the selection and refreshes loaded text immediately. Restarting is recommended for content cached by the game. Close the game before enabling or disabling the selector in a test installation. The standalone F8 toolkit does not load translations.
+
+### Export for Thunderstore
+
+Expand **Thunderstore** in the mod export dialog. Choose a 256 × 256 PNG and enter the package name, version, short description, Markdown README, dependencies and optional website. Ascenso saves these settings locally per project.
+
+**Export Thunderstore ZIP** adds `manifest.json`, `README.md` and `icon.png` at the archive root alongside the usual mod files. Upload the ZIP manually on Thunderstore. The regular ZIP export remains available.

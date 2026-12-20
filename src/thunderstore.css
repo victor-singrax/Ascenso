@@ -1,0 +1,15 @@
+.tsExport {border:1px solid #63789777;border-radius:9px;min-width:0}
+.tsExport summary {display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;padding:12px}
+.tsExport summary small {margin-left:auto}
+.tsExport summary::after {content:"+"}
+.tsExport[open] summary::after {content:"−"}
+.tsFields,.tsFields label {display:grid;gap:6px;min-width:0}
+.tsFields {padding:0 12px 12px;gap:12px}
+.tsFields input,.tsFields textarea {width:100%;box-sizing:border-box;min-width:0}
+.tsFields textarea {height:auto;min-height:3em;resize:vertical;line-height:1.45}
+.tsHead,.tsPair {display:grid;align-items:center;grid-template-columns:84px minmax(0,1fr);gap:12px}
+.tsHead strong {overflow-wrap:anywhere}
+.tsPair {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.tsIcon {aspect-ratio:1;display:grid;place-items:center;border:1px solid #63789777;border-radius:8px;overflow:hidden}
+.tsIcon img {width:100%;height:100%}
+.tsFields [role=alert] {color:#ef7777}

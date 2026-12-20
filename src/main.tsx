@@ -1,3 +1,7 @@
+import {Thunderstore} from "./ThunderstorePanel";
+import {VariantMenu} from "./VariantMenu";
+import {packVariants,type MenuOptions} from "./variantPack";
+let menuWrites=Promise.resolve();
 import { TranslationCsv } from "./TranslationCsv";
 import { VariantManager, validName } from "./VariantManager";
 import {ThemeSelect} from "./ThemeSelect";
@@ -194,6 +198,14 @@ function App() {
     setPreviewRelease(undefined);
   };
   const edition=useMemo(()=>projectEdition(p,editionName),[p,editionName]);
+  const [menus,setMenus]=useState<Record<string,MenuOptions>>({});
+  const options=menus[p.id];
+  function saveMenu(next:MenuOptions) {
+    const all={...menus,[p.id]:next};
+    setMenus(all);
+    menuWrites=menuWrites.then(()=>invoke<void>("variant_settings",{data:all})).catch(e=>setError(String(e)));
+  }
+  const bundle=()=>packVariants(p,names,options,editionName,translationJSON);
   const newVariantTitle = tr("Nova variante", "New variant");
   const createVariant = () => { setDraft(""); show(newVariantTitle); };
   const validVariant = validName(draft.trim(), names, p.baseName);
@@ -467,6 +479,7 @@ function App() {
   }
   useEffect(() => {
     skyline();
+    invoke<Record<string,MenuOptions>>("variant_settings").then(setMenus).catch(e=>setError(String(e)));
     invoke<Project[]>("load")
       .then((data) => {
         data = data.map((project) => ({
@@ -1078,7 +1091,7 @@ function App() {
           <span className="ml-auto text-xs truncate">
             {t(failedCount ? "Alterações sem salvar" : saved)}
           </span>
-          {ready && <GameButtons info={() => show("Mod de teste e mod exportado")} key={p.id} p={edition} notify={msg} fail={setError}
+          {ready && <GameButtons bundle={bundle} options={options} info={() => show("Mod de teste e mod exportado")} key={p.id} p={edition} notify={msg} fail={setError}
             variantPicker={(
               <EditionSelect baseName={p.baseName} compact onCreate={createVariant} names={names} name={editionName} set={setEdition}/>
             )}
@@ -2200,6 +2213,7 @@ function App() {
                     {voiceCount>0 && <p>{t("Dubladas")} · {voiceCount}</p>}
                     <EditionSelect baseName={p.baseName} names={names} name={editionName} set={setEdition}/>
                     <button onClick={()=>show(studioTitle)}>{studioTitle}</button>
+                    <VariantMenu base={p.baseName} names={names} value={options} save={saveMenu} fail={setError}/>
                     <ExportChecks p={edition} lines={readyLines} jump={jump}/>
                     <p>
                       {readyLines.length} {t("traduções prontas ·")}{" "}
@@ -2217,9 +2231,9 @@ function App() {
                             await download(
                               pluginName +
                                 "-" +
-                                languageFile(p.language) + (editionName ? "-"+languageFile(editionName) : "") +
+                                languageFile(p.language) + (editionName && !options?.enabled ? "-"+languageFile(editionName) : "") +
                                 ".zip",
-                              mod(edition, pluginName), p.id, pluginName,
+                              mod(edition, pluginName, bundle()), p.id, pluginName,
                             )
                           ) {
                             show("");
@@ -2236,6 +2250,16 @@ function App() {
                         "Requer BepInEx 5. Extraia na pasta do jogo. O mod exportado carrega as traduções ao iniciar, sem Live ou controle de saída.",
                       )}{" "}
                     </p>
+                    <Thunderstore key={p.id} id={p.id} plugin={pluginName}
+                      disabled={!!busy || (!readyLines.length && !voiceCount && !Object.keys(p.images||{}).length) || !validPlugin(pluginName)}
+                      save={listing=>task("Gerando ZIP…",async()=>{
+                        if(await download(listing.name+"-"+listing.version+".zip",
+                          mod(edition,pluginName,bundle(),listing),p.id,pluginName)){
+                          show("");
+                          await snapshot(p.id,JSON.parse(translationJSON(edition))).catch(()=>setError(t("ZIP salvo sem histórico local.")));
+                          msg("Pacote exportado.");
+                        }
+                      })}/>
                     <button
                       onClick={() =>
                         task("Exportando…", async () => {
@@ -2306,7 +2330,7 @@ function App() {
                                 repo: releaseRepo,
                                 expected: previewRelease,
                                 pluginName,
-                                project:p.id, body: encode(mod(edition, pluginName)),
+                                project:p.id, body: encode(mod(edition, pluginName, bundle())),
                               });
                               localStorage["release." + p.id] = releaseRepo;
                               await Promise.all([snapshot(key,table),snapshot(p.id,table)]).catch(()=>setError(t("ZIP salvo sem histórico local.")));

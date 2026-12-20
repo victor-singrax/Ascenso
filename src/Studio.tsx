@@ -18,16 +18,7 @@ import "./studio.css";
 
 export const tr = (pt: string, en: string) =>
   t("Configurações") === "Configurações" ? pt : en;
-export function projectEdition(p: Project, name: string) {
-  if (!name) return p;
-  return {
-    ...p,
-    lines: p.lines.map((l) => {
-      const v = l.variants?.[name];
-      return v ? { ...l, target: v.text, author: v.author } : l;
-    }),
-  };
-}
+export {projectEdition} from "./variantPack";
 export function EditionSelect({
   compact = false,
   baseName,

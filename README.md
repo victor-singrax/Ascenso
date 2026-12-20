@@ -16,7 +16,7 @@ Keep White Knuckle open, edit a line, and see it update in place. Try different 
 - **In-game testing** with F8 tools for checking subtitles, paper notes and perks, plus F9 to compare the original and translated text.
 - **Visual and audio localization** with game texture previews, PNG replacements, custom fonts and experimental voice-over.
 - **GitHub collaboration** with sync, translator attribution and a progress report for your translation repository.
-- **Playable mod export** as a BepInEx ZIP that players can use without installing Ascenso.
+- **Mod export** as a standard BepInEx ZIP or a [Thunderstore package](docs/editor.md#export-for-thunderstore). Players can switch included variants in the main menu without installing Ascenso.
 
 ## Getting started
 
