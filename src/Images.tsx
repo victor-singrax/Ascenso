@@ -194,6 +194,67 @@ function FullImage({data, name, kind}: {data:string; name:string; kind:string}) 
   </>;
 }
 
+const menuLogo = "@ascenso/menu-logo";
+const menuLink = "@ascenso/menu-link";
+
+function MenuBranding({images, save}:{images:Pack; save:(pack:Pack)=>void}) {
+  const storedLink = images[menuLink] ? new TextDecoder().decode(Uint8Array.from(atob(images[menuLink]),c=>c.charCodeAt(0))) : "";
+  const [link, setLink] = useState(storedLink);
+  const [error, setError] = useState("");
+  useEffect(()=>setLink(storedLink),[storedLink]);
+
+  async function importLogo(file:File) {
+    setError("");
+    try {
+      if(file.size > 4*1024*1024) throw Error(label("PNG de até 4 MiB.","PNG up to 4 MiB."));
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      if(bytes.length<33 || ![137,80,78,71,13,10,26,10].every((byte,i)=>bytes[i]===byte))
+        throw Error(label("Selecione um PNG.","Choose a PNG."));
+      const dimensions=new DataView(bytes.buffer);
+      if(dimensions.getUint32(16)>2048 || dimensions.getUint32(20)>2048)
+        throw Error(label("Dimensão máxima de 2048 px por lado.","Maximum 2048 px per side."));
+      const data=encode(bytes);
+      const preview=new Image();
+      preview.src=url(data);
+      await preview.decode();
+      save({...images,[menuLogo]:data});
+    } catch(e) {setError(String(e));}
+  }
+
+  function saveLink() {
+    setError("");
+    try {
+      const next={...images};
+      if(link.trim()) {
+        const parsed=new URL(link.trim());
+        if(!["https:","http:"].includes(parsed.protocol) || parsed.username || parsed.password) throw Error();
+        next[menuLink]=encode(new TextEncoder().encode(parsed.href));
+      } else delete next[menuLink];
+      save(next);
+    } catch {setError(label("Use um endereço HTTP ou HTTPS válido.","Use a valid HTTP or HTTPS address."));}
+  }
+
+  return <details className="menu-branding">
+    <summary>{label("Logo do mod no menu","Mod logo on the main menu")}</summary>
+    <p>{label("Aparece à esquerda do Discord, junto da logo do Ascenso. Feche o jogo antes de aplicar.","Appears to the left of Discord, beside the Ascenso logo. Close the game before applying.")}</p>
+    {images[menuLogo] && <img src={url(images[menuLogo])} alt={label("Logo do mod","Mod logo")} style={{width:132,height:54,objectFit:"contain"}} />}
+    <div className="flex flex-wrap gap-2 items-center">
+      <label>{label("Importar logo PNG","Import PNG logo")} <input type="file" accept=".png,image/png" onChange={e=>{
+        const file=e.currentTarget.files?.[0];
+        e.currentTarget.value="";
+        if(file)void importLogo(file);
+      }}/></label>
+      {images[menuLogo] && <button onClick={()=>{const next={...images};delete next[menuLogo];save(next);}}>
+        {label("Remover logo","Remove logo")}
+      </button>}
+    </div>
+    <div className="flex flex-wrap gap-2 items-center">
+      <input type="url" aria-label={label("Link da logo do mod","Mod logo URL")} placeholder="https://" value={link} onChange={e=>setLink(e.target.value)}/>
+      <button onClick={saveLink}>{label("Salvar link","Save link")}</button>
+    </div>
+    {error && <p role="alert">{error}</p>}
+  </details>;
+}
 export function Images({images = emptyPack, save}:{images?:Pack; save:(pack:Pack)=>void}) {
   const [inventory, setInventory] = useState<Inventory | undefined>(cache);
   const [revision, rescan] = useState(0);
@@ -276,6 +337,7 @@ export function Images({images = emptyPack, save}:{images?:Pack; save:(pack:Pack
     } catch(e) {fail(String(e));} finally {setImporting(false);}
   }
   return <>
+    <MenuBranding images={images} save={save}/>
     <p>{t("Importe um PNG com as dimensões originais. Feche o jogo e clique em Aplicar para testar. As imagens também entram no ZIP exportado.")}</p>
     <div className="flex flex-wrap gap-2 items-center">
       <ThemeSelect disabled={!inventory && scanning} aria-label={label("Classificação","Classification")} value={filter} onChange={e=>setFilter(e.target.value)}>

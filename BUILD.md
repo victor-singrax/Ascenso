@@ -20,7 +20,7 @@ Vite embeds Ascenso.dll for ZIP exports. Direct installation uses Ascenso.Test.d
 build_plugin() {
 mcs -target:library "$@" Ascenso.cs DynamicText.cs Accents.cs LiveWatcher.cs Voices.cs \
   -r:"$CORE/BepInEx.dll" -r:"$CORE/0Harmony.dll" \
-  -r:"$MANAGED/UnityEngine.CoreModule.dll" -r:"$MANAGED/UnityEngine.UI.dll" \
+  -r:"$MANAGED/UnityEngine.CoreModule.dll" -r:"$MANAGED/UnityEngine.UIModule.dll" -r:"$MANAGED/UnityEngine.UI.dll" \
   -r:"$MANAGED/UnityEngine.AudioModule.dll" -r:"$MANAGED/UnityEngine.ImageConversionModule.dll" -r:"$MANAGED/UnityEngine.TextCoreFontEngineModule.dll" -r:"$MANAGED/UnityEngine.TextRenderingModule.dll" \
   -r:"$MANAGED/Unity.TextMeshPro.dll" -r:"$MANAGED/Newtonsoft.Json.dll" \
   -r:"$MANAGED/netstandard.dll" -r:"$MANAGED/UnityEngine.dll"

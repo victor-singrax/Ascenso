@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 // Only literal, anchored templates with numeric slots. No game state is modified.
@@ -20,6 +21,45 @@ public sealed class DynamicText {
     static readonly Regex perkSlot = new Regex(@"\{(?:/?%|\^s)?[A-Za-z_][\w-]*\}");
     readonly DynamicText perkEffects;
     readonly Dictionary<string,string> documentPages = new Dictionary<string,string>(StringComparer.Ordinal);
+    static readonly Regex DocumentFlag = new Regex(@"\{flagData:([\w-]+)\}");
+    readonly List<(string prefix, Regex pattern, string target)> flaggedPages =
+        new List<(string, Regex, string)>();
+
+    void AddFlaggedPage(string source,string target) {
+        var tokens=DocumentFlag.Matches(source);
+        if(tokens.Count==0)return;
+        var ids=new Dictionary<string,int>();
+        string prefix=source.Substring(0,tokens[0].Index);
+        if(prefix.Length<8 || DocumentFlag.Matches(target).Cast<Match>().Any(m=>!source.Contains(m.Value)))return;
+        string pattern=@"\A";
+        int offset=0;
+        foreach(Match token in tokens) {
+            pattern+=Regex.Escape(source.Substring(offset,token.Index-offset));
+            if(ids.TryGetValue(token.Value,out int existing))pattern+=@"\k<f"+existing+">";
+            else {
+                int id=ids.Count;
+                ids.Add(token.Value,id);
+                pattern+="(?<f"+id+">[0-9]{1,32})";
+            }
+            offset=token.Index+token.Length;
+        }
+        if(ids.Keys.Any(key=>!target.Contains(key)))return;
+        pattern+=Regex.Escape(source.Substring(offset))+@"\z";
+        target=DocumentFlag.Replace(target,m=>""+ids[m.Value]+"");
+        flaggedPages.Add((prefix,new Regex(pattern,RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(25)),target));
+    }
+
+    bool TryFlaggedPage(string page,out string output) {
+        output=page;
+        foreach(var entry in flaggedPages) {
+            if(!page.StartsWith(entry.prefix,StringComparison.Ordinal))continue;
+            var match=entry.pattern.Match(page);
+            if(!match.Success)continue;
+            output=Regex.Replace(entry.target,@"([0-9]+)",m=>match.Groups["f"+m.Groups[1].Value].Value);
+            return true;
+        }
+        return false;
+    }
     static string PageKey(string text) => text.Replace("\r\n","\n").Trim();
     static string Markers(string text) {
         return text.Trim().Replace("(+)","<color=\"grey\">+ </color>").Replace("(-)","<color=#915757>- </color>");
@@ -149,6 +189,7 @@ public sealed class DynamicText {
                         ambiguous.Add(key);
                         documentPages.Remove(key);
                     } else documentPages[key]=target[i];
+                    if(pair.Key.Contains("{flagData:"))AddFlaggedPage(key,target[i]);
                 }
             }
         }
@@ -321,7 +362,7 @@ public sealed class DynamicText {
             output=timeLabel.Substring(0,timeLabel.Length-5).TrimEnd();
             return output!=input;
         }
-        if(input.Contains('\n') && documentPages.TryGetValue(PageKey(input),out var pageText)) {
+        if(input.Contains('\n') && (documentPages.TryGetValue(PageKey(input),out var pageText) || TryFlaggedPage(PageKey(input),out pageText))) {
             output=pageText;
             return output!=input;
         }

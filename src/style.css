@@ -943,3 +943,6 @@ select option {color:var(--text);background:var(--panel)}
 .gameLaunchOptions summary {cursor:pointer;padding:8px;white-space:nowrap}
 .gameLaunchOptions[open] {z-index:4}
 .gameLaunchOptions > div {position:absolute;right:0;top:100%;padding:6px;display:grid;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;width:max-content}
+.menu-branding {border:1px solid var(--line);border-radius:8px;padding:12px;margin-block:12px}
+.menu-branding > summary {cursor:pointer;font-weight:600}
+.menu-branding > div + div {margin-top:8px}

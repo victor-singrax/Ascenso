@@ -8,6 +8,12 @@ Open **Tools → Game images** to find menus, cosmetic cards, signs, posters and
 
 Download the original PNG and import an edited copy with the same dimensions. Close the game and use **Apply** to test the replacement. **Export mod** packages it with your translation. The app caches the texture list locally. Use **Rescan** after updating the game.
 
+### Mod logo on the main menu
+
+Open **Tools → Game images → Mod logo on the main menu**. Import a PNG up to 2048 pixels per side and 4 MiB, and optionally save an HTTP or HTTPS link for the logo. A transparent PNG works well over the game background.
+
+The mod logo and the Ascenso icon appear to the left of Discord. Hovering highlights each logo independently. The Ascenso icon opens the project on GitHub. **Apply** with the game closed to test, or use **Export mod** to include the logo and link in the ZIP.
+
 ## Custom fonts
 
 The **Font preview** button above a translation shows only matching game fonts for that original string. Choose between observed variants when a label appears on several screens. Unknown measurements appear as question marks. For dynamic text, apply the current test plugin with the game closed, visit the relevant screen and click **Check again**. The test plugin records local text hashes, TMP font names and box measurements for the latest session. Runtime measurements appear first. The exported plugin omits this diagnostic. The full collection remains under **Tools → Font preview**.
