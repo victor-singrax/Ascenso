@@ -225,7 +225,7 @@
   "Autorização cancelada ou expirada.": "Authorization canceled or expired.",
   "Use letras sem acentos, números, - ou _ no repositório.": "Use unaccented letters, digits, hyphens or underscores for the repository name.",
   "Escolha um repositório da sua conta.": "Choose a repository you own.",
-  "Backup maior que 1 MB compactado. Faça uma cópia local.": "Compressed backup exceeds 1 MB. Save a local copy.",
+  "Backup maior que 50 MB compactado. Faça uma cópia local.": "Compressed backup exceeds 50 MB. Save a local copy.",
   "Informe apenas o nome do repositório da sua conta.": "Enter just the name of a repository you own.",
   "Escolha um repositório editável da sua conta.": "Choose an editable repository you own.",
   "A conta, o destino ou a versão mudou. Confira a versão novamente.": "Account, destination or version changed. Check the version again.",

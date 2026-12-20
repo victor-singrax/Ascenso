@@ -119,7 +119,10 @@ export function encode(data: Uint8Array) {
   return btoa(text);
 }
 function decode(text: string) {
-  return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  const binary = atob(text);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 export function backup(p: Project) {
   const { remote, rev, id, ...data } = p;

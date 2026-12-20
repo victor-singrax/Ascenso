@@ -197,7 +197,16 @@ async fn download(app:tauri::AppHandle,name: String, body: String, project:Optio
     Ok(true)
 }
 fn api(endpoint: &str, method: &str, data: Option<Value>) -> Result<Value> {
+    serde_json::from_slice(&api_bytes(endpoint, method, data, false)?).map_err(err)
+}
+
+fn api_bytes(endpoint: &str, method: &str, data: Option<Value>, raw: bool) -> Result<Vec<u8>> {
     let mut cmd = tool("gh")?;
+    if raw {
+        cmd.args(["-H", "Accept: application/vnd.github.raw+json"]);
+    } else if method == "GET" && endpoint.ends_with("/contents/ascenso.json.gz") {
+        cmd.args(["-H", "Accept: application/vnd.github.object+json"]);
+    }
     cmd.args(["api", "--hostname", "github.com", "-X", method, endpoint])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -222,8 +231,9 @@ fn api(endpoint: &str, method: &str, data: Option<Value>) -> Result<Value> {
             message.chars().take(270).collect()
         });
     }
-    serde_json::from_slice(&out.stdout).map_err(err)
+    Ok(out.stdout)
 }
+mod snapshot;
 #[tauri::command]
 async fn login(app: tauri::AppHandle) -> Result<String> {
     let mut child = tool("gh")?
@@ -347,14 +357,14 @@ async fn cloud(
     }
     if action == "read" {
         let v = api(&file, "GET", None)?;
-        return Ok(json!({"body":v["content"],"sha":v["sha"]}));
+        return snapshot::read(v, |revision| {
+            api_bytes(&format!("{path}/git/blobs/{revision}"), "GET", None, true)
+        });
     }
     if !login.eq_ignore_ascii_case(&owner) && sha.is_empty() {
         return Err("Open the shared project first".into());
     }
-    if body.len() > 1350000 {
-        return Err("Backup maior que 1 MB compactado. Faça uma cópia local.".into());
-    }
+    snapshot::check_upload(&body)?;
     let mut data = json!({"message":message,"content":body});
     if !sha.is_empty() {
         data["sha"] = json!(sha)

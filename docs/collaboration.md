@@ -41,4 +41,4 @@ When you link a translation repository, Ascenso adds a progress section to its R
 
 Ascenso refreshes the section when it uploads changes. Click **Sync now** to add it to an already linked project or retry a failed README update. Write your own introduction, credits or installation notes outside the `ascenso:progress` markers. Ascenso preserves those edits and skips the README commit when the report is unchanged.
 
-Each repository stores a compressed snapshot at `ascenso.json.gz`. The current compressed size limit is about 1 MB. If offline, save locally and sync before moving to another computer.
+Each repository stores a compressed snapshot at `ascenso.json.gz`. The current compressed size limit is 50 MB (52,428,800 bytes). If offline, save locally and sync before moving to another computer.
