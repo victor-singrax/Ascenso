@@ -49,13 +49,14 @@ dependencies = [
 
 [[package]]
 name = "ascenso"
-version = "0.10.5"
+version = "0.10.6"
 dependencies = [
  "base64 0.22.1",
  "flate2",
  "rfd",
  "rusqlite",
  "serde_json",
+ "sha2",
  "spellbook",
  "tauri",
  "tauri-build",
@@ -4739,6 +4740,7 @@ dependencies = [
  "arbitrary",
  "crc32fast",
  "crossbeam-utils",
+ "flate2",
  "indexmap",
  "memchr",
 ]

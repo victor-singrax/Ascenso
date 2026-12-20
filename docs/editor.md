@@ -55,7 +55,7 @@ Open **Tools** in the sidebar. History and Font preview are also available above
 - **In-game clipping** reads the latest test session. Apply the updated test plugin with the game closed, visit translated screens and refresh the report. It flags possible overflow, and cannot detect all overlaps. Exported mods omit these checks.
 - **Statistics** shows translated words, daily progress and an estimate based on recent activity on this computer.
 - **Backups** keeps up to 20 compressed snapshots per project in the app data folder, before multi-entry changes and at 30-minute intervals when saving edits. Restore creates a separate project without a GitHub link.
-- **Updates** checks the official GitHub release on startup unless disabled. Open the release to download and install it manually.
+- **Updates** checks the official GitHub release on startup unless disabled. Choose **Update now** from the notice or the Updates tab to save pending work, verify the platform ZIP against the SHA-256 digest from GitHub, install it and restart. Keep the extracted folder writable. You can also open the release for manual installation.
 
 ## Editor shortcuts and checks
 

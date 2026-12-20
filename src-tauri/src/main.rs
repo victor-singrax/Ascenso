@@ -5,6 +5,7 @@ mod history;
 mod releases;
 mod spell;
 mod tools;
+mod updater;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
@@ -374,6 +375,7 @@ async fn cloud(
 }
 mod progress;
 fn main() {
+    if updater::startup() { return; }
     tauri::Builder::default()
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
@@ -393,6 +395,7 @@ fn main() {
             variant_settings,
             thunder_settings,
             tools::resources,
+            updater::install_update,
             tools::search_wiki,
             tools::image_inventory,
             tools::original_png,

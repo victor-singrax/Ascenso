@@ -136,6 +136,7 @@ function App() {
   const spell=useSpell(p)
   const [tab,setTab]=useState(0)
   const [undo,remember]=useState<Undo>()
+  const [dismissed,dismissUpdate]=useState(false)
   const [available,availableVersion]=useState("")
   useEffect(()=>{
     if(localStorage.updateCheck!=="off")checkUpdates().then(v=>{if(v.available)availableVersion(v.latest)}).catch(()=>{})
@@ -716,6 +717,23 @@ function App() {
     await queue.flush();
     if (failed.current.size)
       throw Error("Há alterações sem salvar neste dispositivo.");
+  }
+  async function installUpdate(tag:string) {
+    if (closing.current || busy || !ready) return;
+    closing.current=true;
+    setError("");
+    show("Atualizações");
+    setBusy("Salvando antes de sair…");
+    try {
+      if (running.current) await running.current;
+      await drain();
+      setBusy("Baixando e verificando a atualização…");
+      await invoke("install_update",{tag});
+    } catch(e) {
+      closing.current=false;
+      setBusy("");
+      setError(t("Não foi possível atualizar.")+" "+String(e));
+    }
   }
   async function exchange(
     key: string,
@@ -1437,8 +1455,20 @@ function App() {
           if (f) task("Importando…", () => read(f));
         }}
       />
+      {ready && available && !dismissed && !modal && !busy && (
+        <section className="updateNotice" role="status">
+          <div className="flex justify-between items-center"><strong>{t("Nova versão disponível")} · {available}</strong>
+            <button className="icon" aria-label={t("Fechar")} onClick={()=>dismissUpdate(true)}><X/></button>
+          </div>
+          <small>{t("O Ascenso salva seu trabalho e reinicia após a atualização.")}</small>
+          <div className="flex gap-2">
+            <button className="primary" onClick={()=>installUpdate(available)}>{t("Atualizar agora")}</button>
+            <button onClick={()=>tools(8)}>{t("Detalhes")}</button>
+          </div>
+        </section>
+      )}
       {modal === "Ferramentas" && !busy ? (
-        <Review csv={<TranslationCsv key={p.id} project={p} category={!viewingOptional && section.startsWith("/") ? section.slice(1) : undefined} update={lines=>update({lines})}/>} variants={<VariantManager p={p} lines={active} names={names} active={editionName}
+        <Review onVersion={availableVersion} installUpdate={installUpdate} csv={<TranslationCsv key={p.id} project={p} category={!viewingOptional && section.startsWith("/") ? section.slice(1) : undefined} update={lines=>update({lines})}/>} variants={<VariantManager p={p} lines={active} names={names} active={editionName}
           save={(patch, name) => setEdition(name, patch)}
           open={(name, line) => { setEdition(name); jump(line); }}/>} setImages={images=>update({images})} lineFont={lineFont} setFonts={fonts=>update({fonts})} p={p} lines={active} row={tab === 4 && variant?.text.trim() ? editorRow : row} spell={spell} tab={tab} setTab={i=>{scopeFont(false);setTab(i)}} undo={undo} remember={remember}
           flush={()=>queue.flush()} close={()=>show("")} update={lines=>update({lines})} copy={v=>{store(v);switchTo(v)}}
@@ -1474,6 +1504,7 @@ function App() {
               </div>
               {error && <p className="gold">{status(error)}</p>}
               {busy && <p>{t(busy)}</p>}
+              {modal==="Atualizações" && !busy && <button onClick={()=>tools(8)}>{t("Atualizações")}</button>}
               {code && modal === "GitHub" && (
                 <p>
                   {t("Digite")} <b className="select-all">{code}</b>{" "}
@@ -1519,6 +1550,14 @@ function App() {
                 }}/>}
                 {modal === "Aparência e idioma" && (
                   <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button onClick={()=>tools(8)}>{t("Atualizações")}</button>
+                      {available && <>
+                        <strong>{available}</strong>
+                        <button className="primary" onClick={()=>installUpdate(available)}>{t("Atualizar agora")}</button>
+                        <small>{t("O Ascenso salva seu trabalho e reinicia após a atualização.")}</small>
+                      </>}
+                    </div>
                     {identity}
                     <button role="switch" aria-checked={compact} onClick={()=>{density(!compact);localStorage.compact=String(!compact)}}>{compact?"✓ ":""}{t("Modo compacto")}</button>
                     <KeySettings keys={keys} set={v=>{bind(v);localStorage.shortcuts92=JSON.stringify(v)}}/>

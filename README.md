@@ -25,6 +25,8 @@ Keep White Knuckle open, edit a line, and see it update in place. Try different 
 3. With **BepInEx 5** installed and the game closed, click **Apply**. Open White Knuckle, enable **Live** and edit a line to preview it in game.
 4. Use **Export mod** to package the translation for players.
 
+For future updates, choose **Update now** in the notification or under **Tools → Updates**. Ascenso verifies the download and restarts automatically.
+
 ## Guides
 
 - [Editor, review tools, variants and CSV](docs/editor.md)

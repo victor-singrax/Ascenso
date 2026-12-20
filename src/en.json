@@ -1,4 +1,9 @@
 {
+  "Detalhes": "Details",
+  "Atualizar agora": "Update now",
+  "O Ascenso salva seu trabalho e reinicia após a atualização.": "Ascenso saves your work and restarts after updating.",
+  "Não foi possível atualizar.": "Could not update Ascenso.",
+  "Baixando e verificando a atualização…": "Downloading and verifying the update…",
   "Modo de teste": "Test mode",
   "Desaplicar e jogar sem Ascenso": "Unapply and play without Ascenso",
   "Jogar só com F8": "Play with F8 only",

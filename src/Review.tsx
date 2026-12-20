@@ -57,6 +57,8 @@ type Edit = [number, string, string];
 type Item = { line: Line; before: string; after: string };
 export type Undo = { id: string; items: Item[] };
 type Props = {
+  onVersion: (tag:string)=>void;
+  installUpdate: (tag:string)=>void;
   variants: React.ReactNode;
   csv: React.ReactNode;
   p: Project;
@@ -148,6 +150,7 @@ function Stats({ lines, data }: { lines: Line[]; data: Edit[] }) {
   );
 }
 export function Review({
+  onVersion, installUpdate,
   variants,
   csv,
   p,
@@ -247,7 +250,7 @@ export function Review({
       }
       if (tab === 8) {
         const v = await checkUpdates();
-        if (live) info(v);
+        if (live) { info(v); onVersion(v.available ? v.latest : ""); }
       }
     }
     read()
@@ -569,8 +572,12 @@ export function Review({
                   </div>
                 )}
                 {refresh}
+                {version?.available && <>
+                  <small>{t("O Ascenso salva seu trabalho e reinicia após a atualização.")}</small>
+                  <button className="primary" onClick={()=>installUpdate(version.latest)}>{t("Atualizar agora")}</button>
+                </>}
                 <button
-                  className="primary"
+                  className={version?.available ? "" : "primary"}
                   onClick={() =>
                     resource("release").catch((e) => fail(String(e)))
                   }
