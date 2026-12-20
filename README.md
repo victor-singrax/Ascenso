@@ -4,7 +4,7 @@
 
 I built Ascenso because I wanted an easier way to translate **White Knuckle into Brazilian Portuguese (PT-BR)**. I wanted to see whether a translation fit a button or sounded right in a scene while I still had it open. White Knuckle is the focus, but there’s also an [experimental JSON workflow for other games](#experimental-json-workflow-for-other-games).
 
-[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Try Live](#live-editing) · [Team](#working-as-a-team) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
+[Download the latest release](https://github.com/victor-singrax/Ascenso/releases/latest) · [Release notes](https://github.com/victor-singrax/Ascenso/releases) · [Try Live](#live-editing) · [Team](#working-as-a-team) · [Screenshots](#features-and-themes) · [Build from source](BUILD.md) · [Report an issue](https://github.com/victor-singrax/Ascenso/issues)
 
 ## Live editing
 
@@ -25,84 +25,6 @@ Live works with text edits. Changing fonts, images or voice recordings requires 
 [![Translation editor in Ocean with a preserved numeric placeholder](docs/editor.png)](docs/editor.png)
 
 *The Ocean theme with an English interface and a sample Brazilian Portuguese project. Ascenso does not include the game or a finished translation.*
-
-## What’s new in 0.10.3
-
-- **Live testing** now includes an F8 toolkit with audio playback, subtitle filters, readable paper notes, perk previews and player controls. Compare original and translated text with F9 while using the translation plugin.
-- **Subtitle timing** follows the original duration of each corresponding segment, including pauses encoded by the game. This helps longer or shorter translations follow the same rhythm as the English subtitles.
-- **In-game coverage** improves for QuietOS documents, paper notes, perk and trinket tooltips, animated results, and the Engraved Door. Export a new ZIP to share these translation fixes with players.
-- **Catalog maintenance** adds an unarchive action and keeps review-marked translations in playable mods. Unconfirmed entries stay out of progress totals and CSV exports.
-
-## What’s new in 0.10.2
-
-**Tools → Game images** now scans White Knuckle’s local textures and loose images. You can translate writing on walls, signs and posters alongside menu graphics and cosmetic cards.
-
-1. Choose **Scene text** and search for `leave me alone` to find the graffiti sheet. Search also covers texture names, file paths, formats and dimensions.
-2. Open either preview in **Full screen**. Move the magnifier over small lettering and scroll to adjust it from **2× to 8×**. Toggle **100%** to inspect individual pixels. Press **Esc** to return.
-3. Download the original and import your edited PNG at the same dimensions. Close the game and click **Apply** to test. **Export mod** includes your replacements.
-
-The first scan found **5,249 entries** on the tested installation. The app caches the catalog on disk and loads previews on demand. Click **Rescan** after a game update. The reviewed OCR index identifies **122 images with text**, including **13 scene textures**. It ships with the app. Rescanning refreshes the file list without running OCR. **Possible text** uses filename clues, and **Unconfirmed** may still contain stylized writing.
-
-Check the shared texture warning before editing. Unity textures with the same name and dimensions can share a replacement. HDR previews use 8-bit PNG, so replacing them can change lighting. Some runtime textures are empty or cannot be replaced.
-
-## What’s new in 0.10.1
-
-- Open **Tools → CSV** to export all entries or the current category, including untranslated lines. Edit the **Tradução principal** column and import the CSV to preview and apply changes to the base translation. Empty cells keep saved translations. Replacing existing translations requires opting in.
-- Undo groups typed edits by word, even when you pause mid-word. Pasted text stays a single edit.
-- The formatting checker accepts translated alternatives inside `{rand:…}` and checks each block’s closing brace and colon count.
-
-## What’s new in 0.10.0
-
-### Translation variants and Live editing
-
-Use **+ New variant** next to **Live** to try a different version while White Knuckle is running. Each line follows the base translation until you edit it. Restore the base text to resume following future changes. The selector controls the editor, Live, Apply and export.
-
-Open **Tools → Variants** to compare two versions side by side. Click a difference to edit the version on the right. You can rename the base or choose its replacement. Deletion requires a five-second confirmation, and the last version is protected.
-
-### Review and collaboration
-
-- **Release review** lists formatting issues, extra spaces, possible clipping and open comments. Export an HTML report or jump to a line. Switching variants refreshes the export checks without duplicating messages.
-- Discuss individual lines with replies and resolved threads. Update Ascenso on all team devices before syncing variants or comments.
-- Search with case sensitivity, regular expressions or the notes-only filter. Review changes before applying a new game scan.
-- Spelling now underlines mistakes in both editor views. With a non-English dictionary, words from the original line are skipped so you can translate in stages.
-
-### White Knuckle audio
-
-The voice library now has 604 clips. Eight Dahl recordings link directly to their dialogue, and the audio reader supports the updated game file positions. In-game voice replacement remains experimental.
-
-## What’s new in 0.9.4
-
-### Voice-over for White Knuckle
-
-Open **Tools → Voice-over** or click the microphone on a linked translation. Search 604 clips by name or dialogue, listen to the original and download it as WAV. Import a 16-bit PCM WAV and compare both recordings using the shared preview volume slider.
-
-**Keep a separate copy of your recordings.** They stay on this computer and are excluded from project backups and automatic GitHub sync. Both **Apply** and **Export mod** include every imported recording for the project, even when its subtitle is marked for review.
-
-Voice replacement is experimental. Original playback requires matching game files. In-game replacement has not yet been verified in a running game.
-
-### Editing improvements
-
-- Undo with **Ctrl+Z** and redo with **Ctrl+Y** or **Ctrl+Shift+Z**. Autosave and switching between the editor and Focus mode preserve undo history for the session.
-- Compare original and translated character counts in both editor views, the voice-over panel and copied line logs.
-
-## What’s new in 0.9.3
-
-- **Tools → Game images** supports downloading originals, importing translated PNGs and comparing both previews.
-- Copy a line as a log or search for its original text on the White Knuckle Wiki from either editor view.
-- Translate paginated labels once. The plugin preserves page numbers automatically.
-- History groups consecutive edits for 30 seconds while local autosave still waits just one second.
-
-## What’s new in 0.9.2
-
-- **[Team](#working-as-a-team)** shows who last translated each line. Select a name to review that person’s work, then sync changes through a shared GitHub repository.
-- **[Live diagnostics](#testing-translations-in-white-knuckle)** catches text the test plugin couldn’t replace. Jump to its entry or add it to your catalog while the game is open.
-- **[Editor and export checks](#editor-shortcuts-and-checks)** bring back your last session, highlight glossary terms and flag potential problems before you share a ZIP.
-
-## Upgrading to 0.10.2
-
-Close Ascenso and extract the complete ZIP into a fresh folder. Your projects remain in the local data directory. Open **Tools** for review, recovery, font management and statistics. Close White Knuckle and click **Apply** once to install the updated test plugin. Click **Sync now** to generate the localized progress report in a linked repository.
-
-The gear in the toolbar opens **Appearance and language**. **AMOLED** uses pure black surfaces and cyan highlights. **Gray** keeps neutral panels with a full-color logo, green progress indicators and colored actions. The former Classic gray theme is now **Monochrome** and keeps its saved setting.
 
 ## Getting started
 
@@ -155,7 +77,7 @@ Open **Tools** in the sidebar. History and Font preview are also available above
 - **Consistency** flags differences between repeated originals, short translated terms and glossary rules. Enter one rule per line, such as `Perk = Vantagem`. Review matches in context.
 - **Spelling** checks the editor, focus mode or the entire project using offline dictionaries. Turn it on per project and choose Brazilian or European Portuguese, American or British English, Spanish, French, German or Italian. Click a word for suggestions or ignore it for that language.
 - **Find and replace** previews changes across categories and protects tags and variables. Uncheck unwanted changes before applying. Undo is available for the last batch during this session while those entries remain unchanged.
-- **Voice-over** opens the audio library. For linked lines, click the microphone in the editor. Play or download the original, then import a 16-bit PCM WAV (mono or stereo, 8–96 kHz, up to 128 MiB). Close the game and click **Apply** to test. The plugin uses replacement clips at playback and keeps the original subtitle IDs. Audio matching is experimental and checks the installed game bank before decoding.
+- **Voice-over** opens the audio library, including linked White Knuckle announcements, recordings and document transcripts. For linked lines, click the microphone in the editor. Play or download the original, then import a 16-bit PCM WAV (mono or stereo, 8–96 kHz, up to 128 MiB). Close the game and click **Apply** to test. The plugin uses replacement clips at playback and keeps the original subtitle IDs. Audio matching is experimental and checks the installed game bank before decoding.
 - **Local recordings** are stored per project in the app data folder under `voices`. They stay out of automatic GitHub sync and project backups. Keep your source recordings separately. Both local ZIP exports and published mod releases include all imported recordings, even if a subtitle is under review. Restore the original before exporting to exclude a recording.
 - **Game images** lets you search for a card such as Final Girl, download its original PNG and import an edited PNG of the same dimensions (up to 128 MiB per PNG). Compare both previews or restore the original. Close the game and click **Apply** to test. Replacements travel with the project, including GitHub sync, and ship in the exported ZIP. Packed Unity textures are experimental and may change between game versions.
 - **Font preview** reads local game font atlases. Try text sizes, widths, line breaks and colors without changing the translation. The preview approximates Unity rendering.
@@ -163,6 +85,22 @@ Open **Tools** in the sidebar. History and Font preview are also available above
 - **Statistics** shows translated words, daily progress and an estimate based on recent activity on this computer.
 - **Backups** keeps up to 20 compressed snapshots per project in the app data folder, before multi-entry changes and at 30-minute intervals when saving edits. Restore creates a separate project without a GitHub link.
 - **Updates** checks the official GitHub release on startup unless disabled. Open the release to download and install it manually.
+
+## Translation variants
+
+Use **+ New variant** next to **Live** to create an alternate translation. Each line follows the base translation until you edit it in that variant. Restore a line to resume following the base. The selection applies to editing, Live, Apply and export.
+
+Open **Tools → Variants** to compare two versions side by side, rename variants or manage the base translation.
+
+## CSV import and export
+
+Open **Tools → CSV** to export the whole catalog or the current category, including untranslated entries. Edit the base translation column and import the CSV to preview the changes. Empty cells keep existing translations. Enable the overwrite option to replace translations that already exist.
+
+## Game images and textures
+
+Open **Tools → Game images** to find menus, cosmetic cards, signs, posters and other textures. Search by name or use **Scene text** to find reviewed textures with writing in the game world. Open a preview in **Full screen** to inspect fine lettering with the magnifier.
+
+Download the original PNG and import an edited copy with the same dimensions. Close the game and use **Apply** to test the replacement. **Export mod** packages it with your translation. The app caches the texture list locally. Use **Rescan** after updating the game.
 
 ## Custom fonts
 
@@ -265,7 +203,7 @@ Open a computer's perk shop before buying anything. Press **F6** to preview the 
 - **Items, Levels, Player** use the game's console. Enabling cheats can affect your stats and achievements. Spawn items by prefab name, click a level twice to load it, or toggle flight, noclip, invincibility, unlimited stamina and climbing anywhere. Loading levels changes the current run.
 - **Player → Pause Mass rise** pauses automatic ascent for the current player. Contact can still kill you and scripted movements may still occur. Player toggles show **ON**, **OFF** or **N/A** when unavailable.
 - **Menus** opens initialized menu screens in the current scene. **Text** lists possible untranslated labels. Click a result to copy its raw text.
-- **F9** toggles original English and translated text locally. The next Live reload uses the editor's language selection.
+- **F9** toggles original English and translated text locally. The next Live reload uses the editor's language selection. The translation plugin preserves the original display time of corresponding subtitle segments, including the game’s timing adjustments.
 
 - **Audio** identifies clips with subtitles, timed recordings or document transcripts. Use **Subtitles only** to focus on captions. Playing a clip keeps F8 open. Dahl's recordings use the subtitle display, and linked Cynthia transcripts open in the panel.
 - **Notes** creates readable paper items from the project's note entries. Use **Apply** to read your translation in the game.
